@@ -1,0 +1,9 @@
+{
+  "name": "fda-interactive-tools",
+  "private": true,
+  "type": "module",
+  "description": "檢查工具：node tools/check.mjs",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -2,3 +2,5 @@
 Claude outputs/
 img/_src/
 audio/Coin Drop.mp3
+tools/out/
+tools/node_modules/
