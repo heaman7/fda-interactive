@@ -1,0 +1,2718 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>點解畫會郁？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: a lesson printed on animation paper. Chapters are punched sheets; every demo sits on an
+   ink-outlined light-table board with peg holes. One deliberate light "paper + ink" look (projector-friendly). */
+:root{
+  --paper:#F1E8D7;      /* page: warm animation bond */
+  --sheet:#FBF6EC;      /* boards and cards */
+  --ink:#2A2420;        /* outlines, text */
+  --ink-2:#5E5249;      /* secondary text */
+  --rule:#D3C5AC;       /* hairlines */
+  --red:#C9413A;        /* red pencil: keys, Part B */
+  --blue:#3570A6;       /* blue pencil: roughs, Part A */
+  --mustard:#E2AE36;    /* controls */
+  --teal:#2B8781;       /* "on" state, physics tag */
+  --note:#F7E5A6;       /* 諗吓 post-it */
+  --on-ink:#FBF6EC;     /* text on ink */
+  --f-display:'Baloo 2','Noto Sans HK',system-ui,sans-serif;
+  --f-body:'Noto Sans HK','PingFang HK','Microsoft JhengHei',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:var(--grain);opacity:.55;mix-blend-mode:multiply;z-index:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:1}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- top nav ---------- */
+.topnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:3px solid var(--ink)}
+.topnav .wrap{display:flex;gap:12px;align-items:center;padding-block:8px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:17px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding-block:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;font-family:var(--f-display);font-weight:700;font-size:14px;line-height:1;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:6px 9px 4px;background:var(--sheet)}
+.chips a.pa{border-color:var(--blue);color:var(--blue)}
+.chips a.pb{border-color:var(--red);color:var(--red)}
+.chips a[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.chips .sep{flex:none;width:2px;background:var(--ink);margin-inline:2px;border-radius:2px}
+
+/* ---------- hero ---------- */
+.hero{padding-block:40px 12px}
+.eyebrow{font-family:var(--f-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--ink-2)}
+h1{font-family:var(--f-body);font-weight:900;font-size:clamp(40px,8vw,76px);line-height:1.05;margin:6px 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.hero-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;max-width:900px}
+.hero-sub p{font-size:17px}
+.hero-sub b{font-family:var(--f-display);font-size:15px;letter-spacing:.04em;display:block}
+.hero-sub .pa b{color:var(--blue)} .hero-sub .pb b{color:var(--red)}
+.cast{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px;color:var(--ink-2)}
+.cast span::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.cast .c-fish::before{border-radius:50%;background:#E9A23B}
+.cast .c-tofu::before{border-radius:3px;background:#FBF5E8}
+
+/* ---------- part headers ---------- */
+.part{padding-block:72px 8px}
+.part-in{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end;border-top:3px solid var(--ink);padding-top:22px}
+.part-letter{font-family:var(--f-display);font-weight:800;font-size:clamp(84px,14vw,140px);line-height:.8;color:var(--sheet);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink)}
+.part-a .part-letter{color:var(--blue)} .part-b .part-letter{color:var(--red)}
+.part h2{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0;text-wrap:balance}
+.part .en{font-family:var(--f-display);font-weight:700;font-size:18px;color:var(--ink-2)}
+.part-lead{grid-column:1/-1;max-width:66ch;margin-top:14px;font-size:17px}
+.video-link{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 16px 7px 8px;background:var(--sheet);box-shadow:3px 3px 0 var(--ink)}
+.video-link .play{width:26px;height:26px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.video-link .play::after{content:"";border-left:9px solid var(--on-ink);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+
+/* ---------- chapters ---------- */
+.chapter{padding-block:56px 8px;scroll-margin-top:72px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.badge{width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:21px;line-height:1;padding-top:3px;box-shadow:3px 3px 0 var(--ink);color:var(--on-ink)}
+.part-a-ch .badge{background:var(--blue)} .part-b-ch .badge{background:var(--red)}
+.ch-head h2{font-size:clamp(24px,4.2vw,34px);line-height:1.2;margin:0;text-wrap:balance}
+.ch-head .en{font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--ink-2);line-height:1.3}
+.ptag{display:inline-block;font-family:var(--f-body);font-size:13px;font-weight:700;border:2px solid currentColor;border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:2px;line-height:1.5}
+.t-phys{color:var(--teal)} .t-act{color:var(--red)} .t-draw{color:#9A6F06}
+.lead{max-width:66ch;margin-top:14px;font-size:17px}
+.def{max-width:66ch;margin-top:14px;font-size:18px;font-weight:700;line-height:1.6}
+.def small{display:block;font-weight:400;font-size:14px;color:var(--ink-2);font-family:var(--f-display);letter-spacing:.01em}
+
+/* ---------- boards ---------- */
+.board{background:var(--sheet);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:30px 16px 16px;position:relative;margin-top:22px}
+.board::before{content:"";position:absolute;top:9px;left:50%;width:170px;height:14px;transform:translateX(-50%);background:var(--pegs) center/contain no-repeat}
+.board-title{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:.04em;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.board-title span{font-family:var(--f-body);font-weight:700;font-size:15px;letter-spacing:0}
+.stage{position:relative;width:100%;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#FFFDF8;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%}
+.stage.draw{touch-action:none;cursor:crosshair}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin-top:14px}
+.controls+.controls{margin-top:10px}
+.cap{margin-top:12px;font-size:15px;color:var(--ink-2);max-width:72ch}
+.read{margin-top:12px;font-size:16px;font-weight:700;min-height:1.7em}
+.read .mono{font-weight:600}
+.group{display:grid;gap:6px;min-width:0}
+.group>.lbl{font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+
+/* segmented choices */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn,.chip{font:inherit;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.seg button:hover{background:#F1E6D1} .seg button[aria-pressed="true"]:hover{background:var(--ink)}
+.btn{background:var(--mustard);box-shadow:3px 3px 0 var(--ink);font-weight:800}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:var(--sheet)}
+.seg .chip[aria-pressed="true"]{background:var(--teal);color:var(--on-ink);border-color:var(--ink)}
+.seg .chip[aria-pressed="true"]::before{content:"✓ "}
+.seg .chip[aria-pressed="true"]:hover{background:var(--teal)}
+
+/* toggles */
+.tog{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:5px 13px 5px 6px;cursor:pointer}
+.tog::before{content:"";flex:none;width:36px;height:22px;border-radius:999px;border:2px solid var(--ink);box-sizing:border-box;background:radial-gradient(circle at 10px 50%,var(--ink) 5px,transparent 5.5px),#EDE3D0}
+.tog[aria-pressed="true"]::before{background:radial-gradient(circle at calc(100% - 10px) 50%,var(--on-ink) 5px,transparent 5.5px),var(--teal)}
+
+/* sliders */
+.ctl{display:grid;gap:2px;flex:1 1 220px;min-width:0;max-width:420px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.ctl output{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.ctl .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:-4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--ink);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--mustard);border:3px solid var(--ink);margin-top:-9px}
+input[type=range]::-moz-range-track{height:6px;background:var(--ink);border-radius:3px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--mustard);border:3px solid var(--ink)}
+
+/* think / caution / myth */
+.think{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:24px;background:var(--note);border:3px solid var(--ink);border-radius:14px;padding:14px 18px;max-width:780px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-.4deg)}
+.think .tag{font-family:var(--f-body);font-weight:900;font-size:15px;background:var(--ink);color:var(--note);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.think p{font-size:17px;font-weight:500}
+.careful{margin-top:14px;max-width:72ch;font-size:15px}
+.careful b{display:inline-block;font-size:13px;font-weight:900;color:var(--on-ink);background:var(--red);border-radius:6px;padding:0 7px;margin-right:8px}
+.facts{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:900px}
+.fact{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--sheet);font-size:15px}
+.fact .n{font-family:var(--f-mono);font-weight:600;font-size:22px;display:block;line-height:1.2}
+.myth{margin-top:22px;border:3px dashed var(--red);border-radius:14px;padding:16px 18px;max-width:820px;background:var(--sheet);position:relative}
+.myth .stamp{position:absolute;top:-15px;left:16px;background:var(--red);color:var(--on-ink);font-weight:900;font-size:14px;border-radius:6px;padding:2px 10px;transform:rotate(-3deg)}
+.myth p+p{margin-top:8px}
+
+/* principles grid (B0) */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.pcard{display:grid;gap:2px;border:2px solid var(--ink);border-radius:12px;padding:9px 11px;background:var(--sheet);text-decoration:none;color:var(--ink);min-width:0}
+.pcard:hover{background:#FFFDF6;box-shadow:3px 3px 0 var(--ink)}
+.pcard .n{font-family:var(--f-display);font-weight:800;font-size:13px;color:var(--ink-2)}
+.pcard .e{font-family:var(--f-display);font-weight:700;font-size:15px;line-height:1.2}
+.pcard .z{font-size:14px;font-weight:700}
+.pcard .k{font-size:12px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px}
+
+/* toys timeline, frames strip */
+.toybar{display:flex;flex-wrap:wrap;gap:6px}
+.toybar button .y{font-family:var(--f-mono);font-weight:600;margin-right:6px}
+.frames{display:flex;flex-wrap:wrap;gap:6px}
+.frames button{min-width:40px;font-family:var(--f-mono)}
+.meter{height:14px;border:2px solid var(--ink);border-radius:999px;background:#EFE5D2;overflow:hidden;max-width:320px;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--teal);width:0;transition:width .25s}
+.meter.warn i{background:var(--red)}
+.checks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:15px}
+.checks li::before{content:"✗";display:inline-block;width:1.4em;font-weight:900;color:var(--red)}
+.checks li.ok::before{content:"✓";color:var(--teal)}
+.result{margin-top:12px;font-size:16px;font-weight:700}
+
+footer{margin-top:80px;border-top:3px solid var(--ink);padding-block:22px 48px;font-size:14px;color:var(--ink-2)}
+footer h3{font-size:15px;color:var(--ink);margin:0 0 6px}
+footer ul{margin:0;padding-left:18px;display:grid;gap:3px}
+
+@media (max-width:560px){
+  body{font-size:15px}
+  .board{padding:28px 10px 12px;box-shadow:4px 4px 0 var(--ink)}
+  .lead,.part-lead,.def{font-size:16px}
+  .badge{width:48px;height:48px;font-size:18px}
+  .think{transform:none}
+  .brand{display:none}
+}
+
+</style>
+<nav class="topnav" aria-label="章節">
+  <div class="wrap">
+    <a class="brand" href="#top">點解畫會郁？</a>
+    <div class="chips" id="chips">
+      <a class="pa" href="#A0">A0</a><a class="pa" href="#A1">A1</a><a class="pa" href="#A2">A2</a><a class="pa" href="#A3">A3</a><a class="pa" href="#A4">A4</a><a class="pa" href="#A5">A5</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="pb" href="#B0">B0</a><a class="pb" href="#B1">1</a><a class="pb" href="#B2">2</a><a class="pb" href="#B3">3</a><a class="pb" href="#B4">4</a><a class="pb" href="#B5">5</a><a class="pb" href="#B6">6</a><a class="pb" href="#B7">7</a><a class="pb" href="#B8">8</a><a class="pb" href="#B9">9</a><a class="pb" href="#B10">10</a><a class="pb" href="#B11">11</a><a class="pb" href="#B12">12</a><a class="pb" href="#B13">B13</a>
+    </div>
+    <button class="tog" id="motion-tog" aria-pressed="true" title="開關全頁動畫">動畫</button>
+  </div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <p class="eyebrow">動畫課 · 互動教材</p>
+  <h1>點解畫會郁？</h1>
+  <div class="hero-sub">
+    <p class="pa"><b>PART A · 郁嘅錯覺</b>畫從來冇郁過，郁嘅係你個腦。</p>
+    <p class="pb"><b>PART B · 生命嘅錯覺</b>知道個腦點樣補，動畫師就可以決定佢補啲咩：12 個動畫法則。</p>
+  </div>
+  <div class="board">
+    <div class="stage" id="st-hero"></div>
+    <div class="cast"><span class="c-fish">魚蛋仔：一粒波，負責彈</span><span class="c-tofu">豆腐仔：一嚿方塊，頭頂有條葱</span></div>
+  </div>
+</header>
+
+<!-- ================= PART A ================= -->
+<section class="part part-a" aria-labelledby="pa-t">
+  <div class="wrap part-in">
+    <span class="part-letter" aria-hidden="true">A</span>
+    <div><h2 id="pa-t">郁嘅錯覺</h2><p class="en">Illusion of motion</p></div>
+    <p class="part-lead">螢幕上每一刻其實都係一張靜止嘅畫。Part A 拆開睇：個腦點樣將一張張畫「補」成郁動，同埋以前嘅人點樣發現呢個秘密。</p>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A0" aria-labelledby="A0-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A0</span><div><h2 id="A0-t">邊張郁咗？</h2><p class="en">Opening</p></div></div>
+    <p class="lead">下面 12 張畫，每張都係靜止嘅。撳「疊埋播」，佢哋會喺同一個位置輪流出現。</p>
+    <div class="board">
+      <div class="stage" id="st-a0"></div>
+      <div class="controls">
+        <button class="btn" id="a0-play">疊埋播</button>
+        <button class="btn ghost" id="a0-spread">攤返開</button>
+      </div>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>「郁」發生喺螢幕上，定係喺你個腦入面？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A1" aria-labelledby="A1-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A1</span><div><h2 id="A1-t">一格一格</h2><p class="en">Frames &amp; fps</p></div></div>
+    <p class="lead">動畫係一連串差少少嘅靜止畫，每張叫一格（frame）。每秒放幾多格，就係 fps（frames per second）。</p>
+    <div class="board">
+      <p class="board-title">手翻書 <span>每秒要幾多張，先會覺得佢郁？</span></p>
+      <div class="stage" id="st-a1a"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">每秒幾多張</span>
+          <div class="seg" id="a1-fps" role="group" aria-label="每秒幾多張">
+            <button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="8">8</button><button data-v="12" aria-pressed="true">12</button><button data-v="24">24</button><button data-v="60">60</button>
+          </div>
+        </div>
+        <button class="tog" id="a1-play" aria-pressed="true">播</button>
+        <div class="ctl"><label for="a1-scrub">逐頁揭 <output for="a1-scrub" id="a1-scrub-o">第 1 頁</output></label><input type="range" id="a1-scrub" min="0" max="23" step="1" value="0"></div>
+      </div>
+      <p class="read" id="a1-read"></p>
+    </div>
+    <div class="facts">
+      <p class="fact"><span class="n">10–12</span>大約每秒 10 至 12 張以上，個腦就唔再當佢係一張張相，而係見到「郁」。</p>
+      <p class="fact"><span class="n">16–24</span>默片嘅速度大約每秒 16 至 24 格，每間戲院都可能唔同。</p>
+      <p class="fact"><span class="n">24</span>1927 至 1930 年左右有聲片興起，定咗每秒 24 格，用到今日。</p>
+    </div>
+    <div class="board">
+      <p class="board-title">On ones · twos · threes <span>一張畫用幾多格</span></p>
+      <div class="stage" id="st-a1b"></div>
+      <div class="controls">
+        <button class="tog" id="a1b-slow" aria-pressed="false">慢鏡 ×¼</button>
+      </div>
+      <p class="cap">好多平價 TV 卡通為咗慳畫，用 on threes 甚至 on fours。《Spider-Man: Into the Spider-Verse》（2018）就刻意用 on twos，令畫面更似漫畫、更利落。</p>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>一個人整 1 分鐘動畫：on ones 要畫 1,440 張，on twos 要 720 張，on threes 要 480 張。你揀邊個？要付咩代價？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A2" aria-labelledby="A2-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A2</span><div><h2 id="A2-t">個腦點樣「補」</h2><p class="en">Apparent motion</p></div></div>
+    <p class="lead">個腦見到「A 位有嘢，跟住 B 位有嘢」，就會當係同一樣嘢郁咗過去。心理學叫呢個做 apparent motion（似動）。1912 年，心理學家 Max Wertheimer 用輪流閃嘅光做實驗研究佢。</p>
+    <div class="board">
+      <p class="board-title">兩粒燈 <span>慢慢由慢推到快，留意中間有一段會變</span></p>
+      <div class="stage" id="st-a2a"></div>
+      <div class="controls">
+        <div class="ctl"><label for="a2-soa">相隔時間 <output for="a2-soa" id="a2-soa-o">400 ms</output></label><input type="range" id="a2-soa" min="0" max="100" step="1" value="72"><div class="ends"><span>快</span><span>慢</span></div></div>
+        <div class="ctl"><label for="a2-dist">距離 <output for="a2-dist" id="a2-dist-o">中</output></label><input type="range" id="a2-dist" min="60" max="640" step="10" value="300"></div>
+        <button class="tog" id="a2-run" aria-pressed="true">閃</button>
+      </div>
+      <div class="controls">
+        <div class="group"><span class="lbl">你見到咩？撳一個記低</span>
+          <div class="seg" id="a2-report">
+            <button data-v="0">兩粒燈各自閃</button><button data-v="1">一粒嘢飛過去</button><button data-v="2">兩粒一齊着</button><button data-v="clear" class="ghostbtn">清除記錄</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">燈好細粒、唔會太光；對閃光敏感嘅同學可以撳「閃」停低。</p>
+    </div>
+    <div class="board">
+      <p class="board-title">車轆效應 <span>Wagon-wheel effect</span></p>
+      <div class="stage" id="st-a2b"></div>
+      <div class="controls">
+        <div class="ctl"><label for="a2w-rps">真實轉速 <output for="a2w-rps" id="a2w-rps-o">1.00 圈/秒</output></label><input type="range" id="a2w-rps" min="0" max="6" step="0.05" value="1"></div>
+        <div class="group"><span class="lbl">試吓</span>
+          <div class="seg" id="a2w-pre"><button data-v="1">1 圈</button><button data-v="2.8">2.8 圈</button><button data-v="3">3 圈</button><button data-v="4">4 圈</button></div>
+        </div>
+        <button class="tog" id="a2w-mark" aria-pressed="false">標記一條轆條</button>
+      </div>
+      <p class="read" id="a2w-read"></p>
+      <p class="cap">8 條轆條，每條相隔 45°。攝影機每秒影 24 格，個腦會將每條轆條配對去「最近」嗰條。</p>
+    </div>
+    <div class="board">
+      <p class="board-title">跳得太遠 <span>Strobing</span></p>
+      <div class="stage" id="st-a2c"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">速度</span><div class="seg" id="a2s-speed"><button data-v="1.6">慢</button><button data-v="0.8">中</button><button data-v="0.4" aria-pressed="true">快</button></div></div>
+        <button class="tog" id="a2s-ones" aria-pressed="false">加 in-between</button>
+        <button class="tog" id="a2s-smear" aria-pressed="false">拖影 smear</button>
+        <button class="tog" id="a2s-blur" aria-pressed="false">motion blur</button>
+        <button class="tog" id="a2s-multi" aria-pressed="false">重影 multiples</button>
+      </div>
+      <p class="cap">兩格之間跳得太遠，個腦就接唔到：粒波好似瞬間移動（strobing）。動畫師會加 in-between、畫拖影或者加 motion blur。</p>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>西部片入面，馬車個車轆點解有時好似倒轉咁轉？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A3" aria-labelledby="A3-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A3</span><div><h2 id="A3-t">點解唔見佢閃？</h2><p class="en">Flicker fusion &amp; the shutter</p></div></div>
+    <p class="lead">個腦其實做緊兩份工：一份係「唔見閃」（flicker fusion），一份係「見到郁」（apparent motion）。菲林放映機每換一格，快門都會遮住，塊幕會黑一下。</p>
+    <div class="board">
+      <p class="board-title">放映機慢鏡 <span>慢咗 24 倍：一秒行一格</span></p>
+      <div class="stage" id="st-a3a"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">快門有幾多塊葉</span><div class="seg" id="a3-blades"><button data-v="1">1 塊</button><button data-v="2" aria-pressed="true">2 塊</button><button data-v="3">3 塊</button></div></div>
+      </div>
+      <p class="read" id="a3-read"></p>
+      <p class="cap">光要每秒閃大約 50 次以上，多數人先會覺得係一嚿定光。24 fps 夠睇到郁，但唔夠遮住閃，所以放映機每格閃 2 至 3 次。呢度用慢鏡示範，唔會真係快速閃。</p>
+    </div>
+    <div class="myth">
+      <span class="stamp">迷思</span>
+      <p><b>「動畫係靠視覺暫留（persistence of vision）。」</b>好多書都咁講。眼睛有後像係真嘅，但如果淨係靠影像留喺眼度，你應該見到一串重影疊埋，而唔係一樣嘢郁緊。</p>
+      <p>1978 年 Joseph Anderson 同 Barbara Fisher 已經寫文，叫呢個解釋做「迷思」。而家主流嘅講法係：郁嘅感覺係個腦負責偵測郁動嘅系統做出嚟。</p>
+    </div>
+    <div class="board">
+      <p class="board-title">比較 <span>如果真係靠暫留，會見到咩？</span></p>
+      <div class="stage" id="st-a3b"></div>
+      <div class="controls">
+        <div class="seg" id="a3m-mode"><button data-v="real" aria-pressed="true">你實際見到</button><button data-v="persist">如果淨係靠視覺暫留</button></div>
+      </div>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>既然 24 格已經夠睇到郁，點解戲院部機仲要每格閃兩三次？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A4" aria-labelledby="A4-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A4</span><div><h2 id="A4-t">動畫玩具史</h2><p class="en">Optical toys, 1825–1878</p></div></div>
+    <p class="lead">電影未出現之前，已經有玩具用「一格格」做出郁。揀一件嚟玩，留意佢哋有個共通秘密。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px">
+        <div class="seg toybar" id="a4-toy">
+          <button data-v="thaum" aria-pressed="true"><span class="y">1825</span>Thaumatrope</button>
+          <button data-v="phena"><span class="y">1832</span>Phenakistiscope</button>
+          <button data-v="zoe"><span class="y">1834</span>Zoetrope 走馬盤</button>
+          <button data-v="flip"><span class="y">1868</span>Flip book 手翻書</button>
+          <button data-v="prax"><span class="y">1877</span>Praxinoscope</button>
+          <button data-v="muy"><span class="y">1878</span>Muybridge</button>
+        </div>
+      </div>
+      <div class="stage" id="st-a4"></div>
+      <div class="controls">
+        <div class="ctl" id="a4-speed-w"><label for="a4-speed">轉速 <output for="a4-speed" id="a4-speed-o">中</output></label><input type="range" id="a4-speed" min="0" max="100" step="1" value="55"></div>
+        <button class="tog" id="a4-slit" aria-pressed="true">有罅</button>
+        <div class="seg" id="a4-prax" hidden><button data-v="slit">用罅</button><button data-v="mirror" aria-pressed="true">用鏡</button></div>
+        <div class="seg" id="a4-horse" hidden><button data-v="paint" aria-pressed="true">以前畫家畫法</button><button data-v="photo">Muybridge 相機見到</button></div>
+      </div>
+      <p class="read" id="a4-cap"></p>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>走馬盤冇咗條罅會點？條罅同放映機入面邊樣嘢嘅作用一樣？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-a-ch" id="A5" aria-labelledby="A5-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">A5</span><div><h2 id="A5-t">動畫師嘅工具</h2><p class="en">Key, in-between, timing, spacing</p></div></div>
+    <p class="lead"><b>key</b> 係關鍵 pose；<b>in-between</b> 係補喺中間嘅畫；<b>timing</b> 係用幾多格；<b>spacing</b> 係每格之間隔幾遠；<b>onion skin</b>（洋蔥皮）就係透住睇前後格。</p>
+    <div class="board">
+      <p class="board-title">Timing 同 spacing <span>同一段路，揀格數同分佈</span></p>
+      <div class="stage" id="st-a5a"></div>
+      <div class="controls">
+        <div class="ctl"><label for="a5-frames">用幾多格（timing） <output for="a5-frames" id="a5-frames-o">12 格</output></label><input type="range" id="a5-frames" min="4" max="24" step="1" value="12"></div>
+        <div class="group"><span class="lbl">Spacing</span><div class="seg" id="a5-space"><button data-v="even">平均</button><button data-v="io" aria-pressed="true">頭尾慢</button><button data-v="in">起步慢</button><button data-v="out">收尾慢</button></div></div>
+      </div>
+      <div class="controls">
+        <button class="tog" id="a5-play" aria-pressed="true">播</button>
+        <button class="btn ghost" id="a5-prev" aria-label="上一格">◀ 上一格</button>
+        <button class="btn ghost" id="a5-next" aria-label="下一格">下一格 ▶</button>
+        <button class="tog" id="a5-onion" aria-pressed="true">洋蔥皮</button>
+      </div>
+    </div>
+    <div class="board">
+      <p class="board-title">自己畫 8 格 <span>用滑鼠或者手指畫；淡紅色係上一格</span></p>
+      <div class="stage draw" id="st-a5b"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">揀格</span><div class="seg frames" id="a5d-frames"><button data-v="0" aria-pressed="true">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button><button data-v="4">5</button><button data-v="5">6</button><button data-v="6">7</button><button data-v="7">8</button></div></div>
+        <div class="group"><span class="lbl">每秒</span><div class="seg" id="a5d-fps"><button data-v="4">4</button><button data-v="8" aria-pressed="true">8</button><button data-v="12">12</button></div></div>
+      </div>
+      <div class="controls">
+        <button class="tog" id="a5d-play" aria-pressed="false">播</button>
+        <button class="tog" id="a5d-onion" aria-pressed="true">洋蔥皮</button>
+        <button class="btn ghost" id="a5d-clear">清呢格</button>
+        <button class="btn ghost" id="a5d-clearall">全部清</button>
+        <button class="btn ghost" id="a5d-sample">載入示範</button>
+      </div>
+      <p class="cap">示範已經畫好一粒彈波，撳「播」睇；想自己畫就撳「全部清」。</p>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>同一段距離、同一個格數，點解 spacing 唔同，感覺會差咁遠？</p></aside>
+  </div>
+</section>
+
+<!-- ================= PART B ================= -->
+<section class="part part-b" aria-labelledby="pb-t">
+  <div class="wrap part-in">
+    <span class="part-letter" aria-hidden="true">B</span>
+    <div><h2 id="pb-t">生命嘅錯覺 · 12 個動畫法則</h2><p class="en">The 12 principles of animation</p></div>
+    <p class="part-lead">次序跟 Cento Lodigiani 嘅短片《The Illusion of Life》（佢用一粒方塊示範晒 12 條），定義用返 Thomas &amp; Johnston 原書嘅講法。呢度由豆腐仔同魚蛋仔負責示範，每條都可以自己調嚟試。</p>
+    <p style="grid-column:1/-1"><a class="video-link" href="https://www.youtube.com/watch?v=yiGY0qiy8fY" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span>喺 YouTube 睇《The Illusion of Life》</a></p>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B0" aria-labelledby="B0-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">B0</span><div><h2 id="B0-t">邊個有生命？</h2><p class="en">Opening</p></div></div>
+    <p class="lead">同一下跳，做咗兩個版本。邊個睇落似有生命？</p>
+    <div class="board">
+      <div class="stage" id="st-b0"></div>
+      <div class="controls">
+        <button class="btn ghost" id="b0-a">A 似生啲</button>
+        <button class="btn ghost" id="b0-b">B 似生啲</button>
+      </div>
+      <p class="read" id="b0-res"></p>
+    </div>
+    <p class="lead">12 個法則由 Disney「九老人」（Nine Old Men）入面嘅 Frank Thomas 同 Ollie Johnston，喺 1981 年本書《The Illusion of Life》整理出嚟；Disney 由 1930 年代已經開始用。1987 年 Pixar 嘅 John Lasseter 寫文，證明 3D 動畫一樣用得。animation 呢個字嚟自拉丁文 anima，即係生命。</p>
+    <div class="legend"><span class="ptag t-phys" style="margin:0">物理：令佢有重量</span><span class="ptag t-act" style="margin:0">演技：令佢有生命</span><span class="ptag t-draw" style="margin:0">畫法：點樣做出嚟</span></div>
+    <nav class="pgrid" aria-label="12 個法則">
+      <a class="pcard" href="#B1"><span class="n">01</span><span class="e">Squash &amp; Stretch</span><span class="z">擠壓同拉伸</span><span class="k t-phys">物理</span></a>
+      <a class="pcard" href="#B2"><span class="n">02</span><span class="e">Anticipation</span><span class="z">預備動作</span><span class="k t-act">演技</span></a>
+      <a class="pcard" href="#B3"><span class="n">03</span><span class="e">Staging</span><span class="z">演出佈局</span><span class="k t-act">演技</span></a>
+      <a class="pcard" href="#B4"><span class="n">04</span><span class="e">Straight Ahead &amp; Pose to Pose</span><span class="z">兩種畫法</span><span class="k t-draw">畫法</span></a>
+      <a class="pcard" href="#B5"><span class="n">05</span><span class="e">Follow Through &amp; Overlapping</span><span class="z">跟隨同重疊動作</span><span class="k t-phys">物理</span></a>
+      <a class="pcard" href="#B6"><span class="n">06</span><span class="e">Slow In &amp; Slow Out</span><span class="z">慢入慢出</span><span class="k t-phys">物理</span></a>
+      <a class="pcard" href="#B7"><span class="n">07</span><span class="e">Arc</span><span class="z">弧線</span><span class="k t-phys">物理</span></a>
+      <a class="pcard" href="#B8"><span class="n">08</span><span class="e">Secondary Action</span><span class="z">次要動作</span><span class="k t-act">演技</span></a>
+      <a class="pcard" href="#B9"><span class="n">09</span><span class="e">Timing</span><span class="z">時間</span><span class="k t-phys">物理＋演技</span></a>
+      <a class="pcard" href="#B10"><span class="n">10</span><span class="e">Exaggeration</span><span class="z">誇張</span><span class="k t-act">演技</span></a>
+      <a class="pcard" href="#B11"><span class="n">11</span><span class="e">Solid Drawing</span><span class="z">立體繪畫</span><span class="k t-draw">畫法</span></a>
+      <a class="pcard" href="#B12"><span class="n">12</span><span class="e">Appeal</span><span class="z">吸引力</span><span class="k t-act">演技</span></a>
+    </nav>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B1" aria-labelledby="B1-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">1</span><div><h2 id="B1-t">Squash &amp; Stretch 擠壓同拉伸<span class="ptag t-phys">物理</span></h2></div></div>
+    <p class="def">最重要嘅一條。物件受力會壓扁、會拉長，令佢有重量同彈性；但體積要保持唔變。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px"><div class="seg" id="b1-mode"><button data-v="ball" aria-pressed="true">彈波</button><button data-v="tofu">豆腐仔表情</button></div></div>
+      <div class="stage" id="st-b1"></div>
+      <div class="controls" id="b1-ballctl">
+        <div class="ctl"><label for="b1-mat">材質 <output for="b1-mat" id="b1-mat-o">魚蛋</output></label><input type="range" id="b1-mat" min="0" max="100" step="1" value="50"><div class="ends"><span>保齡球</span><span>水氣球</span></div></div>
+        <button class="tog" id="b1-vol" aria-pressed="true">保持體積</button>
+        <button class="tog" id="b1-str" aria-pressed="true">快嗰陣拉長</button>
+      </div>
+      <div class="controls" id="b1-tofuctl" hidden>
+        <div class="group"><span class="lbl">冇塊面，淨係靠壓扁、拉長同傾側</span><div class="seg" id="b1-pose"><button data-v="happy" aria-pressed="true">開心</button><button data-v="tired">好攰</button><button data-v="scared">好驚</button><button data-v="curious">好奇</button></div></div>
+      </div>
+      <p class="read" id="b1-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>體積唔變：壓扁咗就要闊，拉長咗就要窄。硬嘢（例如保齡球）幾乎唔會變形，變形幾多就話俾觀眾知佢係咩材質。拉長仲可以幫快動作唔「跳格」（連返 A2 嘅 strobing）。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>保齡球同水氣球由同一個高度跌落地，有咩唔同？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B2" aria-labelledby="B2-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">2</span><div><h2 id="B2-t">Anticipation 預備動作<span class="ptag t-act">演技</span></h2></div></div>
+    <p class="def">做主要動作之前嘅準備：等觀眾知道跟住會發生咩，動作亦會更真實。</p>
+    <div class="board">
+      <div class="stage" id="st-b2"></div>
+      <div class="controls">
+        <div class="ctl"><label for="b2-amt">預備幅度 <output for="b2-amt" id="b2-amt-o">60%</output></label><input type="range" id="b2-amt" min="0" max="100" step="1" value="60"></div>
+        <div class="ctl"><label for="b2-dur">預備幾耐 <output for="b2-dur" id="b2-dur-o">8 格</output></label><input type="range" id="b2-dur" min="0" max="24" step="1" value="8"></div>
+      </div>
+      <p class="read" id="b2-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>預備嘅方向要同主動作相反：向上跳，先向下屈。跳之前屈膝、揮棒之前拉後、望一望畫面外面（話你知有人嚟緊），全部都係預備。故意唔預備，就可以用嚟嚇人或者搞笑。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>恐怖片嘅 jump scare 點解通常冇預備？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B3" aria-labelledby="B3-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">3</span><div><h2 id="B3-t">Staging 演出佈局<span class="ptag t-act">演技</span></h2></div></div>
+    <p class="def">將一個意念表達得完全、清楚、冇得誤會（Thomas &amp; Johnston：「completely and unmistakably clear」）。觀眾望邊、睇咩，都由你決定。</p>
+    <div class="board">
+      <p class="board-title">要講清楚：<span>「豆腐仔發現咗一粒魚蛋」</span></p>
+      <div class="stage" id="st-b3"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">鏡頭</span><div class="seg" id="b3-shot"><button data-v="wide">遠景</button><button data-v="mid">中景</button><button data-v="close" aria-pressed="true">特寫</button></div></div>
+        <div class="group"><span class="lbl">角度</span><div class="seg" id="b3-angle"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">側面</button></div></div>
+        <div class="group"><span class="lbl">背景</span><div class="seg" id="b3-bg"><button data-v="busy" aria-pressed="true">雜</button><button data-v="clean">簡潔</button></div></div>
+      </div>
+      <div class="controls">
+        <button class="tog" id="b3-light" aria-pressed="false">燈光聚焦</button>
+        <button class="tog" id="b3-sil" aria-pressed="false">剪影測試</button>
+      </div>
+      <ul class="checks" id="b3-checks"></ul>
+      <p class="result" id="b3-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>同一時間唔好有兩樣嘢搶注意。動畫師畫完 pose 會塗黑佢做剪影測試：剪影都睇得明，個動作先算清楚。呢條同我哋之前上嘅構圖課一脈相承。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>點解好多動畫師畫完 pose，會塗黑佢睇吓？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B4" aria-labelledby="B4-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">4</span><div><h2 id="B4-t">Straight Ahead Action &amp; Pose to Pose<span class="ptag t-draw">畫法</span></h2><p class="en">一路畫落去 vs 先畫關鍵 pose</p></div></div>
+    <p class="def">兩種畫法：由第一格順住一路畫落去；或者先畫幾張關鍵 pose，再補返中間。</p>
+    <div class="board">
+      <div class="stage" id="st-b4"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">要畫咩</span><div class="seg" id="b4-sub"><button data-v="jump" aria-pressed="true">豆腐仔跳落凳</button><button data-v="fire">一團火</button></div></div>
+        <button class="btn" id="b4-go">由頭再畫</button>
+      </div>
+      <p class="read" id="b4-read"></p>
+      <p class="cap">紅色數字係 key，橙色係 breakdown，灰色係 in-between；數字代表佢係第幾張畫出嚟。</p>
+    </div>
+    <p class="careful"><b>小心</b>straight ahead 夠流、有驚喜，啱火、水、煙同混亂場面，但畫住畫住容易走樣。pose to pose 容易控制時間同位置，啱演戲同情緒戲。實際上多數兩種一齊用。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>喺 After Effects 或者 3D 軟件 set keyframe，其實係用緊邊種方法？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B5" aria-labelledby="B5-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">5</span><div><h2 id="B5-t">Follow Through &amp; Overlapping Action<span class="ptag t-phys">物理</span></h2><p class="en">跟隨同重疊動作</p></div></div>
+    <p class="def">身體停咗，鬆散嘅部分會繼續郁；唔同部分會用唔同速度郁。</p>
+    <div class="board">
+      <div class="stage" id="st-b5"></div>
+      <div class="controls">
+        <button class="tog" id="b5-ft" aria-pressed="true">跟隨動作</button>
+        <div class="ctl"><label for="b5-soft">軟度 <output for="b5-soft" id="b5-soft-o">中</output></label><input type="range" id="b5-soft" min="0" max="100" step="1" value="55"><div class="ends"><span>硬</span><span>軟</span></div></div>
+        <div class="ctl"><label for="b5-drag">拖後 <output for="b5-drag" id="b5-drag-o">中</output></label><input type="range" id="b5-drag" min="0" max="100" step="1" value="50"><div class="ends"><span>少</span><span>多</span></div></div>
+        <button class="tog" id="b5-hold" aria-pressed="true">停低都唔完全凍住</button>
+      </div>
+    </div>
+    <p class="careful"><b>小心</b>停低都唔好完全凍住，要有少少呼吸、晃動（moving hold）。太軟、拖太耐，就會變咗一嚿啫喱。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>隻狗急停嗰陣，對耳同條尾會點郁？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B6" aria-labelledby="B6-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">6</span><div><h2 id="B6-t">Slow In &amp; Slow Out 慢入慢出<span class="ptag t-phys">物理</span></h2></div></div>
+    <p class="def">物件要時間加速同減速：所以動作頭尾畫多啲，中間畫少啲。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px"><div class="seg" id="b6-mode"><button data-v="slide" aria-pressed="true">豆腐仔滑行</button><button data-v="ball">彈波：啱 vs 錯</button></div></div>
+      <div class="stage" id="st-b6"></div>
+      <div class="controls" id="b6-slidectl">
+        <div class="group"><span class="lbl">下面嗰條用</span><div class="seg" id="b6-ease"><button data-v="io" aria-pressed="true">頭尾慢</button><button data-v="in">起步慢</button><button data-v="out">收尾慢</button><button data-v="lin">勻速</button></div></div>
+        <div class="ctl"><label for="b6-pow">慢得幾犀利 <output for="b6-pow" id="b6-pow-o">中</output></label><input type="range" id="b6-pow" min="0" max="100" step="1" value="50"></div>
+      </div>
+      <p class="cap" id="b6-cap">上面嗰條勻速（機械人），下面嗰條用你揀嘅 spacing。留意下面條間尺：點密，代表嗰度慢。呢個即係 After Effects 嘅 Easy Ease 同 Blender 嘅 F-curve。</p>
+    </div>
+    <p class="careful"><b>小心</b>唔係每個 key 都要慢入慢出。彈波喺最高點先慢，撞地嗰下反而最快；落地都慢落嚟，就會好似黐咗喺地。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>有咩嘢係真係「勻速」咁郁？佢哋俾你咩感覺？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B7" aria-labelledby="B7-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">7</span><div><h2 id="B7-t">Arc 弧線<span class="ptag t-phys">物理</span></h2></div></div>
+    <p class="def">大部分自然動作都沿住弧線行。只有機械先會行直線。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px"><div class="seg" id="b7-mode"><button data-v="pend" aria-pressed="true">吊住嘅魚蛋</button><button data-v="jump">豆腐仔跳過去</button></div></div>
+      <div class="stage" id="st-b7"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">中間嗰啲格點補</span><div class="seg" id="b7-interp"><button data-v="line" aria-pressed="true">直線補間</button><button data-v="arc">弧線補間</button></div></div>
+        <button class="tog" id="b7-trace" aria-pressed="true">顯示軌跡</button>
+      </div>
+      <p class="read" id="b7-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>關節係「轉」，唔係「推」，所以手、腳、頭都行弧線。兩個 key 之間用直線補，條繩（或者隻手）就會縮短。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>你行路嗰陣，個頭頂行直線定行弧線？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B8" aria-labelledby="B8-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">8</span><div><h2 id="B8-t">Secondary Action 次要動作<span class="ptag t-act">演技</span></h2></div></div>
+    <p class="def">加喺主要動作上面嘅小動作，令角色更生動；但佢要幫主動作，唔可以搶走注意力。</p>
+    <div class="board">
+      <div class="stage" id="st-b8"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">先揀情緒（主動作：行路）</span><div class="seg" id="b8-mood"><button data-v="happy" aria-pressed="true">心情好</button><button data-v="rush">趕時間</button><button data-v="nervous">緊張</button></div></div>
+      </div>
+      <div class="controls">
+        <div class="group"><span class="lbl">再加小動作</span><div class="seg" id="b8-sec">
+          <button class="chip" data-v="hum" aria-pressed="true">哼歌</button><button class="chip" data-v="spin" aria-pressed="false">轉個圈</button><button class="chip" data-v="sweat" aria-pressed="false">流汗</button><button class="chip" data-v="look" aria-pressed="false">回頭望</button><button class="chip" data-v="shake" aria-pressed="false">震</button>
+        </div></div>
+      </div>
+      <div class="read" id="b8-read"></div>
+      <div class="meter" id="b8-meter" aria-hidden="true"><i></i></div>
+    </div>
+    <p class="careful"><b>小心</b>Secondary action 同 follow through 唔同：follow through 係被動嘅，例如條葱俾身體拖住郁；secondary action 係角色自己主動做嘅，例如哼歌。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>加咩小動作，會令觀眾覺得佢啱啱失戀？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B9" aria-labelledby="B9-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">9</span><div><h2 id="B9-t">Timing 時間<span class="ptag t-phys">物理＋演技</span></h2></div></div>
+    <p class="def">一個動作用幾多格，決定佢嘅速度；亦令物件似遵守物理，同埋表達情緒同性格。</p>
+    <div class="board">
+      <p class="board-title">同一下跳 <span>淨係改格數</span></p>
+      <div class="stage" id="st-b9a"></div>
+      <div class="controls">
+        <div class="ctl"><label for="b9-n">喺半空幾多格 <output for="b9-n" id="b9-n-o">12 格</output></label><input type="range" id="b9-n" min="2" max="48" step="1" value="12"></div>
+      </div>
+      <p class="read" id="b9-read"></p>
+    </div>
+    <div class="board">
+      <p class="board-title">估吓邊個最重 <span>三個一樣嘅箱，踢一腳，淨係睇 timing</span></p>
+      <div class="stage" id="st-b9b"></div>
+      <div class="controls">
+        <button class="btn" id="b9-kick">踢！</button>
+        <div class="group"><span class="lbl">邊個最重？</span><div class="seg" id="b9-guess"><button data-v="0">左</button><button data-v="1">中</button><button data-v="2">右</button></div></div>
+        <button class="btn ghost" id="b9-again">再嚟一次</button>
+      </div>
+      <p class="read" id="b9-res"></p>
+    </div>
+    <p class="careful"><b>小心</b>Timing 係用幾多格；spacing 係啲格點樣分佈（第 6 條）。兩樣唔同，但要一齊諗。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>咩情緒會令人轉頭轉得好慢？咩情緒會好快？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B10" aria-labelledby="B10-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">10</span><div><h2 id="B10-t">Exaggeration 誇張<span class="ptag t-act">演技</span></h2></div></div>
+    <p class="def">將現實推到更強、更盡，但要有節制。100% 照抄現實，動畫反而會好「死」。</p>
+    <div class="board">
+      <p class="board-title">豆腐仔嚇親 <span>A take</span></p>
+      <div class="stage" id="st-b10"></div>
+      <div class="controls">
+        <div class="ctl"><label for="b10-ex">誇張度 <output for="b10-ex" id="b10-ex-o">80%</output></label><input type="range" id="b10-ex" min="0" max="150" step="1" value="80"></div>
+        <div class="group"><span class="lbl">套片係</span><div class="seg" id="b10-style"><button data-v="real">寫實片</button><button data-v="toon" aria-pressed="true">卡通片</button></div></div>
+      </div>
+      <p class="read" id="b10-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>揀重點嚟誇張，唔好樣樣都誇張；誇張程度要同成套片嘅風格一致。150% 嗰種係 Tex Avery 式卡通：眼彈出嚟、下巴跌落地。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>寫實風格嘅 3D 動畫，可以誇張邊度？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B11" aria-labelledby="B11-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">11</span><div><h2 id="B11-t">Solid Drawing 立體繪畫<span class="ptag t-draw">畫法</span></h2></div></div>
+    <p class="def">將形體當成有體積、有重量、喺三維空間入面嘅嘢嚟畫。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px"><div class="seg" id="b11-mode"><button data-v="solid" aria-pressed="true">有體積 vs 紙板</button><button data-v="balance">重心</button><button data-v="twins">孖生 pose</button></div></div>
+      <div class="stage" id="st-b11"></div>
+      <div class="controls" id="b11-solidctl">
+        <div class="ctl"><label for="b11-yaw">轉身 <output for="b11-yaw" id="b11-yaw-o">30°</output></label><input type="range" id="b11-yaw" min="0" max="180" step="1" value="30"></div>
+        <button class="tog" id="b11-lines" aria-pressed="true">起稿線</button>
+      </div>
+      <div class="controls" id="b11-balctl" hidden>
+        <div class="ctl"><label for="b11-lean">傾側 <output for="b11-lean" id="b11-lean-o">0°</output></label><input type="range" id="b11-lean" min="-60" max="60" step="1" value="0"></div>
+        <button class="btn ghost" id="b11-reset">扶返起身</button>
+      </div>
+      <div class="controls" id="b11-twinctl" hidden>
+        <div class="seg" id="b11-pose"><button data-v="twin" aria-pressed="true">孖生（左右鏡像）</button><button data-v="contra">有變化（重心落一隻腳）</button></div>
+        <button class="tog" id="b11-guides" aria-pressed="true">肩膊線、盆骨線</button>
+      </div>
+      <p class="read" id="b11-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>Thomas &amp; Johnston 提醒要避免「孖生」（twins）：左右兩邊一模一樣，角色就好死板。就算畫扁平風格，都要諗住佢係有體積、有重量。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>點解完全對稱嘅 pose 睇落好似公仔？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B12" aria-labelledby="B12-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">12</span><div><h2 id="B12-t">Appeal 吸引力<span class="ptag t-act">演技</span></h2></div></div>
+    <p class="def">好似演員嘅魅力：觀眾覺得個角色真實、有趣，想一直望住佢。唔一定要可愛，反派都要有。</p>
+    <div class="board">
+      <div class="controls" style="margin-top:0;margin-bottom:12px"><div class="group"><span class="lbl">任務</span><div class="seg" id="b12-goal"><button data-v="hero" aria-pressed="true">整一個主角</button><button data-v="villain">整一個反派</button></div></div></div>
+      <div class="stage" id="st-b12"></div>
+      <div class="controls">
+        <div class="ctl"><label for="b12-shape">形狀 <output for="b12-shape" id="b12-shape-o">圓</output></label><input type="range" id="b12-shape" min="0" max="200" step="1" value="10"><div class="ends"><span>圓</span><span>方</span><span>三角</span></div></div>
+        <div class="ctl"><label for="b12-prop">身形 <output for="b12-prop" id="b12-prop-o">中</output></label><input type="range" id="b12-prop" min="0" max="100" step="1" value="45"><div class="ends"><span>矮肥</span><span>高瘦</span></div></div>
+        <div class="ctl"><label for="b12-eye">眼 <output for="b12-eye" id="b12-eye-o">大</output></label><input type="range" id="b12-eye" min="0" max="100" step="1" value="65"><div class="ends"><span>細</span><span>大</span></div></div>
+        <div class="ctl"><label for="b12-brow">眉 <output for="b12-brow" id="b12-brow-o">友善</output></label><input type="range" id="b12-brow" min="0" max="100" step="1" value="25"><div class="ends"><span>友善</span><span>兇</span></div></div>
+        <div class="ctl"><label for="b12-detail">細節 <output for="b12-detail" id="b12-detail-o">少</output></label><input type="range" id="b12-detail" min="0" max="100" step="1" value="15"><div class="ends"><span>簡潔</span><span>好多嘢</span></div></div>
+        <div class="group"><span class="lbl">顏色</span><div class="seg" id="b12-col"><button data-v="0" aria-pressed="true">暖黃</button><button data-v="1">薄荷</button><button data-v="2">紫</button><button data-v="3">灰</button></div></div>
+      </div>
+      <ul class="checks" id="b12-checks"></ul>
+      <p class="result" id="b12-read"></p>
+    </div>
+    <p class="careful"><b>小心</b>形狀印象係常見講法：圓＝友善、柔軟；方＝穩陣、可靠；三角＝危險、有衝勁。設計太複雜、第一眼睇唔明，就冇 appeal。</p>
+    <aside class="think"><span class="tag">諗吓</span><p>諗一個你覺得好正嘅反派，佢嘅 appeal 喺邊？</p></aside>
+  </div>
+</section>
+
+<section class="chapter part-b-ch" id="B13" aria-labelledby="B13-t">
+  <div class="wrap">
+    <div class="ch-head"><span class="badge">B13</span><div><h2 id="B13-t">全部加埋：由死變生</h2><p class="en">Putting it together</p></div></div>
+    <p class="lead">由一嚿死板嘅方塊開始，逐條法則開返，睇住佢慢慢「生」返。第 4 條係畫法，唔係效果，所以冇掣。</p>
+    <div class="board">
+      <div class="stage" id="st-b13"></div>
+      <div class="controls">
+        <div class="group"><span class="lbl">開邊幾條</span><div class="seg" id="b13-p">
+          <button class="chip" data-v="1">1 擠壓拉伸</button><button class="chip" data-v="2">2 預備</button><button class="chip" data-v="3">3 佈局</button><button class="chip" data-v="5">5 跟隨</button><button class="chip" data-v="6">6 慢入慢出</button><button class="chip" data-v="7">7 弧線</button><button class="chip" data-v="8">8 次要動作</button><button class="chip" data-v="9">9 timing</button><button class="chip" data-v="10">10 誇張</button><button class="chip" data-v="11">11 立體</button><button class="chip" data-v="12">12 吸引力</button>
+        </div></div>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="b13-all">全部開</button>
+        <button class="btn ghost" id="b13-none">全部關</button>
+        <div class="group"><span class="lbl">挑戰：同一下跳，三種心情</span><div class="seg" id="b13-mood"><button data-v="normal" aria-pressed="true">平常</button><button data-v="tired">好攰</button><button data-v="excited">好興奮</button><button data-v="scared">好驚</button></div></div>
+      </div>
+      <p class="read" id="b13-read"></p>
+      <div class="meter" id="b13-meter" aria-hidden="true"><i></i></div>
+    </div>
+    <aside class="think"><span class="tag">諗吓</span><p>如果淨係可以開三條，你會揀邊三條？點解？</p></aside>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h3>資料來源</h3>
+    <ul>
+      <li>Frank Thomas &amp; Ollie Johnston,《The Illusion of Life: Disney Animation》(1981)</li>
+      <li>Cento Lodigiani,《The Illusion of Life》短片：<a href="https://www.youtube.com/watch?v=yiGY0qiy8fY" target="_blank" rel="noopener">YouTube</a></li>
+      <li>John Lasseter, “Principles of Traditional Animation Applied to 3D Computer Animation”, SIGGRAPH (1987)</li>
+      <li>Joseph Anderson &amp; Barbara Fisher, “The Myth of Persistence of Vision” (1978)；Max Wertheimer 似動實驗 (1912)</li>
+      <li>Wikipedia：Frame rate、Beta movement、Thaumatrope、Zoetrope、Flip book、Praxinoscope、Twelve basic principles of animation</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+'use strict';
+/* ================= utils ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const E = {
+  lin: t => clamp(t, 0, 1),
+  in: (t, p = 2) => Math.pow(clamp(t, 0, 1), p),
+  out: (t, p = 2) => 1 - Math.pow(1 - clamp(t, 0, 1), p),
+  io: (t, p = 2) => { t = clamp(t, 0, 1); return t < .5 ? Math.pow(2 * t, p) / 2 : 1 - Math.pow(2 - 2 * t, p) / 2; },
+};
+const fract = v => v - Math.floor(v);
+function RNG(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const $ = id => document.getElementById(id);
+
+/* ================= palette & type ================= */
+const C = {
+  ink: '#2A2420', ink2: '#5E5249', paper: '#F1E8D7', sheet: '#FBF6EC', white: '#FFFDF8',
+  red: '#C9413A', blue: '#3570A6', mustard: '#E2AE36', teal: '#2B8781', orange: '#E07B2E', pink: '#F2A7A0',
+  leaf: '#6AB04A', leafD: '#3D7A2C',
+  tofu: '#FBF3E3', tofuTop: '#FFFEF9', tofuSide: '#E0D2B8',
+  wall: '#F6EEDF', floor: '#E8DAC0', mint: '#E1EFE8', mintF: '#C9DFD3', sky: '#E2ECF3', skyF: '#CCDCE6', blush: '#F7E4DA', blushF: '#EACDBE',
+  night: '#2D3850', nightL: '#46536F',
+};
+const BALL = {
+  fish: { base: '#E9A23B', lo: '#C77F27', hi: '#FBDC93', dot: '#F6C86A' },
+  bowl: { base: '#3A486B', lo: '#232C45', hi: '#8593B6', dot: '#141A2B' },
+  balloon: { base: '#7DBDE2', lo: '#4E92C0', hi: '#F1FAFF', dot: '#5EA4CF' },
+  grey: { base: '#C2B8A8', lo: '#9F9484', hi: '#E7E0D5', dot: '#AFA493' },
+};
+const FZ = "'Noto Sans HK','PingFang HK','Microsoft JhengHei',sans-serif";
+const FD = "'Baloo 2','Noto Sans HK',sans-serif";
+const FM = "'IBM Plex Mono',ui-monospace,Menlo,monospace";
+
+/* paper grain + peg-hole art as CSS variables */
+(function textures() {
+  try {
+    const n = 180, cv = document.createElement('canvas'); cv.width = cv.height = n;
+    const g = cv.getContext('2d'), img = g.createImageData(n, n), r = RNG(11);
+    for (let i = 0; i < n * n; i++) {
+      const v = 175 + r() * 60, a = r() < .55 ? 0 : (r() * 34) | 0;
+      img.data[i * 4] = v; img.data[i * 4 + 1] = v - 12; img.data[i * 4 + 2] = v - 30; img.data[i * 4 + 3] = a;
+    }
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty('--grain', `url(${cv.toDataURL()})`);
+  } catch (e) { /* decorative only */ }
+  const peg = "<svg xmlns='http://www.w3.org/2000/svg' width='170' height='14' viewBox='0 0 170 14'><g fill='#F1E8D7' stroke='#2A2420' stroke-width='2'><rect x='2' y='2' width='46' height='10' rx='5'/><circle cx='85' cy='7' r='6'/><rect x='122' y='2' width='46' height='10' rx='5'/></g></svg>";
+  document.documentElement.style.setProperty('--pegs', `url("data:image/svg+xml,${encodeURIComponent(peg)}")`);
+})();
+
+/* ================= boards & loop ================= */
+const BOARDS = [];
+const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let MOTION = !RMQ.matches;
+class Board {
+  constructor(id, o) {
+    this.el = $(id); this.W = o.w || 960; this.H = o.h || 440;
+    this.cv = document.createElement('canvas');
+    this.cv.setAttribute('role', 'img'); this.cv.setAttribute('aria-label', o.label || '');
+    this.el.appendChild(this.cv); this.el.style.aspectRatio = this.W + ' / ' + this.H;
+    this.ctx = this.cv.getContext('2d');
+    this.t = 0; this.dt = 0; this.on = o.play !== false; this.forced = false; this.vis = false; this.dirty = true;
+    this.drawFn = o.draw; this.stepFn = o.step || null; this.scale = 1; this.dpr = 1;
+    this.resize();
+    if (window.ResizeObserver) new ResizeObserver(() => this.resize()).observe(this.el);
+    else addEventListener('resize', () => this.resize());
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(es => { for (const e of es) { this.vis = e.isIntersecting; if (this.vis) this.dirty = true; } }, { rootMargin: '160px 0px' }).observe(this.el);
+    } else this.vis = true;
+    BOARDS.push(this);
+  }
+  resize() {
+    const w = this.el.clientWidth || this.W, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(w * this.H / this.W * dpr));
+    const changed = this.cv.width !== cw || this.cv.height !== ch;
+    if (this.cv.width !== cw) this.cv.width = cw;
+    if (this.cv.height !== ch) this.cv.height = ch;
+    this.scale = w / this.W; this.dpr = dpr; this.dirty = true;
+    if (changed && this.drawFn && this.vis) { try { this.render(); } catch (e) { console.error(e); } } // resizing clears the bitmap: repaint now
+  }
+  px(n) { return Math.min(n / this.scale, n * 2.1); }   // CSS px -> logical units (capped on phones)
+  lw(n) { return Math.max(n, 1.25 / this.scale); }      // line width with a visible minimum
+  get running() { return this.on && (MOTION || this.forced); }
+  play() { this.on = true; this.forced = true; this.dirty = true; }
+  render() {
+    const c = this.ctx;
+    c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
+    c.clearRect(0, 0, this.W, this.H); c.lineJoin = 'round'; c.lineCap = 'round'; c.globalAlpha = 1;
+    this.drawFn(c, this); this.dirty = false;
+  }
+  local(ev) { const r = this.cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * this.W, y: (ev.clientY - r.top) / r.height * this.H }; }
+}
+let lastNow = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
+  for (const b of BOARDS) {
+    if (!b.vis) continue;
+    if (b.running) { b.dt = dt; b.t += dt; if (b.stepFn) b.stepFn(dt, b); b.dirty = true; } else b.dt = 0;
+    if (b.dirty) { try { b.render(); } catch (e) { b.dirty = false; console.error(e); } }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= UI helpers ================= */
+function seg(id, fn) {
+  const root = $(id), btns = [...root.querySelectorAll('button[data-v]')];
+  const pressed = btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0];
+  const api = {
+    v: pressed.dataset.v,
+    set(v, silent) { api.v = String(v); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === api.v ? 'true' : 'false')); if (!silent && fn) fn(api.v); },
+  };
+  btns.forEach(b => b.addEventListener('click', () => api.set(b.dataset.v)));
+  api.set(api.v, true);
+  return api;
+}
+function multi(id, fn) {
+  const btns = [...$(id).querySelectorAll('button[data-v]')];
+  btns.forEach(b => { if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false'); });
+  const api = {
+    vals: () => new Set(btns.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v)),
+    has: v => btns.some(b => b.dataset.v === String(v) && b.getAttribute('aria-pressed') === 'true'),
+    setAll(on) { btns.forEach(b => b.setAttribute('aria-pressed', on ? 'true' : 'false')); fn && fn(api); },
+  };
+  btns.forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); fn && fn(api); }));
+  return api;
+}
+function tog(id, fn) {
+  const b = $(id);
+  const api = { get on() { return b.getAttribute('aria-pressed') === 'true'; }, set(v, silent) { b.setAttribute('aria-pressed', v ? 'true' : 'false'); if (!silent && fn) fn(!!v); } };
+  b.addEventListener('click', () => api.set(!api.on));
+  return api;
+}
+function range(id, fn, fmt) {
+  const el = $(id), out = document.querySelector(`output[for="${id}"]`);
+  const show = () => { if (out && fmt) out.textContent = fmt(+el.value); };
+  el.addEventListener('input', () => { show(); fn && fn(+el.value); });
+  show();
+  return { get v() { return +el.value; }, set(v, silent) { el.value = v; show(); if (!silent && fn) fn(+el.value); }, el };
+}
+function setText(id, html) { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; }
+
+/* ================= drawing primitives ================= */
+function txt(c, b, s, x, y, o = {}) {
+  c.font = `${o.w || 600} ${b.px(o.size || 14)}px ${o.f || FZ}`;
+  c.textAlign = o.align || 'center'; c.textBaseline = o.base || 'middle';
+  if (o.halo) { c.lineWidth = b.px(o.halo); c.strokeStyle = o.haloCol || C.white; c.lineJoin = 'round'; c.strokeText(s, x, y); }
+  c.fillStyle = o.col || C.ink; c.fillText(s, x, y);
+}
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2); c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function roundPoly(c, pts, r) {
+  const n = pts.length; c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+    const d1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1e-6, d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1e-6;
+    const q = Math.min(r, d1 / 2, d2 / 2);
+    const ax = p1[0] + (p0[0] - p1[0]) * q / d1, ay = p1[1] + (p0[1] - p1[1]) * q / d1;
+    if (i === 0) c.moveTo(ax, ay); else c.lineTo(ax, ay);
+    c.arcTo(p1[0], p1[1], p2[0], p2[1], q);
+  }
+  c.closePath();
+}
+function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); }
+function line(c, b, x1, y1, x2, y2, col = C.ink, w = 3, dash) {
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = b.lw(w);
+  if (dash) c.setLineDash(dash.map(d => b.lw(d))); c.stroke(); if (dash) c.setLineDash([]);
+}
+function shadow(c, x, y, rx, a = .16) { c.fillStyle = `rgba(42,36,32,${a})`; c.beginPath(); c.ellipse(x, y, Math.max(1, rx), Math.max(1, rx) * .2, 0, 0, TAU); c.fill(); }
+function room(c, b, o = {}) {
+  const W = b.W, H = b.H, fy = o.fy ?? H * .8;
+  c.fillStyle = o.wall || C.wall; c.fillRect(0, 0, W, H);
+  c.fillStyle = o.floor || C.floor; c.fillRect(0, fy, W, H - fy);
+  line(c, b, 0, fy, W, fy, C.ink, 3);
+}
+function block(c, b, x, y, w, h, col = '#D9B98C') { // a step/platform; (x,y) top-left of front face
+  const d = 16;
+  poly(c, [[x, y], [x + d, y - d * .7], [x + w + d, y - d * .7], [x + w, y]]); c.fillStyle = '#EBD3AE'; c.fill();
+  c.fillStyle = col; c.fillRect(x, y, w, h);
+  poly(c, [[x + w, y], [x + w + d, y - d * .7], [x + w + d, y + h - d * .7], [x + w, y + h]]); c.fillStyle = '#BE9B6C'; c.fill();
+  c.strokeStyle = C.ink; c.lineWidth = b.lw(3);
+  poly(c, [[x, y], [x + d, y - d * .7], [x + w + d, y - d * .7], [x + w + d, y + h - d * .7], [x + w, y + h], [x, y + h]]); c.stroke();
+  line(c, b, x, y, x + w, y, C.ink, 2.2); line(c, b, x + w, y, x + w, y + h, C.ink, 2.2); line(c, b, x + w, y, x + w + d, y - d * .7, C.ink, 2.2);
+}
+function arrow(c, b, x1, y1, x2, y2, col = C.ink, w = 2.5) {
+  line(c, b, x1, y1, x2, y2, col, w);
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - h * Math.cos(a - .45), y2 - h * Math.sin(a - .45)); c.moveTo(x2, y2); c.lineTo(x2 - h * Math.cos(a + .45), y2 - h * Math.sin(a + .45));
+  c.strokeStyle = col; c.lineWidth = b.lw(w); c.stroke();
+}
+
+/* ---------- 魚蛋仔 (ball) ---------- */
+function fishball(c, b, x, y, r, o = {}) {
+  const sx = o.sx ?? 1, sy = o.sy ?? 1, ang = o.ang ?? 0, pal = BALL[o.kind || 'fish'], spin = o.spin || 0;
+  c.save(); c.globalAlpha *= (o.alpha ?? 1); c.translate(x, y); c.rotate(ang);
+  c.beginPath(); c.ellipse(0, 0, r * sx, r * sy, 0, 0, TAU);
+  if (o.sil) { c.fillStyle = o.silCol || C.ink; c.fill(); c.restore(); return; }
+  if (o.ghost) { c.strokeStyle = o.ghost; c.lineWidth = b.lw(2); c.stroke(); c.restore(); return; }
+  c.fillStyle = pal.lo; c.fill();
+  c.save(); c.clip(); c.rotate(-ang);
+  const R = Math.max(r * sx, r * sy);
+  c.fillStyle = pal.base; c.beginPath(); c.ellipse(-R * .13, -R * .15, R * .93, R * .9, 0, 0, TAU); c.fill();
+  c.fillStyle = pal.dot;
+  for (let k = 0; k < 5; k++) { const a = spin + k * 1.37, d = R * (.25 + .14 * (k % 3)); c.beginPath(); c.arc(Math.cos(a) * d - R * .1, Math.sin(a) * d - R * .05, R * (o.kind === 'bowl' ? (k < 3 ? .11 : 0) : .06), 0, TAU); c.fill(); }
+  c.fillStyle = pal.hi; c.beginPath(); c.ellipse(-R * .38, -R * .42, R * .26, R * .15, -.6, 0, TAU); c.fill();
+  c.restore();
+  c.strokeStyle = C.ink; c.lineWidth = b.lw(o.lw || 3); c.beginPath(); c.ellipse(0, 0, r * sx, r * sy, 0, 0, TAU); c.stroke();
+  if (o.kind === 'balloon') { c.rotate(-ang); c.fillStyle = pal.lo; poly(c, [[-5, r * sy + 1], [5, r * sy + 1], [0, r * sy - 6]]); c.fill(); }
+  c.restore();
+}
+
+/* ---------- 豆腐仔 (tofu cube) ---------- */
+// st: x,y = bottom-centre on the ground; w,h base size; sx,sy squash/stretch; rot (rad, about bottom centre); lean = shear (top shift / height)
+function tofuGeo(st) {
+  const sx = st.sx ?? 1, sy = st.sy ?? 1, w = (st.w || 86) * sx, h = (st.h || 76) * sy;
+  const dx = (st.w || 86) * .3 * Math.sqrt(sx), dy = -(st.w || 86) * .2 * Math.sqrt(sy);
+  const lean = st.lean || 0, rot = st.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot);
+  const P = (px, py) => { const qx = px - lean * py; return [st.x + qx * cs - py * sn, st.y + qx * sn + py * cs]; };
+  return { P, w, h, dx, dy };
+}
+function tofuAnchor(st) {
+  const g = tofuGeo(st), base = g.P(g.dx / 2, -g.h + g.dy / 2), bot = g.P(0, 0), top = g.P(0, -g.h);
+  const ux = top[0] - bot[0], uy = top[1] - bot[1], L = Math.hypot(ux, uy) || 1;
+  return { base: { x: base[0], y: base[1] }, up: { x: ux / L, y: uy / L }, scale: (st.w || 86) / 86 };
+}
+function tofu(c, b, st, o = {}) {
+  const g = tofuGeo(st), P = g.P, w = g.w, h = g.h, dx = g.dx, dy = g.dy, s = (st.w || 86) / 86;
+  c.save(); c.globalAlpha *= (o.alpha ?? 1);
+  if (o.ground != null) { const lift = clamp((o.ground - st.y) / 260, 0, .7); shadow(c, st.x + (o.flat ? 0 : dx * .3), o.ground, (w * .62 + 8) * (1 - lift), .16 * (1 - lift * .6)); }
+  const A = P(-w / 2, 0), B = P(w / 2, 0), Cc = P(w / 2 + dx, dy), D = P(w / 2 + dx, -h + dy), Ee = P(-w / 2 + dx, -h + dy), F = P(-w / 2, -h), G = P(w / 2, -h);
+  const rad = 9 * s;
+  if (o.flat) {
+    roundPoly(c, [A, B, G, F], rad);
+    if (o.sil) { c.fillStyle = C.ink; c.fill(); }
+    else { c.fillStyle = o.col || C.tofu; c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke(); }
+  } else {
+    roundPoly(c, [A, B, Cc, D, Ee, F], rad);
+    if (o.sil) { c.fillStyle = C.ink; c.fill(); }
+    else {
+      c.fillStyle = C.tofuSide; c.fill();
+      c.save(); roundPoly(c, [A, B, Cc, D, Ee, F], rad); c.clip();
+      poly(c, [F, G, D, Ee]); c.fillStyle = C.tofuTop; c.fill();
+      poly(c, [A, B, G, F]); c.fillStyle = o.col || C.tofu; c.fill();
+      // silky highlight on the front face
+      const h1 = P(-w * .36, -h * .18), h2 = P(-w * .36, -h * .78);
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = b.lw(5 * s); c.beginPath(); c.moveTo(h1[0], h1[1]); c.lineTo(h2[0], h2[1]); c.stroke();
+      c.restore();
+      c.strokeStyle = C.ink; c.lineWidth = b.lw(3); roundPoly(c, [A, B, Cc, D, Ee, F], rad); c.stroke();
+      // inner edges stop short of the rounded silhouette corners
+      const cut = (Pc, Q) => { const ddx = Q[0] - Pc[0], ddy = Q[1] - Pc[1], L = Math.hypot(ddx, ddy) || 1, f = Math.min(.45, rad * 1.1 / L); return [Pc[0] + ddx * f, Pc[1] + ddy * f]; };
+      const f1 = cut(F, G), b1 = cut(B, G), d1 = cut(D, G);
+      c.lineWidth = b.lw(2.2); c.beginPath(); c.moveTo(f1[0], f1[1]); c.lineTo(G[0], G[1]); c.lineTo(b1[0], b1[1]); c.moveTo(G[0], G[1]); c.lineTo(d1[0], d1[1]); c.stroke();
+    }
+  }
+  if (o.eyes && !o.sil) {
+    const ex = w * .17, ey = -h * .52, er = Math.min(w, h) * .065;
+    for (const sgn of [-1, 1]) {
+      const p = P(sgn * ex, ey); c.fillStyle = C.ink; c.beginPath(); c.ellipse(p[0], p[1], er * .8, er, st.rot || 0, 0, TAU); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0] - er * .25, p[1] - er * .35, er * .3, 0, TAU); c.fill();
+      const q = P(sgn * w * .3, -h * .34); c.fillStyle = 'rgba(242,140,130,.55)'; c.beginPath(); c.ellipse(q[0], q[1], er * 1.1, er * .6, 0, 0, TAU); c.fill();
+    }
+    const m1 = P(-w * .05, -h * .4), m2 = P(w * .05, -h * .4), mm = P(0, -h * .35);
+    c.strokeStyle = C.ink; c.lineWidth = b.lw(2.2); c.beginPath(); c.moveTo(m1[0], m1[1]); c.quadraticCurveTo(mm[0], mm[1], m2[0], m2[1]); c.stroke();
+  }
+  if (o.sprig) {
+    if (o.sprig === 'rest') { const an = tofuAnchor(st); drawRestSprig(c, b, an.base, an.up, an.scale, { droop: o.droop || 0, sil: o.sil }); }
+    else o.sprig.draw(c, b, { sil: o.sil });
+  }
+  c.restore();
+}
+
+/* ---------- 葱 (spring-onion sprig): spring chain for follow-through ---------- */
+class Sprig {
+  constructor(spec) {
+    this.spec = spec || [{ ang: -.36, curve: -.15, segs: 4, len: 11, w: 7 }, { ang: .2, curve: .2, segs: 4, len: 10, w: 6.5 }];
+    this.leaves = this.spec.map(s => ({ s, p: Array.from({ length: s.segs + 1 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })) }));
+    this.ready = false; this.acc = 0; this.scale = 1;
+  }
+  targets(L, base, up, scale, droop) {
+    const out = [{ x: base.x, y: base.y }];
+    const sgn = L.s.ang < 0 ? -1 : 1;
+    let a = Math.atan2(up.y, up.x) + L.s.ang * (1 + droop * .9), x = base.x, y = base.y;
+    const curve = L.s.curve + droop * .32 * sgn;
+    for (let k = 1; k <= L.s.segs; k++) { x += Math.cos(a) * L.s.len * scale; y += Math.sin(a) * L.s.len * scale; out.push({ x, y }); a += curve; }
+    return out;
+  }
+  reset(base, up, scale = 1, droop = 0) {
+    this.scale = scale;
+    for (const L of this.leaves) { const T = this.targets(L, base, up, scale, droop); L.p.forEach((p, k) => { p.x = T[k].x; p.y = T[k].y; p.vx = p.vy = 0; }); }
+    this.ready = true;
+  }
+  step(dt, base, up, o = {}) {
+    const scale = o.scale || 1, droop = o.droop || 0;
+    if (!this.ready || o.rigid || o.reset) { this.reset(base, up, scale, droop); return; }
+    this.scale = scale;
+    const h = 1 / 240, w = TAU * (o.freq || 4), w2 = w * w, damp = o.damp ?? 5;
+    this.acc = Math.min(this.acc + dt, .1);
+    while (this.acc >= h) {
+      this.acc -= h;
+      for (const L of this.leaves) {
+        const T = this.targets(L, base, up, scale, droop);
+        L.p[0].x = base.x; L.p[0].y = base.y;
+        for (let k = 1; k < L.p.length; k++) {
+          const p = L.p[k], t = T[k], kk = w2 * (1 - .13 * k);
+          p.vx += ((t.x - p.x) * kk - p.vx * damp) * h; p.vy += ((t.y - p.y) * kk - p.vy * damp) * h;
+          p.x += p.vx * h; p.y += p.vy * h;
+        }
+        for (let k = 1; k < L.p.length; k++) {
+          const a = L.p[k - 1], p = L.p[k], ddx = p.x - a.x, ddy = p.y - a.y, d = Math.hypot(ddx, ddy) || 1e-6, f = (d - L.s.len * scale) / d;
+          p.x -= ddx * f; p.y -= ddy * f;
+        }
+      }
+    }
+  }
+  tip(i = 0) { const L = this.leaves[i]; return L.p[L.p.length - 1]; }
+  draw(c, b, o = {}) {
+    const s = this.scale;
+    for (let pass = 0; pass < 2; pass++) for (const L of this.leaves) {
+      const n = L.p.length;
+      for (let k = 1; k < n; k++) {
+        const a = L.p[k - 1], p = L.p[k], wk = L.s.w * s * (1 - (k - 1) / n);
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(p.x, p.y);
+        c.lineWidth = pass ? Math.max(wk, b.lw(1)) : wk + b.lw(3) * 1.15;
+        c.strokeStyle = o.sil ? C.ink : pass ? (k === 1 ? '#CFE8B5' : C.leaf) : C.ink; c.stroke();
+      }
+    }
+  }
+}
+const REST_SPRIG = new Sprig();
+function drawRestSprig(c, b, base, up, scale, o = {}) { REST_SPRIG.reset(base, up, scale, o.droop || 0); REST_SPRIG.draw(c, b, o); }
+
+/* ---------- a hop: anticipation → air → landing ---------- */
+// P: x0,y0,x1,y1 (ground points), H apex height, tA,tAir,tL seconds, antic/squash/stretch 0..1, arc, vol, ex, spin, tilt
+function hop(u, P) {
+  const ex = P.ex ?? 1, dir = Math.sign(P.x1 - P.x0) || 1, vol = P.vol !== false;
+  const st = { x: P.x0, y: P.y0, sx: 1, sy: 1, rot: 0, lean: 0, phase: 'rest', p: 0 };
+  const tA = P.tA || 0, tAir = Math.max(1e-3, P.tAir), tL = P.tL ?? .35;
+  const setS = sy => { st.sy = sy; st.sx = vol ? 1 / sy : 1; };
+  if (u < 0) return st;
+  if (u < tA) {
+    const k = E.io(u / tA); setS(1 - .3 * (P.antic ?? 1) * ex * k);
+    st.lean = -.16 * (P.antic ?? 1) * ex * k * dir; st.phase = 'antic'; st.p = u / tA; return st;
+  }
+  u -= tA;
+  if (u < tAir) {
+    const p = u / tAir, H = P.arc === false ? 0 : P.H, pe = P.easeAir ? E.io(p) : P.linV ? linV(p) : p;
+    st.x = lerp(P.x0, P.x1, pe); st.y = lerp(P.y0, P.y1, pe) - 4 * H * pe * (1 - pe);
+    const vy = (P.y1 - P.y0) - 4 * H * (1 - 2 * pe), vmax = 4 * H + Math.abs(P.y1 - P.y0) + 1e-6;
+    setS(1 + .4 * (P.stretch ?? 1) * ex * Math.abs(vy) / vmax);
+    st.lean = .12 * dir * (P.stretch ?? 1) * Math.sin(p * Math.PI) * (P.tilt ?? 1);
+    st.rot = P.spin ? dir * P.spin * TAU * E.io(p) : 0;
+    if (P.spin) { const hh = (P.hh || 76) * st.sy; st.x -= hh / 2 * Math.sin(st.rot); st.y += -hh / 2 + hh / 2 * Math.cos(st.rot); } // spin about the body centre
+    st.phase = 'air'; st.p = p; return st;
+  }
+  u -= tAir; st.x = P.x1; st.y = P.y1;
+  const a = .32 * (P.squash ?? 1) * ex;
+  if (a > 0) setS(1 - a * Math.exp(-u * 9) * Math.cos(u * 24));
+  st.phase = u < tL ? 'land' : 'rest'; st.p = clamp(u / tL, 0, 1);
+  return st;
+}
+const hopDur = P => (P.tA || 0) + P.tAir + (P.tL ?? .35);
+// re-time a parabola so the height changes at a constant speed (no slowing at the top): the "mechanical" arc
+const linV = p => (p < .5 ? (1 - Math.sqrt(Math.max(0, 1 - 2 * p))) / 2 : 1 - (1 - Math.sqrt(Math.max(0, 1 - 2 * (1 - p)))) / 2);
+// there and back again: hop P, hold, hop back, hold
+function shuttle(t, P, hold, hold2) {
+  const d = hopDur(P), h2 = hold2 ?? hold, T = 2 * d + hold + h2, u = ((t % T) + T) % T;
+  if (u < d + hold) return Object.assign(hop(u, P), { leg: 0, u });
+  const Q = Object.assign({}, P, { x0: P.x1, y0: P.y1, x1: P.x0, y1: P.y0 });
+  return Object.assign(hop(u - d - hold, Q), { leg: 1, u: u - d - hold });
+}
+
+/* ---------- nav spy + global motion toggle ---------- */
+function initChrome() {
+  const chips = $('chips'), links = [...chips.querySelectorAll('a')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (window.IntersectionObserver) {
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) {
+        links.forEach(a => a.removeAttribute('aria-current'));
+        const a = byId.get(e.target.id);
+        if (a) { a.setAttribute('aria-current', 'true'); chips.scrollTo({ left: a.offsetLeft - chips.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' }); }
+      }
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    byId.forEach((a, id) => { const s = $(id); if (s) io.observe(s); });
+  }
+  const mt = tog('motion-tog', v => { MOTION = v; if (!v) BOARDS.forEach(b => { b.forced = false; }); BOARDS.forEach(b => b.dirty = true); });
+  mt.set(MOTION, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => BOARDS.forEach(b => b.dirty = true));
+  requestAnimationFrame(frame);
+}
+
+/* ================= HERO ================= */
+(function hero() {
+  const spr = new Sprig();
+  let lastHop = -1;
+  new Board('st-hero', {
+    w: 960, h: 250, label: '魚蛋仔喺動畫紙上一路彈，豆腐仔一路跳',
+    draw(c, b) {
+      const t = b.t, W = b.W, H = b.H, gy = 205;
+      c.fillStyle = C.white; c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(53,112,166,.12)'; c.lineWidth = b.lw(1);
+      for (let x = 40; x < W; x += 80) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 25; y < H; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      line(c, b, 0, gy, W, gy, C.ink, 3);
+      // fish ball: left → right, 12 drawings per second, with blue-pencil onion skins
+      const T1 = 7.5, per = .8, r = 26;
+      const ball = tt => {
+        const x = -60 + (fract(tt / T1)) * (W + 120), ph = fract(tt / per), d = Math.min(ph, 1 - ph);
+        let sy = 1 + .2 * Math.abs(1 - 2 * ph); if (d < .05) sy = 1 - .26 * (1 - d / .05);
+        return { x, y: gy - r * sy - 118 * 4 * ph * (1 - ph), sx: 1 / sy, sy, ph };
+      };
+      const tq = Math.floor(t * 12) / 12;
+      for (let k = 3; k >= 1; k--) { const q = ball(tq - k / 12); fishball(c, b, q.x, q.y, r, { sx: q.sx, sy: q.sy, ghost: `rgba(53,112,166,${.5 - k * .12})` }); }
+      const q = ball(tq);
+      shadow(c, q.x, gy, r * (1 - .55 * 4 * q.ph * (1 - q.ph)));
+      fishball(c, b, q.x, q.y, r, { sx: q.sx, sy: q.sy, spin: -q.x / r });
+      // tofu: right → left, one hop per 1.05 s
+      const per2 = 1.05, step = 118, n = Math.ceil((W + 200) / step), hi = Math.floor(t / per2), u = t - hi * per2;
+      const k0 = hi % n, x0 = W + 90 - k0 * step;
+      const P = { x0, x1: x0 - step, y0: gy, y1: gy, H: 64, tA: .2, tAir: .45, tL: .35, antic: .8, squash: .8, stretch: .8 };
+      const st = Object.assign(hop(u, P), { w: 70, h: 62 });
+      const an = tofuAnchor(st);
+      spr.step(b.dt, an.base, an.up, { freq: 3.6, damp: 4.5, scale: an.scale, reset: k0 === 0 && hi !== lastHop && u < .05 });
+      lastHop = hi;
+      tofu(c, b, st, { ground: gy, sprig: spr });
+      txt(c, b, 'f ' + String(Math.floor(t * 24) % 1000).padStart(3, '0'), W - 18, 22, { f: FM, size: 13, col: C.red, align: 'right' });
+      txt(c, b, '24 fps', W - 18, 42, { f: FM, size: 11, col: C.ink2, align: 'right', w: 500 });
+    },
+  });
+})();
+
+/* ================= A0  邊張郁咗 ================= */
+(function a0() {
+  const S = { mode: 'spread', k: 0, tp: 0 };
+  const cell = i => ({ x: 26 + (i % 6) * 153, y: 22 + ((i / 6) | 0) * 188, w: 142, h: 172 });
+  const big = { x: 330, y: 34, w: 300, h: 340 };
+  function card(c, b, i, R) {
+    c.fillStyle = C.white; c.strokeStyle = C.ink; c.lineWidth = b.lw(2.2); rr(c, R.x, R.y, R.w, R.h, 8 * R.w / 142); c.fill(); c.stroke();
+    const s = R.w / 142, gy = R.y + R.h - 28 * s, cx = R.x + R.w / 2, ph = i / 12, r = 18 * s;
+    txt(c, b, String(i + 1), R.x + 12 * s, R.y + 16 * s, { f: FM, size: Math.max(11, 12 * s), col: C.red, align: 'left' });
+    line(c, b, R.x + 12 * s, gy, R.x + R.w - 12 * s, gy, C.ink, 2);
+    let sy = i === 0 ? .7 : 1 + .2 * Math.abs(1 - 2 * ph);
+    const yc = gy - r * sy - 96 * s * 4 * ph * (1 - ph);
+    shadow(c, cx, gy, r * (1 - .5 * 4 * ph * (1 - ph)), .15);
+    fishball(c, b, cx, yc, r, { sx: 1 / sy, sy });
+  }
+  const bd = new Board('st-a0', {
+    w: 960, h: 400, label: '12 張靜止嘅彈波畫；撳疊埋播之後喺同一個位置輪流出現',
+    step(dt) {
+      if (S.mode === 'spread') S.k = Math.max(0, S.k - dt * 1.8); else S.k = Math.min(1, S.k + dt * 1.1);
+      if (S.mode === 'play' && S.k >= 1) S.tp += dt;
+    },
+    draw(c, b) {
+      c.fillStyle = '#F5EEDF'; c.fillRect(0, 0, b.W, b.H);
+      if (S.k <= 0) { for (let i = 0; i < 12; i++) card(c, b, i, cell(i)); return; }
+      if (S.k < 1) {
+        for (let i = 11; i >= 0; i--) {
+          const a = sm(clamp(S.k * 1.7 - (11 - i) * .06, 0, 1)), R0 = cell(i);
+          card(c, b, i, { x: lerp(R0.x, big.x, a), y: lerp(R0.y, big.y, a), w: lerp(R0.w, big.w, a), h: lerp(R0.h, big.h, a) });
+        }
+        return;
+      }
+      for (let k = 4; k >= 1; k--) { c.fillStyle = C.white; c.strokeStyle = C.ink; c.lineWidth = b.lw(2); rr(c, big.x + k * 5, big.y + k * 5, big.w, big.h, 16); c.fill(); c.stroke(); }
+      const idx = Math.floor(S.tp * 12) % 12;
+      card(c, b, idx, big);
+      txt(c, b, `第 ${idx + 1} 張`, 790, 200, { f: FM, size: 18, col: C.red });
+      txt(c, b, '每秒 12 張', 790, 230, { size: 14, col: C.ink2 });
+      if (S.tp > 1.2) {
+        const a = clamp((S.tp - 1.2) * 2, 0, 1); c.globalAlpha = a;
+        txt(c, b, '冇一張郁過', 165, 182, { size: 24, w: 900 });
+        txt(c, b, '郁嘅係你個腦', 165, 220, { size: 24, w: 900, col: C.red });
+        c.globalAlpha = 1;
+      }
+    },
+  });
+  $('a0-play').addEventListener('click', () => { S.mode = 'play'; S.tp = 0; bd.play(); });
+  $('a0-spread').addEventListener('click', () => { S.mode = 'spread'; bd.play(); });
+})();
+
+/* ================= A1  flip book ================= */
+const PAGE_HOP = { x0: 0, x1: 0, y0: 0, y1: 0, H: 96, tA: .16, tAir: .46, tL: .3, antic: 1, squash: 1, stretch: 1 };
+function pagePose(tau) { return hop(fract(tau) * 1.0, PAGE_HOP); }
+function drawPage(c, b, R, tau, o = {}) { // a paper page showing the hopping tofu at time tau (seconds, 1 s loop)
+  c.save(); rr(c, R.x, R.y, R.w, R.h, 6); c.fillStyle = C.white; c.fill(); c.clip();
+  const s = R.w / 430, gy = R.y + R.h - 50 * s, cx = R.x + R.w * .5;
+  c.strokeStyle = 'rgba(53,112,166,.12)'; c.lineWidth = b.lw(1);
+  for (let y = R.y + 30 * s; y < R.y + R.h; y += 34 * s) { c.beginPath(); c.moveTo(R.x, y); c.lineTo(R.x + R.w, y); c.stroke(); }
+  line(c, b, R.x + 20 * s, gy, R.x + R.w - 20 * s, gy, C.ink, 2.5);
+  const st = pagePose(tau); // y is relative to the ground (negative = up)
+  tofu(c, b, { x: cx + st.x * s, y: gy + st.y * s, w: 86 * s, h: 76 * s, sx: st.sx, sy: st.sy, rot: st.rot, lean: st.lean }, { ground: gy, sprig: 'rest' });
+  if (o.num != null) txt(c, b, String(o.num), R.x + R.w - 14 * s, R.y + 18 * s, { f: FM, size: 12, col: C.red, align: 'right' });
+  c.restore();
+  c.strokeStyle = C.ink; c.lineWidth = b.lw(2.2); rr(c, R.x, R.y, R.w, R.h, 6); c.stroke();
+}
+(function a1a() {
+  const S = { fps: 12, play: true, tau: 0, scrub: null, page: -1, prev: 0, flip: 1 };
+  const LBL = { 1: '一張張相，好似睇幻燈片', 2: '一張張相', 4: '開始似郁，但好跳', 8: '郁緊，不過好窒', 12: '郁緊。好多動畫都係 on twos，即係每秒 12 張', 24: '順。電影標準', 60: '好順。遊戲常見' };
+  const read = () => setText('a1-read', `每秒 <span class="mono">${S.fps}</span> 張 → ${LBL[S.fps]}`);
+  const bd = new Board('st-a1a', {
+    w: 960, h: 420, label: '手翻書：豆腐仔一頁頁咁跳',
+    step(dt) { if (S.play) { S.tau += dt; S.scrub = null; } },
+    draw(c, b) {
+      c.fillStyle = '#F5EEDF'; c.fillRect(0, 0, b.W, b.H);
+      const R = { x: 70, y: 40, w: 430, h: 330 };
+      // displayed page
+      let page, tauD;
+      if (S.scrub != null) { page = S.scrub; tauD = S.scrub / 24; }
+      else { page = Math.floor(S.tau * S.fps); tauD = page / S.fps; }
+      if (page !== S.page) { if (S.page >= 0 && (S.fps <= 8 || S.scrub != null)) { S.prev = S.prevTau ?? 0; S.flip = 0; } S.page = page; }
+      S.flip = b.running ? Math.min(1, S.flip + b.dt / Math.min(.2, .7 / S.fps)) : 1;
+      // book thickness + binding
+      for (let k = 6; k >= 1; k--) { c.fillStyle = k % 2 ? '#EFE6D3' : C.white; c.strokeStyle = C.ink; c.lineWidth = b.lw(1.5); rr(c, R.x + k * 3, R.y + k * 4, R.w, R.h, 6); c.fill(); c.stroke(); }
+      drawPage(c, b, R, tauD, { num: (Math.floor(tauD * 24) % 24) + 1 });
+      if (S.flip < 1) { // the previous page curling away to the left
+        const f = sm(S.flip), fold = R.x + R.w * (1 - f);
+        c.save(); c.beginPath(); c.rect(R.x, R.y - 10, fold - R.x, R.h + 20); c.clip(); drawPage(c, b, R, S.prev); c.restore();
+        const flap = (R.x + R.w - fold) * .55;
+        c.fillStyle = '#EDE3CF'; c.strokeStyle = C.ink; c.lineWidth = b.lw(2);
+        poly(c, [[fold, R.y], [fold - flap, R.y - 14 * (1 - f)], [fold - flap, R.y + R.h + 6], [fold, R.y + R.h]]); c.fill(); c.stroke();
+      }
+      S.prevTau = tauD;
+      c.fillStyle = C.ink; c.fillRect(R.x - 8, R.y - 4, 12, R.h + 30);
+      // right panel: one second = 24 film frames
+      const gx = 560, gy0 = 64, cw = 56, ch = 46, gap = 6;
+      txt(c, b, '1 秒 = 24 格菲林', gx, 36, { size: 15, w: 800, align: 'left' });
+      const shown = new Set(); for (let k = 0; k < Math.min(S.fps, 24); k++) shown.add(Math.floor(k * 24 / Math.min(S.fps, 24)));
+      const cur = Math.floor(fract(tauD) * 24 + 1e-6) % 24;
+      for (let i = 0; i < 24; i++) {
+        const x = gx + (i % 6) * (cw + gap), y = gy0 + ((i / 6) | 0) * (ch + gap);
+        c.fillStyle = shown.has(i) || S.fps >= 24 ? C.mustard : C.white; rr(c, x, y, cw, ch, 6); c.fill();
+        c.strokeStyle = C.ink; c.lineWidth = b.lw(i === cur ? 4 : 1.6); if (i === cur) c.strokeStyle = C.red; c.stroke();
+        txt(c, b, String(i + 1), x + cw / 2, y + ch / 2 + 1, { f: FM, size: 12, col: C.ink, w: 500 });
+      }
+      txt(c, b, `每秒 ${S.fps} 張`, gx, 292, { f: FM, size: 22, w: 600, align: 'left' });
+      txt(c, b, S.fps > 24 ? '比菲林嘅 24 格仲密' : '黃色格＝有新一張畫', gx, 350, { size: 13, col: C.ink2, align: 'left', w: 500 });
+    },
+  });
+  seg('a1-fps', v => { S.fps = +v; S.page = -1; read(); });
+  const pt = tog('a1-play', v => { S.play = v; if (v) bd.play(); });
+  range('a1-scrub', v => { S.play = false; pt.set(false, true); S.scrub = v; S.tau = v / 24; bd.dirty = true; }, v => `第 ${v + 1} 頁`);
+  read();
+})();
+
+/* ================= A1  ones / twos / threes ================= */
+(function a1b() {
+  const S = { tau: 0, slow: false };
+  const lanes = [{ k: 1, n: '24' }, { k: 2, n: '12' }, { k: 3, n: '8' }];
+  const pos = tau => { const u = fract(tau / 2), ph = fract(tau * 1.5), d = Math.min(ph, 1 - ph); let sy = 1 + .16 * Math.abs(1 - 2 * ph); if (d < .06) sy = 1 - .25 * (1 - d / .06); return { x: 215 + u * 400, h: 70 * 4 * ph * (1 - ph), sy }; };
+  new Board('st-a1b', {
+    w: 960, h: 420, label: '同一粒彈波：on ones、on twos、on threes 並排比較',
+    step(dt) { S.tau += dt * (S.slow ? .25 : 1); },
+    draw(c, b) {
+      c.fillStyle = '#F5EEDF'; c.fillRect(0, 0, b.W, b.H);
+      const f = Math.floor(S.tau * 24);
+      lanes.forEach((L, i) => {
+        const y0 = 14 + i * 135, gy = y0 + 112;
+        c.fillStyle = i % 2 ? '#FBF6EC' : C.white; c.strokeStyle = C.ink; c.lineWidth = b.lw(2); rr(c, 10, y0, 940, 124, 10); c.fill(); c.stroke();
+        txt(c, b, ['on ones', 'on twos', 'on threes'][i], 28, y0 + 38, { f: FD, size: 20, w: 800, align: 'left' });
+        txt(c, b, `一張畫影 ${L.k} 格`, 28, y0 + 66, { size: 13, align: 'left', col: C.ink2, w: 500 });
+        txt(c, b, `每秒 ${L.n} 張`, 28, y0 + 90, { size: 13, align: 'left', col: C.ink2, w: 500 });
+        line(c, b, 200, gy, 650, gy, C.ink, 2.5);
+        const d = Math.floor(f / L.k) * L.k, q = pos(d / 24), r = 22;
+        shadow(c, q.x, gy, r * (1 - q.h / 140));
+        fishball(c, b, q.x, gy - r * q.sy - q.h, r, { sx: 1 / q.sy, sy: q.sy, spin: -q.x / r });
+        // exposure sheet strip
+        const sx0 = 670, cw = 11.1, sy0 = y0 + 30;
+        txt(c, b, '1 秒（24 格）', sx0, y0 + 16, { size: 12, align: 'left', col: C.ink2, w: 500 });
+        for (let j = 0; j < 24; j++) {
+          const x = sx0 + j * cw, isNew = j % L.k === 0;
+          c.fillStyle = j === f % 24 ? '#F8DFA0' : C.white; c.fillRect(x, sy0, cw, 34);
+          c.strokeStyle = C.ink; c.lineWidth = b.lw(1); c.strokeRect(x, sy0, cw, 34);
+          if (isNew) { c.fillStyle = C.red; c.beginPath(); c.arc(x + cw / 2, sy0 + 17, 3.6, 0, TAU); c.fill(); }
+          else line(c, b, x + cw / 2, sy0 + 4, x + cw / 2, sy0 + 30, C.red, 1.6);
+        }
+        txt(c, b, `1 分鐘要畫 ${(60 * 24 / L.k).toLocaleString('en-US')} 張`, sx0, y0 + 90, { f: FM, size: 13, align: 'left', w: 600 });
+      });
+    },
+  });
+  tog('a1b-slow', v => { S.slow = v; });
+})();
+
+/* ================= A2  two lamps ================= */
+(function a2a() {
+  const S = { soa: 376, d: 300, run: true, tau: 0, rec: [] };
+  const ms = v => 30 * Math.pow(1000 / 30, v / 100);
+  const ax = v => 130 + 760 * Math.log(v / 30) / Math.log(1000 / 30);
+  const COL = [C.blue, C.mustard, C.red], NAME = ['兩粒燈各自閃', '一粒嘢飛過去', '兩粒一齊着'];
+  const bd = new Board('st-a2a', {
+    w: 960, h: 340, label: '兩粒燈輪流閃',
+    step(dt) { if (S.run) S.tau += dt; },
+    draw(c, b) {
+      c.fillStyle = C.night; c.fillRect(0, 0, b.W, b.H);
+      const soa = S.soa / 1000, on = clamp(.8 * soa, .02, .16), per = 2 * soa, ph = S.tau % per;
+      const A = S.run && ph < on, B = S.run && ph >= soa && ph < soa + on;
+      const cy = 112, xa = 480 - S.d / 2, xb = 480 + S.d / 2;
+      for (const [x, lit, n] of [[xa, A, 'A'], [xb, B, 'B']]) {
+        if (lit) { const g = c.createRadialGradient(x, cy, 4, x, cy, 54); g.addColorStop(0, 'rgba(246,205,92,.55)'); g.addColorStop(1, 'rgba(246,205,92,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, cy, 54, 0, TAU); c.fill(); }
+        c.fillStyle = lit ? '#F6CD5C' : C.nightL; c.beginPath(); c.arc(x, cy, 17, 0, TAU); c.fill();
+        c.strokeStyle = '#1B2234'; c.lineWidth = b.lw(3); c.stroke();
+        txt(c, b, n, x, cy + 40, { f: FD, size: 15, col: '#B9C3D8', w: 700 });
+      }
+      // timing diagram (two periods)
+      const tx0 = 130, tx1 = 890, row = [196, 222], span = 2 * per;
+      txt(c, b, 'A', 110, row[0], { f: FD, size: 13, col: '#B9C3D8' }); txt(c, b, 'B', 110, row[1], { f: FD, size: 13, col: '#B9C3D8' });
+      for (let k = 0; k < 2; k++) {
+        for (const [st, r] of [[k * per, row[0]], [k * per + soa, row[1]]]) {
+          c.fillStyle = '#F6CD5C'; c.fillRect(tx0 + st / span * (tx1 - tx0), r - 8, on / span * (tx1 - tx0), 16);
+        }
+      }
+      line(c, b, tx0, row[0] + 9, tx1, row[0] + 9, '#5B6886', 1.2); line(c, b, tx0, row[1] + 9, tx1, row[1] + 9, '#5B6886', 1.2);
+      const phx = tx0 + ((S.tau % span) / span) * (tx1 - tx0); line(c, b, phx, 182, phx, 236, '#FFFFFF', 1.6);
+      // record axis (log ms)
+      const ay = 292;
+      line(c, b, 130, ay, 890, ay, '#B9C3D8', 2);
+      for (const m of [30, 50, 100, 200, 500, 1000]) { const x = ax(m); line(c, b, x, ay - 5, x, ay + 5, '#B9C3D8', 2); txt(c, b, m + '', x, ay + 18, { f: FM, size: 11, col: '#B9C3D8', w: 500 }); }
+      txt(c, b, 'ms', 912, ay + 18, { f: FM, size: 11, col: '#B9C3D8', w: 500 });
+      txt(c, b, '你嘅記錄', 70, ay, { size: 12, col: '#B9C3D8', w: 700 });
+      S.rec.forEach((r, i) => { c.fillStyle = COL[r.c]; c.beginPath(); c.arc(ax(r.ms), ay - 12 - (i % 3) * 9, 6, 0, TAU); c.fill(); c.strokeStyle = '#1B2234'; c.lineWidth = b.lw(1.5); c.stroke(); });
+      const px = ax(S.soa); c.fillStyle = '#FFFFFF'; poly(c, [[px, ay - 2], [px - 7, ay - 14], [px + 7, ay - 14]]); c.fill();
+      if (S.rec.length) { let lx = 600; NAME.forEach((n, i) => { c.fillStyle = COL[i]; c.beginPath(); c.arc(lx, 22, 6, 0, TAU); c.fill(); txt(c, b, n, lx + 12, 22, { size: 12, col: '#DCE3F0', align: 'left', w: 500 }); lx += 120; }); }
+    },
+  });
+  range('a2-soa', v => { S.soa = ms(v); }, v => `${Math.round(ms(v))} ms`);
+  range('a2-dist', v => { S.d = v; }, v => (v < 220 ? '近' : v < 440 ? '中' : '遠'));
+  tog('a2-run', v => { S.run = v; if (v) bd.play(); bd.dirty = true; });
+  $('a2-report').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.v === 'clear') S.rec = []; else { S.rec.push({ ms: S.soa, c: +btn.dataset.v }); if (S.rec.length > 24) S.rec.shift(); }
+    bd.dirty = true;
+  }));
+  S.soa = ms(72);
+})();
+
+/* ================= A2  wagon wheel ================= */
+function wheel(c, b, x, y, R, angles, o = {}) {
+  c.fillStyle = '#F3E6CF'; c.beginPath(); c.arc(x, y, R - 12, 0, TAU); c.fill();
+  const S = angles.length, alpha = S > 1 ? Math.min(1, 2.2 / S) : 1;
+  for (const a0 of angles) {
+    c.globalAlpha = alpha;
+    for (let k = 0; k < 8; k++) {
+      const a = a0 + k * TAU / 8, x1 = x + Math.cos(a) * 18, y1 = y + Math.sin(a) * 18, x2 = x + Math.cos(a) * (R - 12), y2 = y + Math.sin(a) * (R - 12);
+      if (S === 1) line(c, b, x1, y1, x2, y2, C.ink, 13);
+      line(c, b, x1, y1, x2, y2, o.mark && k === 0 ? C.red : '#B9783E', 8);
+    }
+  }
+  c.globalAlpha = 1;
+  c.lineWidth = b.lw(15); c.strokeStyle = C.ink; c.beginPath(); c.arc(x, y, R - 5, 0, TAU); c.stroke();
+  c.lineWidth = b.lw(10); c.strokeStyle = '#8B5A2E'; c.beginPath(); c.arc(x, y, R - 5, 0, TAU); c.stroke();
+  c.fillStyle = '#8B5A2E'; c.beginPath(); c.arc(x, y, 21, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+  c.fillStyle = C.ink; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill();
+}
+(function a2b() {
+  const S = { rps: 1, tau: 0, mark: false };
+  const read = () => {
+    const deg = S.rps * 15; let al = ((deg % 45) + 45) % 45; if (al > 22.5) al -= 45;
+    let d;
+    if (S.rps === 0) d = '停咗（真係停）';
+    else if (Math.abs(al) < .8) d = '好似停咗';
+    else if (al < 0) d = `好似倒轉，每格退 ${Math.abs(al).toFixed(1)}°`;
+    else if (deg > 22.5) d = `好似慢咗，每格只係轉 ${al.toFixed(1)}°`;
+    else d = '順轉，同真實一樣';
+    setText('a2w-read', `每格真係轉咗 <span class="mono">${deg.toFixed(1)}°</span> → 睇落：${d}`);
+  };
+  new Board('st-a2b', {
+    w: 960, h: 370, label: '兩個車轆：左邊真實，右邊係攝影機每秒 24 格拍到',
+    step(dt) { S.tau += dt; },
+    draw(c, b) {
+      c.fillStyle = C.sky; c.fillRect(0, 0, b.W, b.H); c.fillStyle = '#D9C7A5'; c.fillRect(0, 318, b.W, 52); line(c, b, 0, 318, b.W, 318, C.ink, 3);
+      const w = S.rps * TAU, R = 124;
+      const real = []; const n = Math.max(1, Math.min(18, Math.ceil(S.rps * 6)));
+      for (let k = 0; k < n; k++) real.push(w * (S.tau - k / n / 48));
+      wheel(c, b, 250, 194, R, real, { mark: S.mark });
+      const tf = Math.floor(S.tau * 24) / 24;
+      wheel(c, b, 710, 194, R, [w * tf], { mark: S.mark });
+      txt(c, b, '真實（快門開住嘅樣）', 250, 38, { size: 15, w: 800 });
+      txt(c, b, '攝影機：每秒 24 格', 710, 38, { size: 15, w: 800 });
+    },
+  });
+  const rg = range('a2w-rps', v => { S.rps = v; read(); }, v => `${v.toFixed(2)} 圈/秒`);
+  seg('a2w-pre', v => { rg.set(+v); });
+  tog('a2w-mark', v => { S.mark = v; });
+  read();
+})();
+
+/* ================= A2  strobing ================= */
+(function a2c() {
+  const S = { T: .4, tau: 0, ones: false, smear: false, blur: false, multi: false };
+  new Board('st-a2c', {
+    w: 960, h: 270, label: '一粒波快速飛過畫面，兩格之間跳得好遠',
+    step(dt) { S.tau += dt; },
+    draw(c, b) {
+      c.fillStyle = C.mint; c.fillRect(0, 0, b.W, b.H); c.fillStyle = C.mintF; c.fillRect(0, 222, b.W, 48); line(c, b, 0, 222, b.W, 222, C.ink, 3);
+      const fps = S.ones ? 24 : 12, cyc = S.T + .6, r = 26, gy = 222;
+      const X = tt => { const u = clamp((tt % cyc) / S.T, 0, 1); return 70 + 820 * u; };
+      const fi = Math.floor(S.tau * fps), xd = X(fi / fps), xp = X((fi - 1) / fps);
+      let gap = xd - xp; if (gap < 0 || gap > 600) gap = 0;
+      const y = gy - r;
+      if (gap > 4 && !S.smear && !S.blur && !S.multi) {
+        fishball(c, b, xp, y, r, { ghost: 'rgba(53,112,166,.55)' });
+        const ay = y - r - 22; arrow(c, b, xp, ay, xd - 4, ay, C.blue, 2.5);
+        txt(c, b, '上一張喺度', xp, y + r + 30, { size: 12, col: C.blue, w: 700 });
+      }
+      if (S.multi && gap > 4) for (const f of [2 / 3, 1 / 3]) fishball(c, b, xd - gap * f, y, r, { spin: -(xd - gap * f) / r, alpha: .9 });
+      if (S.blur && gap > 4) for (let k = 6; k >= 1; k--) fishball(c, b, xd - gap * k / 6, y, r, { alpha: .08 + .05 * (6 - k), spin: -xd / r });
+      if (S.smear && gap > r) {
+        const L = (gap + 2 * r) / 2; fishball(c, b, xd - gap / 2, y, r, { sx: L / r, sy: Math.max(.6, Math.sqrt(r / L)), spin: 0 });
+      } else fishball(c, b, xd, y, r, { spin: -xd / r });
+      txt(c, b, `每張相隔 ${Math.round(gap)} px`, 22, 26, { f: FM, size: 13, align: 'left' });
+      txt(c, b, `每秒 ${fps} 張`, 22, 48, { f: FM, size: 13, align: 'left', col: C.ink2 });
+    },
+  });
+  seg('a2s-speed', v => { S.T = +v; });
+  tog('a2s-ones', v => { S.ones = v; }); tog('a2s-smear', v => { S.smear = v; }); tog('a2s-blur', v => { S.blur = v; }); tog('a2s-multi', v => { S.multi = v; });
+})();
+
+/* ================= A3  projector ================= */
+const POSE12 = i => hop(((i % 12) / 12), PAGE_HOP);
+function miniTofu(c, b, cx, gy, s, i) { const p = POSE12(i); tofu(c, b, { x: cx + p.x * s, y: gy + p.y * s, w: 86 * s, h: 76 * s, sx: p.sx, sy: p.sy, lean: p.lean }, { ground: gy, sprig: 'rest' }); }
+(function a3a() {
+  const S = { n: 2, tau: 0 };
+  const LBL = { 1: '每秒閃 24 次：低過大約 50 次，會見到明顯閃爍。', 2: '每秒閃 48 次：好多戲院都係咁；光度唔太高嘅話，多數人大致睇唔到閃。', 3: '每秒閃 72 次：高過門檻，好穩定。' };
+  const read = () => setText('a3-read', LBL[S.n]);
+  new Board('st-a3a', {
+    w: 960, h: 470, label: '菲林放映機慢鏡：燈、快門、菲林、鏡頭、銀幕',
+    step(dt) { S.tau += dt; },
+    draw(c, b) {
+      c.fillStyle = '#EDE5D6'; c.fillRect(0, 0, b.W, b.H);
+      const F = S.tau, phi = fract(F), idx = Math.floor(F), n = S.n;
+      const pull = phi < .15 ? sm(phi / .15) : 1, filmPos = idx - 1 + pull;
+      const blocked = fract(phi * n) < .5, open = !blocked;
+      // beam
+      if (open) { c.fillStyle = 'rgba(246,205,92,.28)'; poly(c, [[420, 192], [748, 92], [748, 318], [420, 208]]); c.fill(); c.fillStyle = 'rgba(246,205,92,.45)'; c.fillRect(110, 190, 310, 20); }
+      else { c.fillStyle = 'rgba(246,205,92,.45)'; c.fillRect(110, 190, 90, 20); }
+      // lamp
+      c.fillStyle = '#5A514A'; rr(c, 34, 140, 82, 120, 10); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+      c.fillStyle = '#F6CD5C'; c.beginPath(); c.arc(92, 200, 20, 0, TAU); c.fill(); c.stroke();
+      txt(c, b, '燈', 75, 282, { size: 13, w: 700 });
+      // film strip
+      const fx = 296, fw = 58, pitch = 72;
+      c.save(); c.beginPath(); c.rect(fx - 10, 30, fw + 20, 340); c.clip();
+      c.fillStyle = '#3A3330'; c.fillRect(fx, 20, fw, 360);
+      for (let k = -3; k <= 3; k++) {
+        const fi = idx + k, yy = 200 - (fi - filmPos) * pitch;
+        c.fillStyle = '#FFF8E8'; rr(c, fx + 9, yy - 28, fw - 18, 56, 3); c.fill();
+        c.save(); c.beginPath(); c.rect(fx + 9, yy - 28, fw - 18, 56); c.clip(); miniTofu(c, b, fx + fw / 2, yy + 20, .3, fi); c.restore();
+        for (const sxh of [fx + 2, fx + fw - 6]) for (const o of [-22, -6, 10]) { c.fillStyle = '#EDE5D6'; c.fillRect(sxh, yy + o, 4, 8); }
+      }
+      c.restore();
+      c.strokeStyle = C.red; c.lineWidth = b.lw(2.5); c.strokeRect(fx - 4, 168, fw + 8, 64);
+      txt(c, b, '菲林', fx + fw / 2, 392, { size: 13, w: 700 });
+      if (phi < .15) txt(c, b, '拉片中', fx + fw / 2, 412, { size: 12, col: C.blue, w: 800 });
+      // shutter disc
+      const dcx = 200, dcy = 128, DR = 82;
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(dcx, dcy, DR, 0, TAU); c.fill();
+      for (let j = 0; j < n; j++) {
+        const cj = Math.PI / 2 + TAU * (phi - j / n) - Math.PI / (2 * n);
+        c.fillStyle = '#2E2925'; c.beginPath(); c.moveTo(dcx, dcy); c.arc(dcx, dcy, DR, cj - Math.PI / (2 * n), cj + Math.PI / (2 * n)); c.closePath(); c.fill();
+      }
+      c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.beginPath(); c.arc(dcx, dcy, DR, 0, TAU); c.stroke();
+      c.fillStyle = C.ink; c.beginPath(); c.arc(dcx, dcy, 6, 0, TAU); c.fill();
+      txt(c, b, '快門', dcx, 30, { size: 13, w: 700 });
+      // lens
+      c.fillStyle = '#5A514A'; rr(c, 368, 178, 52, 44, 6); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+      txt(c, b, '鏡頭', 394, 246, { size: 13, w: 700 });
+      // screen
+      const SR = { x: 748, y: 92, w: 186, h: 226 };
+      c.fillStyle = open ? C.white : '#4A433D'; c.fillRect(SR.x, SR.y, SR.w, SR.h);
+      if (open) { c.save(); c.beginPath(); c.rect(SR.x, SR.y, SR.w, SR.h); c.clip(); line(c, b, SR.x, SR.y + 190, SR.x + SR.w, SR.y + 190, C.ink, 2); miniTofu(c, b, SR.x + SR.w / 2, SR.y + 190, .95, idx); c.restore(); }
+      c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.strokeRect(SR.x, SR.y, SR.w, SR.h);
+      txt(c, b, '銀幕', SR.x + SR.w / 2, SR.y + SR.h + 20, { size: 13, w: 700 });
+      // light timeline: one second = 24 frames
+      const tx0 = 40, tx1 = 920, ty = 440, fw2 = (tx1 - tx0) / 24;
+      for (let k = 0; k < 24; k++) {
+        const x = tx0 + k * fw2;
+        c.fillStyle = 'rgba(53,112,166,.35)'; c.fillRect(x, ty - 14, fw2 * .15, 28);
+        for (let j = 0; j < n; j++) { c.fillStyle = '#E2AE36'; c.fillRect(x + fw2 * (j / n + .5 / n), ty - 10, fw2 * .5 / n, 20); }
+        line(c, b, x, ty - 16, x, ty + 16, C.ink, 1);
+      }
+      line(c, b, tx1, ty - 16, tx1, ty + 16, C.ink, 1);
+      const ph = tx0 + (fract(F / 24)) * (tx1 - tx0); line(c, b, ph, ty - 22, ph, ty + 22, C.red, 3);
+      txt(c, b, `黃＝有光：每秒 ${24 * n} 次　藍＝拉片（一定要遮住）`, tx1, ty - 30, { size: 12, align: 'right', w: 600, col: C.ink2 });
+    },
+  });
+  seg('a3-blades', v => { S.n = +v; read(); });
+  read();
+})();
+
+/* ================= A3  persistence comparison ================= */
+(function a3b() {
+  const S = { mode: 'real', tau: 0 };
+  new Board('st-a3b', {
+    w: 960, h: 250, label: '比較：真實見到嘅郁動，同如果淨係靠視覺暫留會見到嘅重影',
+    step(dt) { S.tau += dt; },
+    draw(c, b) {
+      c.fillStyle = C.blush; c.fillRect(0, 0, b.W, b.H); c.fillStyle = C.blushF; c.fillRect(0, 214, b.W, 36); line(c, b, 0, 214, b.W, 214, C.ink, 3);
+      const P = tt => { const u = fract(tt / 3), ph = fract(tt / .75); return { x: 60 + u * 840, y: 214 - 24 - 120 * 4 * ph * (1 - ph) }; };
+      const tq = Math.floor(S.tau * 12) / 12;
+      if (S.mode === 'persist') {
+        for (let k = 17; k >= 1; k--) { const q = P(tq - k / 12); if (fract((tq - k / 12) / 3) > fract(tq / 3)) continue; fishball(c, b, q.x, q.y, 24, { alpha: 1 - k / 18 }); }
+        txt(c, b, '一串重影疊埋，唔係「一樣嘢郁緊」', 480, 30, { size: 15, w: 800, halo: 4, haloCol: C.blush });
+      }
+      const q = P(tq); fishball(c, b, q.x, q.y, 24, { spin: -q.x / 24 });
+    },
+  });
+  seg('a3m-mode', v => { S.mode = v; });
+})();
+
+/* ================= A4  optical toys ================= */
+function bird(c, b, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = '#E2664A'; c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5) / s;
+  c.beginPath(); c.moveTo(-34, 6); c.lineTo(-58, -6); c.lineTo(-56, 14); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(0, 6, 34, 24, 0, 0, TAU); c.fill(); c.stroke();
+  c.beginPath(); c.arc(28, -16, 17, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = C.mustard; c.beginPath(); c.moveTo(42, -20); c.lineTo(58, -14); c.lineTo(42, -9); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = C.ink; c.beginPath(); c.arc(32, -19, 3.2, 0, TAU); c.fill();
+  c.fillStyle = '#C24E37'; c.beginPath(); c.ellipse(-4, 4, 18, 11, -.3, 0, TAU); c.fill(); c.stroke();
+  line(c, b, -6, 30, -10, 42, C.ink, 2.5); line(c, b, 8, 30, 8, 42, C.ink, 2.5);
+  c.restore();
+}
+function cage(c, b, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = C.ink; c.lineWidth = b.lw(3) / s;
+  for (let k = -3; k <= 3; k++) { const xx = k * 20; c.beginPath(); c.moveTo(xx, 52); c.lineTo(xx, -10); c.quadraticCurveTo(xx * .6, -62, 0, -70); c.stroke(); }
+  c.beginPath(); c.moveTo(-70, 52); c.lineTo(70, 52); c.stroke(); c.lineWidth = b.lw(5) / s; c.beginPath(); c.moveTo(-74, 58); c.lineTo(74, 58); c.stroke();
+  c.lineWidth = b.lw(3) / s; c.beginPath(); c.arc(0, -78, 9, 0, TAU); c.stroke();
+  c.restore();
+}
+function horse(c, b, x, y, s, mode) {
+  const J = mode === 'photo'
+    ? { fk: [[-4, 36], [-30, 52]], fk2: [[8, 34], [-18, 56]], hk: [[12, 30], [30, 50]], hk2: [[0, 32], [18, 54]] }
+    : { fk: [[40, 16], [86, 20]], fk2: [[34, 20], [80, 28]], hk: [[-40, 18], [-88, 22]], hk2: [[-34, 22], [-82, 30]] };
+  const col = '#8C5530', sh = [x + 50 * s, y + 10 * s], hp = [x - 52 * s, y + 6 * s];
+  const leg = (o, j, k) => { const p1 = [o[0] + j[0] * s, o[1] + j[1] * s], p2 = [o[0] + k[0] * s, o[1] + k[1] * s]; for (const pass of [0, 1]) { c.strokeStyle = pass ? col : C.ink; c.lineWidth = pass ? 11 * s : 11 * s + b.lw(3) * 1.2; c.beginPath(); c.moveTo(o[0], o[1]); c.lineTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.stroke(); } c.fillStyle = C.ink; c.beginPath(); c.arc(p2[0], p2[1], 6 * s, 0, TAU); c.fill(); };
+  leg(sh, J.fk2[0], J.fk2[1]); leg(hp, J.hk2[0], J.hk2[1]);
+  c.fillStyle = col; c.strokeStyle = C.ink; c.lineWidth = b.lw(3);
+  c.beginPath(); c.moveTo(x - 76 * s, y - 14 * s); c.quadraticCurveTo(x - 118 * s, y - 6 * s, x - 120 * s, y + 34 * s); c.lineWidth = 9 * s; c.strokeStyle = C.ink; c.stroke(); c.lineWidth = b.lw(3);
+  c.beginPath(); c.ellipse(x, y, 82 * s, 32 * s, 0, 0, TAU); c.fill(); c.stroke();
+  poly(c, [[x + 52 * s, y - 22 * s], [x + 98 * s, y - 70 * s], [x + 116 * s, y - 52 * s], [x + 76 * s, y + 6 * s]]); c.fill(); c.stroke();
+  c.save(); c.translate(x + 112 * s, y - 64 * s); c.rotate(.55); c.beginPath(); c.ellipse(12 * s, 0, 30 * s, 13 * s, 0, 0, TAU); c.fill(); c.stroke(); c.restore();
+  poly(c, [[x + 96 * s, y - 78 * s], [x + 100 * s, y - 96 * s], [x + 108 * s, y - 80 * s]]); c.fill(); c.stroke();
+  c.fillStyle = C.ink; c.beginPath(); c.arc(x + 118 * s, y - 64 * s, 3 * s, 0, TAU); c.fill();
+  leg(sh, J.fk[0], J.fk[1]); leg(hp, J.hk[0], J.hk[1]);
+}
+(function a4() {
+  const S = { toy: 'thaum', speed: .55, slit: true, prax: 'mirror', horse: 'paint', ang: 0, tau: 0 };
+  const CAP = {
+    thaum: '1825 年喺倫敦出現。圓卡一面畫雀、一面畫籠，用繩轉快啲，雀就好似入咗籠。佢示範嘅係兩張畫「疊埋」，仲未係郁。',
+    phena: '1832 年比利時人 Joseph Plateau 整出 Phenakistiscope（維也納嘅 Simon Stampfer 同年整咗類似嘅）。轉盤畫咗 12 格，隔住條罅對住鏡睇，就會郁。',
+    zoe: '1834 年 William Horner 發表，當時叫 Daedaleum；1866 至 67 年喺美國改名 zoetrope（走馬盤）推出。畫條擺喺鼓入面，由罅睇入去。',
+    flip: '1868 年 John Barnes Linnett 攞專利，叫 Kineograph。佢係第一種將畫排成一條直線、而唔係排成一個圈嘅動畫。',
+    prax: '1877 年 Émile Reynaud 用一圈鏡代替條罅，影像光好多。1892 年佢喺巴黎用 Théâtre Optique 放手繪動畫俾觀眾睇，早過盧米埃兄弟 1895 年放電影。',
+    muy: '1878 年 Eadweard Muybridge 沿跑道擺一排相機，影到馬跑嗰陣四隻腳會同時離地；不過嗰陣四隻腳係縮埋喺肚底，唔係好似以前啲畫咁前後伸直。動畫師到今日仲會用佢啲相做參考。',
+  };
+  const rps = () => {
+    if (S.toy === 'thaum') return S.speed * 9;
+    if (S.toy === 'flip') return S.speed * 2;
+    return .15 + S.speed * 1.6;
+  };
+  function viewport(c, b, i, crisp, dim, blurAmt) {
+    const V = { x: 600, y: 70, w: 320, h: 300 };
+    txt(c, b, '眼睛見到', V.x + V.w / 2, 46, { size: 14, w: 800 });
+    c.save(); rr(c, V.x, V.y, V.w, V.h, 18); c.fillStyle = C.white; c.fill(); c.clip();
+    const gy = V.y + V.h - 50;
+    line(c, b, V.x, gy, V.x + V.w, gy, C.ink, 2);
+    if (crisp) miniTofu(c, b, V.x + V.w / 2, gy, 1.25, i);
+    else { const n = 9; c.globalAlpha = .2; for (let k = 0; k < n; k++) { c.save(); c.translate((k - n / 2) * 26 * blurAmt, 0); miniTofu(c, b, V.x + V.w / 2, gy, 1.25, i + k); c.restore(); } c.globalAlpha = 1; }
+    if (dim > 0) { c.fillStyle = `rgba(30,26,22,${dim})`; c.fillRect(V.x, V.y, V.w, V.h); }
+    c.restore();
+    c.strokeStyle = C.ink; c.lineWidth = b.lw(3); rr(c, V.x, V.y, V.w, V.h, 18); c.stroke();
+  }
+  const bd = new Board('st-a4', {
+    w: 960, h: 440, label: '早期動畫玩具',
+    step(dt) { S.tau += dt; S.ang += rps() * TAU * dt; },
+    draw(c, b) {
+      c.fillStyle = '#F4ECDC'; c.fillRect(0, 0, b.W, b.H);
+      const R = rps();
+      if (S.toy === 'thaum') {
+        const cx = 290, cy = 210, rad = 128, a = S.ang;
+        line(c, b, 40, cy, cx - rad - 4, cy, C.ink, 2.5); line(c, b, cx + rad + 4, cy, 540, cy, C.ink, 2.5);
+        for (let k = 0; k < 6; k++) { const xx = 60 + k * 30; line(c, b, xx, cy - 4, xx + 12, cy + 4, C.ink, 1.5); line(c, b, 560 - xx - 20, cy - 4, 560 - xx - 8, cy + 4, C.ink, 1.5); }
+        if (R > 3) {
+          c.fillStyle = C.white; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
+          c.globalAlpha = .55; bird(c, b, cx - 4, cy + 8, .95); cage(c, b, cx, cy - 2, 1.1); c.globalAlpha = 1;
+          c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke();
+          for (const sgn of [-1, 1]) { c.strokeStyle = C.ink2; c.lineWidth = b.lw(2); c.beginPath(); c.arc(cx, cy, rad + 14, sgn > 0 ? -.5 : Math.PI - .5, sgn > 0 ? .5 : Math.PI + .5); c.stroke(); }
+        } else {
+          const kx = Math.cos(a);
+          c.save(); c.translate(cx, cy); c.scale(Math.max(.04, Math.abs(kx)), 1);
+          c.fillStyle = C.white; c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.fill();
+          if (kx >= 0) bird(c, b, -4, 8, .95); else cage(c, b, 0, -2, 1.1);
+          c.strokeStyle = C.ink; c.lineWidth = b.lw(3) / Math.max(.2, Math.abs(kx)); c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.stroke();
+          c.restore();
+        }
+        const V = { x: 600, y: 70, w: 320, h: 300 };
+        txt(c, b, '眼睛見到', V.x + V.w / 2, 46, { size: 14, w: 800 });
+        c.fillStyle = C.white; rr(c, V.x, V.y, V.w, V.h, 18); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+        const both = R > 4.5, side = Math.cos(a) >= 0;
+        if (both) { bird(c, b, V.x + 156, V.y + 168, 1.05); cage(c, b, V.x + 160, V.y + 150, 1.25); }
+        else if (R > 1.8) { c.globalAlpha = side ? 1 : .35; bird(c, b, V.x + 156, V.y + 168, 1.05); c.globalAlpha = side ? .35 : 1; cage(c, b, V.x + 160, V.y + 150, 1.25); c.globalAlpha = 1; }
+        else if (side) bird(c, b, V.x + 156, V.y + 168, 1.05); else cage(c, b, V.x + 160, V.y + 150, 1.25);
+        txt(c, b, both ? '雀入咗籠' : R > 1.8 ? '開始疊埋' : '一面一面咁見', V.x + V.w / 2, V.y + V.h + 22, { size: 14, w: 700 });
+      } else if (S.toy === 'phena') {
+        const cx = 290, cy = 225, Rr = 180, a = S.ang;
+        c.fillStyle = '#F7E9C9'; c.beginPath(); c.arc(cx, cy, Rr, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+        for (let k = 0; k < 12; k++) {
+          const th = a + k * TAU / 12 - Math.PI / 2, ph = k / 12, d = 70 + 62 * (1 - 4 * ph * (1 - ph));
+          line(c, b, cx + Math.cos(th + Math.PI / 12) * 40, cy + Math.sin(th + Math.PI / 12) * 40, cx + Math.cos(th + Math.PI / 12) * 146, cy + Math.sin(th + Math.PI / 12) * 146, 'rgba(42,36,32,.25)', 1.5);
+          fishball(c, b, cx + Math.cos(th) * d, cy + Math.sin(th) * d, 15, { lw: 2 });
+          if (S.slit) { c.save(); c.translate(cx + Math.cos(th + Math.PI / 12) * 162, cy + Math.sin(th + Math.PI / 12) * 162); c.rotate(th + Math.PI / 12); c.fillStyle = C.ink; c.fillRect(-12, -3, 24, 6); c.restore(); }
+        }
+        c.fillStyle = C.ink; c.beginPath(); c.arc(cx, cy, 8, 0, TAU); c.fill();
+        const i = Math.floor(fract(a / TAU) * 12 + 1e-6);
+        const V = { x: 600, y: 70, w: 320, h: 300 };
+        txt(c, b, '眼睛見到（隔住條罅、對住鏡）', V.x + V.w / 2, 46, { size: 14, w: 800 });
+        c.save(); rr(c, V.x, V.y, V.w, V.h, 18); c.fillStyle = C.white; c.fill(); c.clip();
+        const gy = V.y + V.h - 40, bx = V.x + V.w / 2, bp = j => { const ph = (((j % 12) + 12) % 12) / 12; return gy - 30 - 190 * 4 * ph * (1 - ph); };
+        line(c, b, V.x, gy, V.x + V.w, gy, C.ink, 2);
+        if (S.slit) fishball(c, b, bx, bp(i), 30);
+        else { c.globalAlpha = .16; for (let k = -4; k <= 4; k++) fishball(c, b, bx + k * 34 * Math.min(1, R), bp(i + k), 30); c.globalAlpha = 1; }
+        if (S.slit) { c.fillStyle = 'rgba(30,26,22,.25)'; c.fillRect(V.x, V.y, V.w, V.h); }
+        c.restore(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); rr(c, V.x, V.y, V.w, V.h, 18); c.stroke();
+      } else if (S.toy === 'zoe' || S.toy === 'prax') {
+        const cx = 290, top = 150, rx = 200, ry = 50, bot = 330, a = S.ang, i = Math.floor(fract(a / TAU) * 12 + 1e-6);
+        // inner back wall with frames
+        c.save(); c.beginPath(); c.ellipse(cx, top, rx - 6, ry - 3, 0, 0, TAU); c.clip();
+        c.fillStyle = '#5B2F22'; c.fillRect(cx - rx, top - ry, 2 * rx, 2 * ry);
+        for (let k = 0; k < 12; k++) {
+          const bb = a + k * TAU / 12, cz = Math.cos(bb); if (cz > -.05) continue;
+          const xx = cx + (rx - 10) * Math.sin(bb), w = Math.abs(cz);
+          c.save(); c.translate(xx, top - 34); c.scale(w, 1); c.fillStyle = C.white; c.fillRect(-26, 0, 52, 46); miniTofu(c, b, 0, 40, .32, k); c.restore();
+        }
+        if (S.toy === 'prax') { // ring of mirrors in the middle, seen through the opening
+          c.fillStyle = '#C9E1EE'; rr(c, cx - 66, top - 44, 132, 90, 10); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke();
+          for (let k = 0; k < 12; k++) {
+            const bb = a + k * TAU / 12 + Math.PI / 12, cz = Math.cos(bb); if (cz < 0) continue;
+            const xx = cx + 62 * Math.sin(bb); line(c, b, xx, top - 42, xx, top + 44, '#7FA7BF', 1.5);
+            const bb2 = a + k * TAU / 12, cz2 = Math.cos(bb2); if (cz2 < .3) continue;
+            const x2 = cx + 62 * Math.sin(bb2); c.save(); c.translate(x2, top - 20); c.scale(cz2 * .9, 1); c.globalAlpha = .7; c.fillStyle = C.white; c.fillRect(-12, 0, 24, 30); miniTofu(c, b, 0, 26, .15, k); c.restore();
+          }
+        }
+        c.restore();
+        // drum body
+        c.fillStyle = S.toy === 'prax' ? '#2F6F78' : '#B5452F';
+        c.beginPath(); c.moveTo(cx - rx, top); c.lineTo(cx - rx, bot); c.ellipse(cx, bot, rx, ry, 0, Math.PI, 0, true); c.lineTo(cx + rx, top); c.ellipse(cx, top, rx, ry, 0, 0, Math.PI, false); c.closePath(); c.fill();
+        c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+        if (S.toy === 'zoe' && S.slit) for (let k = 0; k < 12; k++) {
+          const bb = a + k * TAU / 12 + Math.PI / 12, cz = Math.cos(bb); if (cz < .05) continue;
+          const xx = cx + rx * Math.sin(bb), w = 9 * cz;
+          c.fillStyle = '#1E1916'; c.fillRect(xx - w / 2, top + ry * cz * .98 - 2, w, 70);
+        }
+        for (let k = 0; k < 12; k++) { const bb = a + k * TAU / 12, cz = Math.cos(bb); if (cz < 0) continue; const xx = cx + rx * Math.sin(bb); line(c, b, xx, bot + ry * cz - 40, xx, bot + ry * cz - 6, 'rgba(255,255,255,.35)', 2); }
+        c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.beginPath(); c.ellipse(cx, top, rx, ry, 0, 0, TAU); c.stroke();
+        line(c, b, cx, bot + ry, cx, 400, C.ink, 6); c.fillStyle = '#7A4A2A'; rr(c, cx - 70, 400, 140, 22, 6); c.fill(); c.stroke();
+        const crisp = S.toy === 'prax' || S.slit;
+        const dim = S.toy === 'prax' ? (S.prax === 'slit' ? .5 : 0) : (S.slit ? .3 : 0);
+        viewport(c, b, i, crisp, dim, Math.min(1, R));
+      } else if (S.toy === 'flip') {
+        const R2 = { x: 70, y: 70, w: 400, h: 300 }, fps = 4 + S.speed * 20, page = Math.floor(S.tau * fps), tauD = page / fps;
+        for (let k = 6; k >= 1; k--) { c.fillStyle = k % 2 ? '#EFE6D3' : C.white; c.strokeStyle = C.ink; c.lineWidth = b.lw(1.5); rr(c, R2.x + k * 3, R2.y + k * 4, R2.w, R2.h, 6); c.fill(); c.stroke(); }
+        drawPage(c, b, R2, tauD);
+        const f = fract(S.tau * fps); if (fps < 14) { const fold = R2.x + R2.w * (1 - sm(f)); c.fillStyle = '#EDE3CF'; c.strokeStyle = C.ink; c.lineWidth = b.lw(2); poly(c, [[fold, R2.y], [fold - (R2.x + R2.w - fold) * .5, R2.y - 10], [fold - (R2.x + R2.w - fold) * .5, R2.y + R2.h + 4], [fold, R2.y + R2.h]]); c.fill(); c.stroke(); }
+        c.fillStyle = C.ink; c.fillRect(R2.x - 8, R2.y - 4, 12, R2.h + 30);
+        txt(c, b, `每秒揭 ${Math.round(fps)} 頁`, 760, 200, { f: FM, size: 22, w: 600 });
+        txt(c, b, '手指揭頁＝每頁只俾你睇一眼', 760, 236, { size: 14, col: C.ink2, w: 600 });
+      } else if (S.toy === 'muy') {
+        c.fillStyle = C.white; c.fillRect(40, 40, 540, 290); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.strokeRect(40, 40, 540, 290);
+        for (let k = 1; k <= 12; k++) { const x = 40 + k * 41.5; line(c, b, x, 40, x, 330, 'rgba(42,36,32,.35)', 1.5); txt(c, b, String(k), x - 20, 56, { f: FM, size: 11, col: C.ink2, w: 500 }); }
+        c.fillStyle = '#D9C7A5'; c.fillRect(40, 300, 540, 30); line(c, b, 40, 300, 580, 300, C.ink, 2.5);
+        const bob = Math.sin(S.tau * 6) * 2, air = S.horse === 'photo';
+        if (air) shadow(c, 300, 300, 70, .2);
+        horse(c, b, 300, (air ? 196 : 200) + bob, 1.05, S.horse);
+        txt(c, b, S.horse === 'photo' ? '四隻腳縮埋，同時離地' : '以前好多畫：前後伸直（「飛馳」畫法）', 310, 370, { size: 15, w: 800 });
+        for (let k = 0; k < 12; k++) { const x = 640 + (k % 4) * 72, y = 80 + ((k / 4) | 0) * 96; c.fillStyle = '#5A514A'; rr(c, x, y, 56, 40, 6); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2); c.stroke(); c.fillStyle = '#BFD9E8'; c.beginPath(); c.arc(x + 28, y + 20, 11, 0, TAU); c.fill(); c.stroke(); line(c, b, x + 28, y + 40, x + 28, y + 70, 'rgba(42,36,32,.5)', 1.2, [3, 4]); }
+        txt(c, b, '12 部相機，馬跑過扯到條線就影', 780, 386, { size: 13, w: 700, col: C.ink2 });
+      }
+    },
+  });
+  const showCtl = () => {
+    $('a4-speed-w').hidden = S.toy === 'muy';
+    $('a4-slit').hidden = !(S.toy === 'phena' || S.toy === 'zoe');
+    $('a4-prax').hidden = S.toy !== 'prax';
+    $('a4-horse').hidden = S.toy !== 'muy';
+    setText('a4-cap', CAP[S.toy]);
+  };
+  seg('a4-toy', v => { S.toy = v; showCtl(); bd.dirty = true; });
+  range('a4-speed', v => { S.speed = v / 100; }, v => (v < 25 ? '慢' : v < 70 ? '中' : '快'));
+  tog('a4-slit', v => { S.slit = v; bd.dirty = true; });
+  seg('a4-prax', v => { S.prax = v; bd.dirty = true; });
+  seg('a4-horse', v => { S.horse = v; bd.dirty = true; });
+  showCtl();
+})();
+
+/* ================= A5  timing & spacing ================= */
+const SPACE = { even: p => p, io: p => E.io(p, 2.2), in: p => E.in(p, 2.2), out: p => E.out(p, 2.2) };
+(function a5a() {
+  const S = { N: 12, sp: 'io', play: true, f: 0, acc: 0, onion: true };
+  const xa = 120, xb = 840;
+  const xAt = i => xa + (xb - xa) * SPACE[S.sp](i / (S.N - 1));
+  const bd = new Board('st-a5a', {
+    w: 960, h: 380, label: '一粒波由 A 去 B：timing 同 spacing 圖',
+    step(dt) { if (!S.play) return; S.acc += dt; while (S.acc >= 1 / 24) { S.acc -= 1 / 24; S.f = (S.f + 1) % (S.N + 12); } },
+    draw(c, b) {
+      c.fillStyle = C.sky; c.fillRect(0, 0, b.W, b.H); c.fillStyle = C.skyF; c.fillRect(0, 196, b.W, 184); line(c, b, 0, 196, b.W, 196, C.ink, 3);
+      const r = 26, y = 196 - r, cur = Math.min(S.f, S.N - 1);
+      for (const [x, l] of [[xa, 'A'], [xb, 'B']]) { txt(c, b, l, x, 92, { f: FD, size: 22, w: 800, col: C.red }); line(c, b, x, 108, x, 134, C.red, 2.5, [5, 5]); }
+      if (S.onion) for (let i = 0; i < S.N; i++) if (i !== cur) fishball(c, b, xAt(i), y, r, { ghost: 'rgba(53,112,166,.45)' });
+      fishball(c, b, xAt(cur), y, r, { spin: -xAt(cur) / r });
+      // spacing chart
+      const cy = 286;
+      line(c, b, xa, cy, xb, cy, C.ink, 2.5);
+      for (let i = 1; i < S.N - 1; i++) { const x = xAt(i); line(c, b, x, cy - 12, x, cy + 12, i === cur ? C.red : C.ink, i === cur ? 3.5 : 2); }
+      for (const [x, n] of [[xa, 1], [xb, S.N]]) { c.fillStyle = C.white; c.beginPath(); c.arc(x, cy, 15, 0, TAU); c.fill(); c.strokeStyle = C.red; c.lineWidth = b.lw(2.5); c.stroke(); txt(c, b, String(n), x, cy + 1, { f: FM, size: 12, col: C.red }); }
+      txt(c, b, 'spacing 圖：每條線係一格嘅位置，越密越慢', 480, 330, { size: 13, col: C.ink2, w: 600 });
+      txt(c, b, `f ${String(cur + 1).padStart(2, '0')} / ${S.N}`, 24, 30, { f: FM, size: 15, align: 'left' });
+      txt(c, b, `${S.N} 格 = ${(S.N / 24).toFixed(2)} 秒`, 24, 54, { f: FM, size: 12, align: 'left', col: C.ink2, w: 500 });
+    },
+  });
+  range('a5-frames', v => { S.N = v; S.f = 0; bd.dirty = true; }, v => `${v} 格`);
+  seg('a5-space', v => { S.sp = v; bd.dirty = true; });
+  const pt = tog('a5-play', v => { S.play = v; if (v) bd.play(); });
+  const stepTo = d => { S.play = false; pt.set(false, true); S.f = (Math.min(S.f, S.N - 1) + d + S.N) % S.N; bd.dirty = true; };
+  $('a5-prev').addEventListener('click', () => stepTo(-1));
+  $('a5-next').addEventListener('click', () => stepTo(1));
+  tog('a5-onion', v => { S.onion = v; bd.dirty = true; });
+})();
+
+/* ================= A5  draw 8 frames ================= */
+(function a5b() {
+  const S = { frames: Array.from({ length: 8 }, () => []), cur: 0, play: false, fps: 8, acc: 0, pf: 0, onion: true, drawing: null };
+  function sample() {
+    const r = RNG(5);
+    S.frames = Array.from({ length: 8 }, (_, i) => {
+      const strokes = [];
+      const gl = []; for (let x = 60; x <= 900; x += 30) gl.push([x, 452 + (r() - .5) * 3]); strokes.push(gl);
+      const ph = (i % 4) / 4, x = 200 + i * 80, rad = 34;
+      let sy = 1 + .18 * Math.abs(1 - 2 * ph); if (i % 4 === 0) sy = .7;
+      const cy = 452 - rad * sy - 250 * 4 * ph * (1 - ph);
+      const circ = []; for (let k = 0; k <= 34; k++) { const a = k / 34 * TAU + .3; circ.push([x + Math.cos(a) * rad / sy * (1 + (r() - .5) * .04), cy + Math.sin(a) * rad * sy * (1 + (r() - .5) * .04)]); }
+      strokes.push(circ);
+      return strokes;
+    });
+    S.cur = 0;
+  }
+  sample();
+  const bd = new Board('st-a5b', {
+    w: 960, h: 540, label: '畫畫板：8 格動畫，有洋蔥皮',
+    step(dt) { if (!S.play) return; S.acc += dt; while (S.acc >= 1 / S.fps) { S.acc -= 1 / S.fps; S.pf = (S.pf + 1) % 8; } },
+    draw(c, b) {
+      c.fillStyle = C.white; c.fillRect(0, 0, b.W, b.H);
+      c.strokeStyle = 'rgba(53,112,166,.12)'; c.lineWidth = b.lw(1);
+      for (let x = 60; x < b.W; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, b.H); c.stroke(); }
+      for (let y = 60; y < b.H; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(b.W, y); c.stroke(); }
+      const drawStrokes = (fr, col, w) => { c.strokeStyle = col; c.lineWidth = b.lw(w); for (const s of fr) { if (s.length < 2) { if (s.length === 1) { c.fillStyle = col; c.beginPath(); c.arc(s[0][0], s[0][1], w / 2, 0, TAU); c.fill(); } continue; } c.beginPath(); c.moveTo(s[0][0], s[0][1]); for (let k = 1; k < s.length; k++) c.lineTo(s[k][0], s[k][1]); c.stroke(); } };
+      const show = S.play ? S.pf : S.cur;
+      if (!S.play && S.onion && show > 0) drawStrokes(S.frames[show - 1], 'rgba(201,65,58,.35)', 4);
+      drawStrokes(S.frames[show], C.ink, 4.5);
+      txt(c, b, `${show + 1} / 8`, 24, 28, { f: FM, size: 15, align: 'left', col: C.red });
+      if (S.play) txt(c, b, `▶ 每秒 ${S.fps} 張`, 24, 52, { f: FM, size: 12, align: 'left', col: C.ink2, w: 500 });
+    },
+  });
+  const frSeg = seg('a5d-frames', v => { S.cur = +v; S.play = false; playT.set(false, true); bd.dirty = true; });
+  const playT = tog('a5d-play', v => { S.play = v; S.pf = S.cur; if (v) bd.play(); bd.dirty = true; });
+  seg('a5d-fps', v => { S.fps = +v; });
+  tog('a5d-onion', v => { S.onion = v; bd.dirty = true; });
+  $('a5d-clear').addEventListener('click', () => { S.frames[S.cur] = []; bd.dirty = true; });
+  $('a5d-clearall').addEventListener('click', () => { S.frames = Array.from({ length: 8 }, () => []); S.cur = 0; frSeg.set(0, true); S.play = false; playT.set(false, true); bd.dirty = true; });
+  $('a5d-sample').addEventListener('click', () => { sample(); frSeg.set(0, true); bd.dirty = true; });
+  const cv = bd.cv;
+  cv.addEventListener('pointerdown', e => {
+    if (S.play) { S.play = false; playT.set(false, true); }
+    cv.setPointerCapture(e.pointerId); const p = bd.local(e); S.drawing = [[p.x, p.y]]; S.frames[S.cur].push(S.drawing); bd.dirty = true; e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!S.drawing) return; const p = bd.local(e), l = S.drawing[S.drawing.length - 1];
+    if (Math.hypot(p.x - l[0], p.y - l[1]) > 1.5) { S.drawing.push([p.x, p.y]); bd.dirty = true; }
+  });
+  const end = () => { S.drawing = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+})();
+
+/* ================= B0  which one is alive ================= */
+(function b0() {
+  const sA = new Sprig(), sB = new Sprig();
+  const PA = { x0: 105, y0: 330, x1: 352, y1: 262, H: 0, tA: 0, tAir: .95, tL: .01, antic: 0, squash: 0, stretch: 0, arc: false, tilt: 0 };
+  const PB = { x0: 105, y0: 330, x1: 352, y1: 262, H: 92, tA: .3, tAir: .5, tL: .42, antic: 1, squash: 1, stretch: 1 };
+  const pane = (c, b, ox, label, st, spr, alive, t) => {
+    c.save(); c.translate(ox, 0);
+    c.fillStyle = alive ? C.mint : C.sky; c.fillRect(0, 0, 480, 400); c.fillStyle = alive ? C.mintF : C.skyF; c.fillRect(0, 330, 480, 70);
+    line(c, b, 0, 330, 480, 330, C.ink, 3);
+    block(c, b, 280, 262, 150, 68);
+    txt(c, b, label, 30, 40, { f: FD, size: 30, w: 800, col: C.red });
+    const s = Object.assign({}, st, { w: 82, h: 72 });
+    if (alive && st.phase === 'rest') { s.sy *= 1 + .018 * Math.sin(t * 3.2); s.sx = 1 / s.sy; s.lean = .03 * Math.sin(t * 1.3); }
+    const an = tofuAnchor(s);
+    spr.step(b.dt, an.base, an.up, { freq: 3.4, damp: 4, scale: an.scale, rigid: !alive });
+    tofu(c, b, s, { ground: st.x > 270 ? 262 : 330, sprig: spr });
+    c.restore();
+  };
+  new Board('st-b0', {
+    w: 960, h: 400, label: '兩個版本嘅豆腐仔跳上級：A 同 B',
+    draw(c, b) {
+      const t = b.t;
+      pane(c, b, 0, 'A', shuttle(t, PA, .95), sA, false, t);
+      pane(c, b, 480, 'B', shuttle(t, PB, .8), sB, true, t);
+      line(c, b, 480, 0, 480, 400, C.ink, 3);
+    },
+  });
+  $('b0-a').addEventListener('click', () => setText('b0-res', 'A 係機械版：直線、勻速、成身一齊郁。再睇真啲 B：起跳之前、喺半空、落地嗰下，同埋條葱。'));
+  $('b0-b').addEventListener('click', () => setText('b0-res', '啱！B 用咗：預備動作、擠壓拉伸、弧線、慢入慢出、跟隨動作，停低仲識呼吸。下面逐條拆開嚟睇。'));
+})();
+
+/* ================= B1  squash & stretch ================= */
+(function b1() {
+  const S = { mode: 'ball', m: .5, vol: true, str: true, pose: 'happy', ball: null, trail: [], tt: 0 };
+  const GY = 330, R = 34;
+  const mat = m => {
+    const a = m < .5 ? m / .5 : (m - .5) / .5, lo = m < .5;
+    return {
+      e: lo ? lerp(.3, .68, a) : lerp(.68, .52, a), sq: lo ? lerp(.03, .38, a) : lerp(.38, .62, a), st: lo ? lerp(0, .26, a) : lerp(.26, .36, a),
+      tc: lerp(.025, .1, m), wob: Math.max(0, m - .6) * .55, kind: m < .34 ? 'bowl' : m < .67 ? 'fish' : 'balloon', name: m < .34 ? '保齡球' : m < .67 ? '魚蛋' : '水氣球',
+    };
+  };
+  const reset = () => { S.ball = { x: -40, y: 70, vx: 175, vy: 0, ct: -1, iv: 0, wt: 9 }; S.trail = []; };
+  reset();
+  const read = () => {
+    if (S.mode !== 'ball') { setText('b1-read', { happy: '開心：拉長、彈下彈下，條葱都企起', tired: '好攰：壓扁、垂低，條葱都冧埋', scared: '好驚：拉到又長又窄、向後縮、震下震下', curious: '好奇：向前傾，好似伸長條頸去睇' }[S.pose]); return; }
+    const M = mat(S.m), vol = S.vol ? 100 : Math.round((1 - M.sq) * 100);
+    setText('b1-read', `${M.name}：反彈 <span class="mono">${Math.round(M.e * 100)}%</span> · 最扁 <span class="mono">${Math.round(M.sq * 100)}%</span> · 壓扁嗰下體積 <span class="mono">${vol}%</span>${S.vol ? '' : '（縮水咗！）'}`);
+  };
+  // tofu pose spring state
+  const PT = { happy: { sy: 1.12, lean: 0, droop: -.3, bob: 1, shiver: 0 }, tired: { sy: .72, lean: .07, droop: 1.3, bob: 0, shiver: 0 }, scared: { sy: 1.32, lean: -.2, droop: -.6, bob: 0, shiver: 1 }, curious: { sy: 1.04, lean: .24, droop: -.2, bob: 0, shiver: 0 } };
+  const cur = { sy: 1, lean: 0, droop: 0, bob: 0, shiver: 0 }, vel = { sy: 0, lean: 0, droop: 0, bob: 0, shiver: 0 };
+  const spr = new Sprig();
+  new Board('st-b1', {
+    w: 960, h: 400, label: '擠壓同拉伸示範',
+    step(dt) {
+      S.tt += dt;
+      if (S.mode === 'ball') {
+        const M = mat(S.m), B = S.ball;
+        B.x += B.vx * dt;
+        if (B.ct >= 0) { B.ct += dt; if (B.ct >= M.tc) { B.ct = -1; B.vy = -M.e * B.iv; B.wt = 0; if (Math.abs(B.vy) < 70) B.vy = 0; } }
+        else { B.vy += 2300 * dt; B.y += B.vy * dt; B.wt += dt; if (B.y + R >= GY && B.vy > 0) { B.y = GY - R; B.iv = B.vy; B.vy = 0; B.ct = B.iv > 90 ? 0 : -1; } }
+        if (B.x > 1010) reset();
+        S.tacc = (S.tacc || 0) + dt; if (S.tacc > 1 / 24) { S.tacc = 0; S.trail.push([B.x, B.y]); if (S.trail.length > 40) S.trail.shift(); }
+      } else {
+        const T = PT[S.pose];
+        for (const k in cur) { vel[k] += ((T[k] - cur[k]) * 140 - vel[k] * 13) * dt; cur[k] += vel[k] * dt; }
+      }
+    },
+    draw(c, b) {
+      if (S.mode === 'ball') {
+        room(c, b, { wall: C.sky, floor: C.skyF, fy: GY });
+        const M = mat(S.m), B = S.ball;
+        c.fillStyle = 'rgba(53,112,166,.35)'; for (const [x, y] of S.trail) { c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); }
+        let sx = 1, sy = 1, ang = 0, cy = B.y;
+        if (B.ct >= 0) { const s = M.sq * Math.min(1, B.iv / 1300) * Math.sin(Math.PI * clamp(B.ct / M.tc, 0, 1)); sy = 1 - s; sx = S.vol ? 1 / sy : 1; cy = GY - R * sy; }
+        else {
+          const v = Math.hypot(B.vx, B.vy), k = S.str ? M.st * Math.min(1, v / 1500) : 0;
+          if (k > .01) { ang = Math.atan2(B.vy, B.vx); sx = 1 + k; sy = S.vol ? 1 / (1 + k) : 1; }
+          const w = M.wob * Math.exp(-7 * B.wt) * Math.sin(34 * B.wt); if (w) { sy *= 1 - w; sx *= S.vol ? 1 / (1 - w) : 1; }
+        }
+        shadow(c, B.x, GY, R * (1 - clamp((GY - B.y) / 500, 0, .6)));
+        fishball(c, b, B.x, cy, R, { sx, sy, ang, kind: M.kind, spin: -B.x / R });
+        txt(c, b, M.name, 30, 34, { size: 16, w: 800, align: 'left' });
+      } else {
+        room(c, b, { wall: C.blush, floor: C.blushF, fy: GY });
+        const t = S.tt, P = cur;
+        let y = GY, sy = P.sy, x = 480 + P.shiver * 1.8 * Math.sin(t * 61) + P.shiver * Math.sin(t * 47);
+        if (P.bob > .05) { const ph = fract(t * 1.7), up = 4 * ph * (1 - ph); y -= 34 * P.bob * up; if (ph < .12 || ph > .92) sy *= 1 - .18 * P.bob; else sy *= 1 + .08 * P.bob * Math.abs(1 - 2 * ph); }
+        if (S.pose === 'tired') sy *= 1 + .02 * Math.sin(t * 1.6);
+        const st = { x, y, w: 110, h: 96, sy, sx: 1 / sy, lean: P.lean + (S.pose === 'curious' ? .04 * Math.sin(t * 2) : 0) };
+        const an = tofuAnchor(st);
+        spr.step(b.dt, an.base, an.up, { freq: S.pose === 'scared' ? 7 : S.pose === 'tired' ? 2.4 : 4, damp: 5, scale: an.scale, droop: P.droop });
+        tofu(c, b, st, { ground: GY, sprig: spr });
+      }
+    },
+  });
+  const ctlBall = $('b1-ballctl'), ctlTofu = $('b1-tofuctl');
+  seg('b1-mode', v => { S.mode = v; ctlBall.hidden = v !== 'ball'; ctlTofu.hidden = v === 'ball'; read(); });
+  range('b1-mat', v => { S.m = v / 100; read(); }, v => mat(v / 100).name);
+  tog('b1-vol', v => { S.vol = v; read(); });
+  tog('b1-str', v => { S.str = v; });
+  seg('b1-pose', v => { S.pose = v; read(); });
+  read();
+})();
+
+/* ================= B2  anticipation ================= */
+(function b2() {
+  const S = { amt: .6, dur: 8 };
+  const spr = new Sprig();
+  const P = () => ({ x0: 240, y0: 320, x1: 650, y1: 232, H: 100, tA: S.dur / 24, tAir: .5, tL: .42, antic: S.amt, squash: .9, stretch: .9 });
+  const read = () => {
+    let m;
+    if (S.amt < .12 || S.dur < 3) m = '太突然：觀眾未準備好，佢已經飛咗去。';
+    else if (S.dur > 16) m = '太拖：觀眾等到悶。';
+    else m = S.amt > .85 ? '幅度好大，好卡通；觀眾一定預到佢要跳。' : '啱啱好：觀眾預到佢要跳，又唔使等。';
+    setText('b2-read', m);
+  };
+  new Board('st-b2', {
+    w: 960, h: 380, label: '豆腐仔跳上一級，跳之前先預備',
+    draw(c, b) {
+      room(c, b, { wall: C.mint, floor: C.mintF, fy: 320 });
+      block(c, b, 520, 232, 260, 88);
+      const Q = P(), st = Object.assign(shuttle(b.t, Q, .9), { w: 92, h: 82 });
+      const an = tofuAnchor(st); spr.step(b.dt, an.base, an.up, { freq: 3.6, damp: 4.5, scale: an.scale });
+      tofu(c, b, st, { ground: st.x > 520 ? 232 : 320, sprig: spr });
+      // action timeline for the current hop
+      const tA = Q.tA, tAir = Q.tAir, tL = Q.tL, tot = tA + tAir + tL, x0 = 40, x1 = 920, y = 352, Wd = x1 - x0;
+      const segs = [[tA, '預備', '#8DB4D6'], [tAir, '動作', C.mustard], [tL, '跟隨', '#8CC7B9']];
+      let x = x0;
+      for (const [d, n, col] of segs) { const w = d / tot * Wd; if (w > 0) { c.fillStyle = col; c.fillRect(x, y - 11, w, 22); c.strokeStyle = C.ink; c.lineWidth = b.lw(2); c.strokeRect(x, y - 11, w, 22); if (w > 46) txt(c, b, n, x + w / 2, y + 1, { size: 12, w: 800 }); } x += w; }
+      const d = hopDur(Q); let u = st.u; if (u > d) u = d; line(c, b, x0 + u / tot * Wd, y - 17, x0 + u / tot * Wd, y + 17, C.red, 3);
+    },
+  });
+  range('b2-amt', v => { S.amt = v / 100; read(); }, v => `${v}%`);
+  range('b2-dur', v => { S.dur = v; read(); }, v => `${v} 格`);
+  read();
+})();
+
+/* ================= B3  staging ================= */
+(function b3() {
+  const S = { shot: 'close', angle: 'front', bg: 'busy', light: false, sil: false };
+  const spr = new Sprig();
+  const props = (() => { const r = RNG(3), jars = []; for (let k = 0; k < 16; k++) jars.push({ x: -260 + k * 38 + (k > 7 ? 760 : 0), y: k % 2 ? 150 : 222, w: 22 + r() * 14, h: 30 + r() * 26, col: ['#E0402F', '#2F7FD0', '#3DAA5B', '#F2B627', '#B640C0'][(r() * 5) | 0] }); return jars; })();
+  function background(c, b) {
+    const sil = S.sil;
+    if (S.bg === 'busy') {
+      for (let x = -640; x < 1640; x += 40) { c.fillStyle = sil ? '#EDE6DA' : ((x / 40) & 1 ? '#E9C49C' : '#F3D9B9'); c.fillRect(x, -300, 40, 630); }
+      c.fillStyle = sil ? '#DCD3C5' : '#B38A5E'; c.fillRect(-640, 330, 2300, 400);
+      for (const [x, y, w, h, col] of [[40, 40, 130, 90, '#D9338F'], [760, 30, 110, 140, '#18A3A0'], [-220, 60, 100, 80, '#F2B627']]) { c.fillStyle = sil ? '#D8D0C3' : col; c.fillRect(x, y, w, h); if (!sil) { c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 4; k++) c.fillRect(x + 10 + k * w / 5, y + 12, w / 10, h - 24); } }
+      for (const sy of [180, 252]) { c.fillStyle = sil ? '#D8D0C3' : '#7B5233'; c.fillRect(-300, sy, 460, 10); c.fillRect(700, sy, 500, 10); }
+      for (const j of props) { c.fillStyle = sil ? '#D8D0C3' : j.col; rr(c, j.x, j.y + (j.y === 150 ? 30 : 30) - j.h, j.w, j.h, 5); c.fill(); }
+      // big red lamp competing for attention
+      line(c, b, 640, 330, 640, 120, sil ? '#CFC6B8' : C.ink, 5);
+      c.fillStyle = sil ? '#D8D0C3' : '#E0402F'; poly(c, [[600, 120], [680, 120], [660, 70], [620, 70]]); c.fill();
+      if (!sil) { const g = c.createRadialGradient(640, 125, 5, 640, 125, 90); g.addColorStop(0, 'rgba(255,214,90,.7)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(640, 125, 90, 0, TAU); c.fill(); }
+      c.fillStyle = sil ? '#D8D0C3' : '#3DAA5B'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(250 + Math.cos(k) * 18, 250 - k * 10, 10, 26, k - 2.5, 0, TAU); c.fill(); }
+      c.fillStyle = sil ? '#D8D0C3' : '#C2603A'; rr(c, 228, 280, 44, 50, 6); c.fill();
+    } else {
+      c.fillStyle = sil ? '#EDE6DA' : '#EEF0EA'; c.fillRect(-640, -300, 2300, 630);
+      c.fillStyle = sil ? '#DCD3C5' : '#D9D2C2'; c.fillRect(-640, 330, 2300, 400);
+      line(c, b, -640, 300, 1640, 300, sil ? '#DCD3C5' : '#C9C2B2', 3);
+      c.strokeStyle = sil ? '#DCD3C5' : '#B9B0A0'; c.lineWidth = b.lw(4); c.strokeRect(440, 110, 90, 64);
+    }
+    line(c, b, -640, 330, 1640, 330, sil ? '#CFC6B8' : C.ink, 3);
+  }
+  const read = () => {
+    const checks = [
+      [S.shot !== 'close', '睇到兩個角色（特寫切咗魚蛋出畫）'],
+      [S.shot !== 'wide', '角色夠大、睇得清（遠景太細）'],
+      [S.angle === 'side', '兩個角色冇重疊（正面會疊埋）'],
+      [S.bg === 'clean' || S.light, '冇嘢搶焦點（雜嘅背景同紅燈好搶眼）'],
+    ];
+    $('b3-checks').innerHTML = checks.map(([ok, s]) => `<li class="${ok ? 'ok' : ''}">${s}</li>`).join('');
+    const n = checks.filter(x => x[0]).length;
+    setText('b3-read', n === 4 ? '一眼睇得明：豆腐仔發現咗一粒魚蛋。' : n === 3 ? '差少少：仲有一樣嘢阻住觀眾。' : '觀眾會睇唔明發生咩事。');
+  };
+  new Board('st-b3', {
+    w: 960, h: 440, label: '演出佈局：豆腐仔發現一粒魚蛋',
+    draw(c, b) {
+      const T = 4.6, t = b.t % T, side = S.angle === 'side';
+      const cam = { wide: { k: .5, x: 500, y: 200 }, mid: { k: 1.05, x: 500, y: 240 }, close: { k: 2.6, x: side ? 380 : 480, y: side ? 262 : 200 } }[S.shot];
+      c.fillStyle = C.paper; c.fillRect(0, 0, b.W, b.H);
+      c.save(); c.translate(b.W / 2, b.H / 2); c.scale(cam.k, cam.k); c.translate(-cam.x, -cam.y);
+      background(c, b);
+      // characters
+      const roll = E.out(clamp((t - .3) / 1.5, 0, 1));
+      const react = sm((t - 1.9) / .5) * (1 - sm((t - 3.9) / .5));
+      let tofuSt, ball;
+      if (side) {
+        tofuSt = { x: 420, y: 330, w: 92, h: 82, lean: .2 * react, sy: 1 + .05 * react, sx: 1 / (1 + .05 * react) };
+        ball = { x: lerp(1000, 588, roll), y: 330 - 26, r: 26, s: 1 };
+      } else {
+        tofuSt = { x: 480, y: 330, w: 92, h: 82, sy: 1 - .04 * react, sx: 1 / (1 - .04 * react) };
+        ball = { x: lerp(470, 498, roll), y: lerp(296, 344, roll) - 26 * lerp(.55, 1.15, roll), r: 26, s: lerp(.55, 1.15, roll) };
+      }
+      const an = tofuAnchor(tofuSt); spr.step(b.dt, an.base, an.up, { freq: 4, damp: 4, scale: an.scale, droop: -.5 * react });
+      const drawBall = () => fishball(c, b, ball.x, ball.y, ball.r * ball.s, { sil: S.sil, spin: -ball.x / 26 });
+      const inFront = !side && roll > .55;
+      if (!inFront && !side) drawBall();
+      tofu(c, b, tofuSt, { ground: S.sil ? null : 330, sprig: spr, sil: S.sil });
+      if (side || inFront) drawBall();
+      c.restore();
+      if (S.light) { const g = c.createRadialGradient(b.W / 2, b.H / 2 + 20, 60, b.W / 2, b.H / 2 + 20, 420); g.addColorStop(0, 'rgba(20,16,12,0)'); g.addColorStop(1, 'rgba(20,16,12,.62)'); c.fillStyle = g; c.fillRect(0, 0, b.W, b.H); }
+    },
+  });
+  seg('b3-shot', v => { S.shot = v; read(); });
+  seg('b3-angle', v => { S.angle = v; read(); });
+  seg('b3-bg', v => { S.bg = v; read(); });
+  tog('b3-light', v => { S.light = v; read(); });
+  tog('b3-sil', v => { S.sil = v; });
+  read();
+})();
+
+/* ================= B4  straight ahead vs pose to pose ================= */
+(function b4() {
+  const S = { sub: 'jump', t: 0 };
+  const ORDER = { sa: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pp: [0, 11, 6, 3, 9, 1, 2, 4, 5, 7, 8, 10] };
+  const KIND = i => ([0, 6, 11].includes(i) ? 'key' : [3, 9].includes(i) ? 'bd' : 'ib');
+  const KCOL = { key: C.red, bd: C.orange, ib: '#8A8178' };
+  const jumpFrame = (i, drift) => {
+    let x, y, sy = 1, lean = 0;
+    if (i === 0) { x = 112; y = 196; }
+    else if (i === 1) { x = 112; y = 196; sy = .8; lean = -.08; }
+    else if (i <= 8) { const p = (i - 1) / 7.6; x = lerp(112, 330, p); y = lerp(196, 280, p) - 4 * 70 * p * (1 - p); sy = 1 + .22 * Math.abs(1 - 2 * p); lean = .08 * Math.sin(p * Math.PI); }
+    else { x = 330; y = 280; sy = [.68, 1.08, 1][i - 9]; }
+    let s = 1;
+    if (drift) { s = 1 + .022 * i; x += 3.4 * i; }
+    return { x, y, sy, sx: 1 / sy, lean, w: 70 * s, h: 62 * s };
+  };
+  const fireParams = (() => {
+    const r = RNG(9), sa = []; let ph = 0, ph2 = 1.3;
+    for (let i = 0; i < 12; i++) { ph += .9 + r() * .8; ph2 += .6 + r() * 1.1; sa.push({ ph, ph2, a: .1 + r() * .16, h: .82 + r() * .3, lean: (r() - .5) * .3 }); }
+    const K = [{ ph: 0, ph2: 1, a: .12, h: .95, lean: -.1 }, { ph: 3.1, ph2: 2.4, a: .2, h: 1.1, lean: .12 }, { ph: 6.2, ph2: 4, a: .12, h: .9, lean: -.05 }];
+    const pp = []; for (let i = 0; i < 12; i++) { const seg2 = i < 6 ? [K[0], K[1], i / 6] : [K[1], K[2], (i - 6) / 5]; const [A, B, f] = seg2; pp.push({ ph: lerp(A.ph, B.ph, f), ph2: lerp(A.ph2, B.ph2, f), a: lerp(A.a, B.a, f), h: lerp(A.h, B.h, f), lean: lerp(A.lean, B.lean, f) }); }
+    return { sa, pp };
+  })();
+  function flame(c, b, cx, by, s, P) {
+    const H = 170 * s * P.h, Wd = 62 * s, n = 22, left = [], right = [];
+    for (let k = 0; k <= n; k++) {
+      const v = k / n, w = Wd * Math.pow(Math.sin(Math.PI * Math.min(1, v * .92 + .08)), .9) * (1 - v * .55) * (1 + P.a * Math.sin(TAU * (v * 1.7 + P.ph2)));
+      const sway = (P.a * 70 * s * Math.sin(TAU * (v * 1.1) + P.ph) + P.lean * 60 * s) * v;
+      left.push([cx + sway - w, by - v * H]); right.push([cx + sway + w, by - v * H]);
+    }
+    const pts = [...left, ...right.reverse()];
+    poly(c, pts); c.fillStyle = '#F08A2C'; c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+    const inner = pts.map(([x, y]) => [cx + (x - cx) * .55, by + (y - by) * .6]);
+    poly(c, inner); c.fillStyle = '#F7D154'; c.fill();
+  }
+  function frameArt(c, b, kind, i, sub, ox, oy, s) {
+    c.save(); c.translate(ox, oy); c.scale(s, s);
+    if (sub === 'jump') {
+      line(c, b, 0, 280, 480, 280, C.ink, 3);
+      block(c, b, 58, 196, 108, 84, '#D9B98C');
+      line(c, b, 318, 272, 342, 288, C.red, 4); line(c, b, 342, 272, 318, 288, C.red, 4);
+      tofu(c, b, jumpFrame(i, kind === 'sa'), { ground: i <= 1 ? 196 : 280, sprig: 'rest' });
+    } else {
+      line(c, b, 0, 280, 480, 280, C.ink, 3);
+      c.fillStyle = '#8A5A2E'; rr(c, 170, 268, 140, 18, 8); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke();
+      flame(c, b, 240, 272, 1, fireParams[kind][i]);
+    }
+    c.restore();
+  }
+  const read = () => {
+    const done = S.t >= 12 * .32 + .2;
+    if (!done) setText('b4-read', `畫緊第 ${Math.min(12, Math.floor(S.t / .32) + 1)} 張……`);
+    else setText('b4-read', S.sub === 'jump' ? 'Pose to pose 準：跌啱落 ✕ 位。Straight ahead 越畫越大，跌過咗位。' : '一團火用 straight ahead 自然啲；pose to pose 補出嚟太規律，好似機器。');
+  };
+  let lastMsg = '';
+  new Board('st-b4', {
+    w: 960, h: 440, label: '兩種畫法並排：左邊一路畫落去，右邊先畫關鍵 pose',
+    step(dt) { S.t += dt; const m = S.t >= 12 * .32 + .2 ? 'done' : Math.floor(S.t / .32); if (m !== lastMsg) { lastMsg = m; read(); } },
+    draw(c, b) {
+      const drawnCount = Math.min(12, Math.floor(S.t / .32) + 1), done = S.t >= 12 * .32 + .2;
+      for (const [kind, ox] of [['sa', 0], ['pp', 480]]) {
+        c.save(); c.translate(ox, 0);
+        c.fillStyle = kind === 'sa' ? '#EAF1F4' : '#F6EEE8'; c.fillRect(0, 0, 480, 440);
+        txt(c, b, kind === 'sa' ? 'Straight ahead' : 'Pose to pose', 20, 26, { f: FD, size: 18, w: 800, align: 'left' });
+        txt(c, b, kind === 'sa' ? '由第一格一路畫落去' : '先畫 key，再補中間', 20, 50, { size: 12, align: 'left', col: C.ink2, w: 500 });
+        const order = ORDER[kind], drawn = order.slice(0, drawnCount);
+        if (done) { const i = Math.floor((S.t - 12 * .32 - .2) * 12) % 12; frameArt(c, b, kind, i, S.sub, 30, 30, .88); }
+        else {
+          const last = drawn[drawn.length - 1], prev = drawn[drawn.length - 2];
+          if (prev != null) { c.globalAlpha = .25; frameArt(c, b, kind, prev, S.sub, 30, 30, .88); c.globalAlpha = 1; }
+          frameArt(c, b, kind, last, S.sub, 30, 30, .88);
+        }
+        // strip of 12 thumbnails with drawing order
+        for (let i = 0; i < 12; i++) {
+          const x = 14 + i * 38, y = 306, w = 34, h = 44, k = drawn.indexOf(i);
+          c.fillStyle = C.white; c.fillRect(x, y, w, h);
+          if (k >= 0) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); frameArt(c, b, kind, i, S.sub, x - 4, y - 8, .085); c.restore(); }
+          c.strokeStyle = C.ink; c.lineWidth = b.lw(1.2); if (k < 0) c.setLineDash([3, 3]); c.strokeRect(x, y, w, h); c.setLineDash([]);
+          if (k >= 0) { const kk = kind === 'pp' ? KIND(i) : 'ib'; txt(c, b, String(k + 1), x + w / 2, y + h + 14, { f: FM, size: 12, col: KCOL[kk], w: 700 }); }
+          if (done && Math.floor((S.t - 12 * .32 - .2) * 12) % 12 === i) { c.strokeStyle = C.red; c.lineWidth = b.lw(2.5); c.strokeRect(x - 2, y - 2, w + 4, h + 4); }
+        }
+        txt(c, b, '格：1 → 12　　下面數字：第幾張畫出嚟', 14, 404, { size: 11, align: 'left', col: C.ink2, w: 500 });
+        c.restore();
+      }
+      line(c, b, 480, 0, 480, 440, C.ink, 3);
+    },
+  });
+  const go = () => { S.t = 0; lastMsg = ''; read(); };
+  seg('b4-sub', v => { S.sub = v; go(); });
+  $('b4-go').addEventListener('click', () => { go(); BOARDS.forEach(bb => { if (bb.el.id === 'st-b4') bb.play(); }); });
+  read();
+})();
+
+/* ================= B5  follow through & overlapping ================= */
+(function b5() {
+  const S = { ft: true, soft: .55, drag: .5, hold: true, lean: 0, lv: 0, px: null, pv: 0, t: 0 };
+  const spr = new Sprig([{ ang: -.34, curve: -.12, segs: 5, len: 12, w: 7.5 }, { ang: .16, curve: .16, segs: 5, len: 11, w: 7 }, { ang: .5, curve: .26, segs: 3, len: 10, w: 6 }]);
+  const X = t => { const u = t % 5.6; if (u < .5) return 200; if (u < 1.5) return 200 + 520 * E.in((u - .5), 2.2); if (u < 3) return 720; if (u < 4) return 720 - 520 * E.in(u - 3, 2.2); return 200; };
+  new Board('st-b5', {
+    w: 960, h: 380, label: '豆腐仔急停，條葱同身體會繼續郁一陣',
+    step(dt) {
+      S.t += dt; const x = X(S.t);
+      if (S.px == null) S.px = x;
+      const v = (x - S.px) / Math.max(dt, 1e-3), a = (v - S.pv) / Math.max(dt, 1e-3); S.px = x; S.pv = v;
+      const w = lerp(30, 9, S.soft), G = lerp(.00006, .00034, S.drag);
+      if (S.ft) { S.lv += (-w * w * S.lean - 2 * .16 * w * S.lv - clamp(a, -40000, 40000) * G * w * w * .05) * dt; S.lean += S.lv * dt; S.lean = clamp(S.lean, -.45, .45); }
+      else { S.lean = 0; S.lv = 0; }
+    },
+    draw(c, b) {
+      room(c, b, { wall: '#EFE9F4', floor: '#DCD3E6', fy: 320 });
+      const x = X(S.t), u = S.t % 5.6, holding = !(u >= .5 && u < 1.5) && !(u >= 3 && u < 4);
+      let sy = 1 - Math.abs(S.lean) * .35, lean = S.lean;
+      if (S.hold && holding) { sy *= 1 + .022 * Math.sin(S.t * 3.4); lean += .012 * Math.sin(S.t * 1.7); }
+      const st = { x, y: 320, w: 104, h: 92, sy, sx: 1 / sy, lean };
+      const an = tofuAnchor(st);
+      spr.step(b.dt, an.base, an.up, { freq: lerp(9, 2.2, S.soft) * lerp(1.35, .7, S.drag), damp: 3.4, scale: an.scale, rigid: !S.ft });
+      tofu(c, b, st, { ground: 320, sprig: spr });
+      for (const xm of [200, 720]) { line(c, b, xm, 334, xm, 350, C.ink2, 2); }
+    },
+  });
+  tog('b5-ft', v => { S.ft = v; });
+  range('b5-soft', v => { S.soft = v / 100; }, v => (v < 30 ? '硬' : v < 70 ? '中' : '軟'));
+  range('b5-drag', v => { S.drag = v / 100; }, v => (v < 30 ? '少' : v < 70 ? '中' : '多'));
+  tog('b5-hold', v => { S.hold = v; });
+})();
+
+/* ================= B6  slow in & slow out ================= */
+(function b6() {
+  const S = { mode: 'slide', ease: 'io', pow: .5 };
+  const EF = { io: (p, k) => E.io(p, k), in: (p, k) => E.in(p, k), out: (p, k) => E.out(p, k), lin: p => p };
+  const lane = (c, b, gy, f, label, sub) => {
+    c.fillStyle = C.ink2; txt(c, b, label, 24, gy - 118, { size: 15, w: 800, align: 'left' });
+    if (sub) txt(c, b, sub, 24, gy - 96, { size: 12, align: 'left', col: C.ink2, w: 500 });
+    line(c, b, 0, gy, b.W, gy, C.ink, 2.5);
+    const N = 12, xa = 140, xb = 760, pos = i => xa + (xb - xa) * f(i / N);
+    for (let i = 0; i <= N; i++) tofu(c, b, { x: pos(i), y: gy, w: 62, h: 54 }, { alpha: .13, flat: false });
+    // ruler of positions (on the floor band)
+    line(c, b, xa, gy + 26, xb, gy + 26, C.ink, 1.5);
+    for (let i = 0; i <= N; i++) line(c, b, pos(i), gy + 18, pos(i), gy + 34, i === 0 || i === N ? C.red : C.ink, i === 0 || i === N ? 3 : 1.8);
+    return pos;
+  };
+  const shuttleI = t => { const T = 1 + .6 + 1 + .6, u = t % T, i = u < 1 ? Math.floor(u * 12) : u < 1.6 ? 12 : u < 2.6 ? 12 - Math.floor((u - 1.6) * 12) : 0; return i; };
+  new Board('st-b6', {
+    w: 960, h: 420, label: '慢入慢出：上面勻速，下面用你揀嘅 spacing',
+    draw(c, b) {
+      c.fillStyle = '#F4EFE4'; c.fillRect(0, 0, b.W, b.H);
+      if (S.mode === 'slide') {
+        c.fillStyle = '#E6DFD0'; c.fillRect(0, 170, b.W, 40); c.fillRect(0, 370, b.W, 50);
+        const k = lerp(1.4, 4, S.pow);
+        const p1 = lane(c, b, 170, p => p, '勻速（機械人）', '每格都行一樣咁遠');
+        const nm = { io: '頭尾慢', in: '起步慢', out: '收尾慢', lin: '勻速' }[S.ease];
+        const p2 = lane(c, b, 370, p => EF[S.ease](p, k), nm, '留意下面間尺：越密越慢');
+        const i = shuttleI(b.t);
+        tofu(c, b, { x: p1(i), y: 170, w: 62, h: 54 }, { ground: 170, sprig: 'rest' });
+        tofu(c, b, { x: p2(i), y: 370, w: 62, h: 54 }, { ground: 370, sprig: 'rest' });
+      } else {
+        const gy = 380, H = 300, N = 12;
+        const good = ph => gy - 30 - H * 4 * ph * (1 - ph), bad = ph => gy - 30 - H * Math.pow(Math.sin(Math.PI * ph), 2);
+        c.fillStyle = '#E6DFD0'; c.fillRect(0, gy, b.W, 40); line(c, b, 0, gy, b.W, gy, C.ink, 2.5);
+        const i = Math.floor(b.t * 12) % N;
+        for (const [f, cx, label, sub] of [[good, 270, '啱', '最高點慢、撞地最快'], [bad, 690, '錯', '落地都慢落嚟：好似黐地']]) {
+          for (let j = 0; j < N; j++) fishball(c, b, cx, f(j / N), 30, { ghost: 'rgba(53,112,166,.35)' });
+          line(c, b, cx + 70, gy - 30 - H, cx + 70, gy - 30, C.ink, 1.5);
+          for (let j = 0; j < N; j++) line(c, b, cx + 62, f(j / N), cx + 78, f(j / N), C.ink, 1.8);
+          fishball(c, b, cx, f(i / N), 30, { spin: i });
+          txt(c, b, label, cx - 200, 52, { f: FZ, size: 26, w: 900, col: label === '啱' ? C.teal : C.red, align: 'left' });
+          txt(c, b, sub, cx - 200, 86, { size: 13, w: 600, col: C.ink2, align: 'left' });
+        }
+      }
+    },
+  });
+  const cap = $('b6-cap'), ctl = $('b6-slidectl');
+  seg('b6-mode', v => { S.mode = v; ctl.hidden = v !== 'slide'; cap.hidden = v !== 'slide'; });
+  seg('b6-ease', v => { S.ease = v; });
+  range('b6-pow', v => { S.pow = v / 100; }, v => (v < 30 ? '少少' : v < 70 ? '中' : '好犀利'));
+})();
+
+/* ================= B7  arcs ================= */
+(function b7() {
+  const S = { mode: 'pend', interp: 'line', trace: true };
+  const PX = 480, PY = 46, L = 270, A = Math.PI / 4;
+  const read = () => setText('b7-read', S.mode === 'pend'
+    ? (S.interp === 'line' ? '直線補間：中間嗰格條繩縮到得返 <span class="mono">71%</span>，粒魚蛋好似升高咗。' : '弧線補間：條繩長度一直係 <span class="mono">100%</span>，自然。')
+    : (S.interp === 'line' ? '直線補間：豆腐仔好似企喺隱形輸送帶上面滑過去。' : '弧線補間：先似真係跳。'));
+  const spr = new Sprig();
+  new Board('st-b7', {
+    w: 960, h: 420, label: '弧線：直線補間同弧線補間比較',
+    draw(c, b) {
+      const N = 12, T = 2 * (N / 12) + .4, u = b.t % T;
+      let p; if (u < 1) p = E.io(u, 2); else if (u < 1.2) p = 1; else if (u < 2.2) p = 1 - E.io(u - 1.2, 2); else p = 0;
+      const pq = Math.round(p * N) / N;
+      if (S.mode === 'pend') {
+        c.fillStyle = '#F2ECF6'; c.fillRect(0, 0, b.W, b.H);
+        const K1 = [PX + L * Math.sin(-A), PY + L * Math.cos(-A)], K2 = [PX + L * Math.sin(A), PY + L * Math.cos(A)];
+        const pos = q => S.interp === 'line' ? [lerp(K1[0], K2[0], q), lerp(K1[1], K2[1], q)] : [PX + L * Math.sin(lerp(-A, A, q)), PY + L * Math.cos(lerp(-A, A, q))];
+        if (S.trace) {
+          if (S.interp === 'line') line(c, b, K1[0], K1[1], K2[0], K2[1], C.blue, 2, [6, 6]);
+          else { c.strokeStyle = C.blue; c.lineWidth = b.lw(2); c.setLineDash([b.lw(6), b.lw(6)]); c.beginPath(); c.arc(PX, PY, L, Math.PI / 2 + A, Math.PI / 2 - A, true); c.stroke(); c.setLineDash([]); }
+          for (let j = 0; j <= N; j++) { const q = E.io(j / N, 2), pp = pos(q); fishball(c, b, pp[0], pp[1], 22, { ghost: 'rgba(53,112,166,.4)' }); }
+        }
+        c.strokeStyle = 'rgba(42,36,32,.25)'; c.lineWidth = b.lw(1.5); c.setLineDash([b.lw(4), b.lw(5)]); c.beginPath(); c.arc(PX, PY, L, .25, Math.PI - .25); c.stroke(); c.setLineDash([]);
+        const P = pos(pq), len = Math.hypot(P[0] - PX, P[1] - PY) / L;
+        line(c, b, PX, PY, P[0], P[1], C.ink, 3);
+        c.fillStyle = C.ink; c.fillRect(PX - 60, PY - 12, 120, 12);
+        fishball(c, b, P[0], P[1], 24);
+        for (const [K, n] of [[K1, 'key 1'], [K2, 'key 2']]) txt(c, b, n, K[0] + (K === K1 ? -46 : 46), K[1] + 6, { f: FM, size: 12, col: C.red, w: 600 });
+        txt(c, b, `繩長 ${Math.round(len * 100)}%`, 900, 40, { f: FM, size: 18, w: 600, align: 'right', col: len < .97 ? C.red : C.ink });
+      } else {
+        room(c, b, { wall: C.sky, floor: C.skyF, fy: 330 });
+        block(c, b, 90, 250, 200, 80); block(c, b, 670, 250, 200, 80);
+        const P = { x0: 190, y0: 250, x1: 770, y1: 250, H: 150, tA: .22, tAir: .9, tL: .4, antic: 1, squash: 1, stretch: S.interp === 'arc' ? 1 : .3, arc: S.interp === 'arc' };
+        if (S.trace) for (let j = 0; j <= 14; j++) { const s2 = hop(P.tA + P.tAir * j / 14, P); c.fillStyle = 'rgba(53,112,166,.55)'; c.beginPath(); c.arc(s2.x, s2.y - 36, 4, 0, TAU); c.fill(); }
+        const st = Object.assign(shuttle(b.t, P, .6), { w: 80, h: 70 });
+        const an = tofuAnchor(st); spr.step(b.dt, an.base, an.up, { freq: 3.6, damp: 4.5, scale: an.scale });
+        tofu(c, b, st, { ground: st.x < 300 || st.x > 660 ? 250 : 330, sprig: spr });
+      }
+    },
+  });
+  seg('b7-mode', v => { S.mode = v; read(); });
+  seg('b7-interp', v => { S.interp = v; read(); });
+  tog('b7-trace', v => { S.trace = v; });
+  read();
+})();
+
+/* ================= B8  secondary action ================= */
+(function b8() {
+  const S = { mood: 'happy', sec: new Set(['hum']), mt: 0, t: 0, parts: [], spawnN: 0, spawnS: 0 };
+  const MOOD = { happy: { per: .62, H: 38, stride: 66, lean: 0 }, rush: { per: .36, H: 16, stride: 74, lean: .15 }, nervous: { per: .8, H: 12, stride: 34, lean: -.05 } };
+  const FIT = { happy: ['hum', 'spin'], rush: ['sweat', 'look'], nervous: ['sweat', 'look', 'shake'] };
+  const NM = { hum: '哼歌', spin: '轉個圈', sweat: '流汗', look: '回頭望', shake: '震' };
+  const spr = new Sprig();
+  const lookOn = () => S.sec.has('look') && (S.t % 3.2) > 2.3;
+  const read = () => {
+    const base = { happy: '佢心情好好咁行緊', rush: '佢趕時間', nervous: '佢好緊張' }[S.mood];
+    const bad = [...S.sec].filter(s => !FIT[S.mood].includes(s)), n = S.sec.size;
+    let msg = `觀眾讀到：${base}。`;
+    if (n === 0) msg += '冇小動作都睇得出，但少咗性格。';
+    else if (n > 2) msg += '不過小動作太多，搶咗主動作嘅戲。';
+    if (bad.length) msg += `「${bad.map(s => NM[s]).join('、')}」同呢個情緒唔夾，觀眾會混亂。`;
+    if (n > 0 && n <= 2 && !bad.length) msg += '小動作幫手講多咗佢嘅性格。';
+    setText('b8-read', msg);
+    const m = $('b8-meter'); m.querySelector('i').style.width = `${Math.min(100, n / 3 * 100)}%`; m.classList.toggle('warn', n > 2 || bad.length > 0);
+  };
+  new Board('st-b8', {
+    w: 960, h: 380, label: '豆腐仔行路，加唔同嘅小動作',
+    step(dt) {
+      S.t += dt; if (!lookOn()) S.mt += dt;
+      const top = S.pos; if (!top) return;
+      if (S.sec.has('hum') && S.t - S.spawnN > .55) { S.spawnN = S.t; S.parts.push({ k: 'note', x: top.x + 34, y: top.y - 30, vx: 22, vy: -46, age: 0, ph: Math.random() * 6 }); }
+      if (S.sec.has('sweat') && S.t - S.spawnS > .4) { S.spawnS = S.t; const sg = Math.random() < .5 ? -1 : 1; S.parts.push({ k: 'drop', x: top.x + sg * 40, y: top.y + 4, vx: sg * 60, vy: -80, age: 0 }); }
+      for (const p of S.parts) { p.age += dt; if (p.k === 'drop') { p.vy += 500 * dt; } p.x += p.vx * dt; p.y += p.vy * dt; }
+      S.parts = S.parts.filter(p => p.age < (p.k === 'note' ? 1.6 : .7));
+    },
+    draw(c, b) {
+      room(c, b, { wall: '#F6EDDC', floor: '#E5D6BA', fy: 318 });
+      const M = MOOD[S.mood], t = S.mt;
+      let hopI, u, gap = 0;
+      if (S.mood === 'nervous') { const cyc = 2 * M.per + .5, ci = Math.floor(t / cyc), cu = t - ci * cyc; if (cu < 2 * M.per) { hopI = ci * 2 + Math.floor(cu / M.per); u = cu % M.per; } else { hopI = ci * 2 + 2; u = -1; gap = 1; } }
+      else { hopI = Math.floor(t / M.per); u = t - hopI * M.per; }
+      const span = 1120, xs = -80 + ((hopI * M.stride) % span);
+      const P = { x0: xs, x1: xs + M.stride, y0: 318, y1: 318, H: Math.max(M.H, S.sec.has('spin') && hopI % 3 === 2 ? 46 : 0), tA: M.per * .16, tAir: M.per * .58, tL: M.per * .26, antic: .6, squash: .6, stretch: .5, spin: S.sec.has('spin') && hopI % 3 === 2 && !gap ? 1 : 0, hh: 74, tilt: .5 };
+      const st = Object.assign(u < 0 ? hop(9, P) : hop(u, P), { w: 84, h: 74 });
+      if (u < 0) st.x = xs;
+      st.lean += M.lean; if (S.mood === 'nervous') { st.sy *= .93; st.sx = 1 / st.sy; }
+      if (lookOn()) { const k = sm(((S.t % 3.2) - 2.3) / .25) * (1 - sm(((S.t % 3.2) - 2.95) / .25)); st.lean -= .26 * k; st.rot = -.08 * k; }
+      if (S.sec.has('shake')) st.x += 1.8 * Math.sin(S.t * 70) + 1.1 * Math.sin(S.t * 53);
+      const an = tofuAnchor(st); spr.step(b.dt, an.base, an.up, { freq: 3.4, damp: 4, scale: an.scale, droop: S.mood === 'nervous' ? .5 : 0, reset: xs < -60 && u < .03 });
+      tofu(c, b, st, { ground: 318, sprig: spr });
+      S.pos = { x: st.x, y: st.y - 74 * st.sy };
+      for (const p of S.parts) {
+        const a = 1 - p.age / (p.k === 'note' ? 1.6 : .7);
+        c.globalAlpha = clamp(a, 0, 1);
+        if (p.k === 'note') { const x = p.x + Math.sin(p.age * 5 + p.ph) * 8, y = p.y; c.fillStyle = C.ink; c.beginPath(); c.ellipse(x, y, 7, 5, -.4, 0, TAU); c.fill(); line(c, b, x + 6, y - 2, x + 6, y - 26, C.ink, 2.5); line(c, b, x + 6, y - 26, x + 15, y - 19, C.ink, 2.5); }
+        else { c.fillStyle = '#7CC3E8'; c.beginPath(); c.moveTo(p.x, p.y - 9); c.quadraticCurveTo(p.x + 7, p.y + 2, p.x, p.y + 5); c.quadraticCurveTo(p.x - 7, p.y + 2, p.x, p.y - 9); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(1.5); c.stroke(); }
+        c.globalAlpha = 1;
+      }
+    },
+  });
+  seg('b8-mood', v => { S.mood = v; read(); });
+  multi('b8-sec', api => { S.sec = api.vals(); read(); });
+  read();
+})();
+
+/* ================= B9  timing ================= */
+(function b9a() {
+  const S = { n: 12 };
+  const spr = new Sprig();
+  const LBL = n => (n <= 3 ? '好似俾人一腳踢上去' : n <= 7 ? '彈得好有力、好輕' : n <= 14 ? '正常咁跳' : n <= 26 ? '好重、好攰' : '慢鏡，好似喺月球跳');
+  const read = () => setText('b9-read', `<span class="mono">${S.n} 格 = ${(S.n / 24).toFixed(2)} 秒</span> → ${LBL(S.n)}`);
+  new Board('st-b9a', {
+    w: 960, h: 340, label: '同一下跳，喺半空嘅格數唔同',
+    draw(c, b) {
+      room(c, b, { wall: C.blush, floor: C.blushF, fy: 300 });
+      const P = { x0: 480, x1: 480, y0: 300, y1: 300, H: 150, tA: 4 / 24, tAir: S.n / 24, tL: 8 / 24, antic: .8, squash: .9, stretch: .9 };
+      const T = hopDur(P) + .7, u = b.t % T, st = Object.assign(hop(u, P), { w: 90, h: 80 });
+      const f24 = Math.floor(u * 24) / 24, s2 = Object.assign(hop(f24, P), { w: 90, h: 80 });
+      void st;
+      const an = tofuAnchor(s2); spr.step(b.dt, an.base, an.up, { freq: 3.8, damp: 4.5, scale: an.scale });
+      tofu(c, b, s2, { ground: 300, sprig: spr });
+      // frame ruler for the time in the air
+      const x0 = 40, wd = 280, y = 34;
+      txt(c, b, '喺半空嘅格', x0, y, { size: 12, align: 'left', col: C.ink2, w: 600 });
+      const cw = Math.min(14, wd / S.n);
+      const airF = s2.phase === 'air' ? Math.floor(s2.p * S.n) : -1;
+      for (let i = 0; i < S.n; i++) { c.fillStyle = i === airF ? C.red : i < airF ? C.mustard : C.white; c.fillRect(x0 + i * cw, y + 12, cw - 2, 16); c.strokeStyle = C.ink; c.lineWidth = b.lw(1); c.strokeRect(x0 + i * cw, y + 12, cw - 2, 16); }
+    },
+  });
+  range('b9-n', v => { S.n = v; read(); }, v => `${v} 格`);
+  read();
+})();
+(function b9b() {
+  const KINDS = [{ n: '氣球', D: 160, tau: .14, lift: 10, kind: 'balloon' }, { n: '魚蛋', D: 95, tau: .28, lift: 0, kind: 'fish' }, { n: '保齡球', D: 10, tau: .07, lift: 0, kind: 'bowl' }];
+  const S = { order: [0, 1, 2], kt: -1, reveal: false, guess: null };
+  const shuffle = () => { const a = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } S.order = a; };
+  shuffle();
+  const XS = [210, 480, 750], GY = 252;
+  const bd = new Board('st-b9b', {
+    w: 960, h: 300, label: '三個一樣嘅箱，踢一腳睇反應',
+    step(dt) { if (S.kt >= 0) S.kt += dt; },
+    draw(c, b) {
+      room(c, b, { wall: '#EAF0E4', floor: '#D3DEC8', fy: GY });
+      for (let i = 0; i < 3; i++) {
+        const K = KINDS[S.order[i]], t0 = i * 1.1 + .3, tk = S.kt >= 0 ? S.kt - t0 : -1;
+        const d = tk > 0 ? K.D * (1 - Math.exp(-tk / K.tau)) : 0, lift = tk > 0 ? K.lift * Math.sin(Math.min(1, tk / (K.tau * 4)) * Math.PI) : 0;
+        const bx = XS[i] + d, by = GY - lift;
+        // boot
+        const sw = tk < -.3 ? 0 : tk < 0 ? sm((tk + .3) / .3) : K.kind === 'bowl' ? 1 - sm(tk / .25) * .6 : 1 - sm((tk - .1) / .3);
+        c.save(); c.translate(XS[i] - 80, GY - 120); c.rotate(.9 * (1 - sw));
+        c.fillStyle = '#7A4A2A'; c.strokeStyle = C.ink; c.lineWidth = b.lw(3);
+        c.fillRect(-10, 0, 20, 70); c.strokeRect(-10, 0, 20, 70); rr(c, -14, 62, 48, 26, 10); c.fill(); c.stroke();
+        c.restore();
+        // crate
+        const w = 90, h = 80;
+        if (S.reveal) {
+          fishball(c, b, bx, by - 36, 32, { kind: K.kind });
+          c.fillStyle = 'rgba(181,150,110,.35)'; c.fillRect(bx - w / 2, by - h, w, h); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.strokeRect(bx - w / 2, by - h, w, h);
+          txt(c, b, K.n, bx, by - h - 16, { size: 15, w: 800 });
+        } else {
+          c.fillStyle = '#C9A36F'; c.fillRect(bx - w / 2, by - h, w, h); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.strokeRect(bx - w / 2, by - h, w, h);
+          line(c, b, bx - w / 2, by - h, bx + w / 2, by, C.ink, 2); line(c, b, bx + w / 2, by - h, bx - w / 2, by, C.ink, 2);
+          c.fillStyle = C.sheet; c.beginPath(); c.arc(bx, by - h / 2, 17, 0, TAU); c.fill(); c.stroke();
+          txt(c, b, '?', bx, by - h / 2 + 1, { f: FD, size: 18, w: 800 });
+        }
+        txt(c, b, ['左', '中', '右'][i], XS[i], GY + 26, { size: 14, w: 800 });
+      }
+    },
+  });
+  $('b9-kick').addEventListener('click', () => { S.kt = 0; bd.play(); });
+  $('b9-guess').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    const g = +btn.dataset.v, heavy = S.order.indexOf(2); S.reveal = true; bd.dirty = true;
+    setText('b9-res', (g === heavy ? '啱！' : `唔係，最重嘅係${['左', '中', '右'][heavy]}邊。`) + '最重嗰個起步最慢、郁得最少、最快停；最輕嗰個一踢就飛，但好快俾空氣拖慢。');
+  }));
+  $('b9-again').addEventListener('click', () => { shuffle(); S.kt = -1; S.reveal = false; bd.dirty = true; setText('b9-res', ''); });
+})();
+
+/* ================= B10  exaggeration ================= */
+(function b10() {
+  const S = { ex: .8, style: 'toon' };
+  const spr = new Sprig();
+  const read = () => {
+    const band = S.style === 'real' ? [.05, .42] : [.6, 1.3], e = S.ex;
+    const m = e < band[0] ? '太弱，觀眾冇感覺。' : e > band[1] ? (S.style === 'real' ? '太誇張，咁做會出戲。' : '超級誇張，好似 Tex Avery 啲卡通；成套片都係咁先夾。') : '啱呢套片嘅風格。';
+    setText('b10-read', `${S.style === 'real' ? '寫實片' : '卡通片'}：${m}`);
+  };
+  new Board('st-b10', {
+    w: 960, h: 380, label: '豆腐仔俾一聲巨響嚇親',
+    draw(c, b) {
+      room(c, b, { wall: '#F3ECE2', floor: '#E2D5C2', fy: 320 });
+      const T = 4.2, t = b.t % T, e = S.ex;
+      // pot lid falls
+      const tl = t - .8;
+      let ly = -40, lr = 0;
+      if (tl > 0) { const g = 2600, y = -40 + .5 * g * tl * tl; ly = Math.min(y, 312); if (y >= 312) { const tb = tl - Math.sqrt(2 * 352 / g); ly = 312 - Math.max(0, 40 * Math.sin(Math.min(Math.PI, tb * 9)) * Math.exp(-tb * 4)); lr = Math.sin(tb * 30) * .25 * Math.exp(-tb * 5); } }
+      c.save(); c.translate(720, ly); c.rotate(lr); c.fillStyle = '#9AA3AE'; c.strokeStyle = C.ink; c.lineWidth = b.lw(3);
+      c.beginPath(); c.ellipse(0, 0, 60, 13, 0, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); rr(c, -12, -22, 24, 10, 4); c.fill(); c.stroke(); c.restore();
+      const hit = .8 + Math.sqrt(2 * 352 / 2600);
+      if (t > hit && t < hit + .55) { const k = (t - hit) / .55; c.globalAlpha = 1 - k * .7; txt(c, b, '嘭！', 800, 230 - k * 20, { size: 28 + 12 * Math.min(1, e), w: 900, col: C.red, halo: 6 }); c.globalAlpha = 1; }
+      // the take
+      const t0 = hit + .05, u = t - t0;
+      const P = { x0: 380, x1: 380 - 30 * e, y0: 320, y1: 320, H: 6 + 170 * e, tA: .06 + .04 * e, tAir: .22 + .3 * e, tL: .5, antic: .5 + .5 * Math.min(1, e), squash: Math.min(1.2, .3 + e), stretch: .25 + .9 * e, ex: 1 };
+      const st = Object.assign(u < 0 ? hop(-1, P) : hop(u, P), { w: 96, h: 86 });
+      if (st.phase === 'air') st.lean = -.12 * e;
+      const tr = u - hopDur(P); if (tr > 0 && tr < 1.4) st.x += (.4 + 2.4 * e) * Math.exp(-tr * 2) * Math.sin(tr * 60);
+      const an = tofuAnchor(st);
+      spr.step(b.dt, an.base, an.up, { freq: u > 0 && u < 1 ? 3 + 5 * e : 3.4, damp: 4, scale: an.scale, droop: u > 0 && u < 1.2 ? -1.1 * Math.min(1, e) : 0 });
+      tofu(c, b, st, { ground: 320, sprig: spr, eyes: e > 1.15 && u > 0 && u < 1.1 });
+      if (e > .7 && u > .05 && u < 1.1) {
+        const n = e > 1.2 ? 3 : e > .95 ? 2 : 1;
+        for (let k = 0; k < n; k++) { const ax = st.x - 30 + k * 30, ay = st.y - 86 * st.sy - 60 - (k === 1 ? 14 : 0); line(c, b, ax, ay, ax + (k - 1) * 6, ay + 30, C.red, 5); c.fillStyle = C.red; c.beginPath(); c.arc(ax + (k - 1) * 7, ay + 42, 3.5, 0, TAU); c.fill(); }
+      }
+    },
+  });
+  range('b10-ex', v => { S.ex = v / 100; read(); }, v => `${v}%`);
+  seg('b10-style', v => { S.style = v; read(); });
+  read();
+})();
+
+/* ================= B11  solid drawing ================= */
+function cube3D(c, b, cx, cy, size, yaw, pitch, o = {}) {
+  const hw = size, hh = size * .88, hd = size;
+  const V = [[-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd], [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]];
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), f = 900, D = 720;
+  const T = V.map(([x, y, z]) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp; return [x1, y2, z2]; });
+  const P2 = T.map(([x, y, z]) => [cx + f * x / (D + z), cy + f * y / (D + z)]);
+  const faces = [[0, 1, 2, 3, 'back'], [5, 4, 7, 6, 'front'], [4, 0, 3, 7, 'left'], [1, 5, 6, 2, 'right'], [4, 5, 1, 0, 'top'], [3, 2, 6, 7, 'bottom']];
+  const vis = [];
+  for (const F of faces) {
+    const [a, bb, cc] = F; const A = T[a], B = T[bb], Cc = T[cc];
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = Cc[0] - A[0], vy = Cc[1] - A[1], vz = Cc[2] - A[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const mx = (A[0] + Cc[0]) / 2, my = (A[1] + Cc[1]) / 2, mz = (A[2] + Cc[2]) / 2 + D;
+    const facing = nx * mx + ny * my + nz * mz > 0; // windings give inward normals
+    if (facing) vis.push({ F, nx, ny, nz, z: (T[F[0]][2] + T[F[1]][2] + T[F[2]][2] + T[F[3]][2]) / 4 });
+  }
+  if (o.lines) {
+    const E2 = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+    for (const [a, bb] of E2) line(c, b, P2[a][0], P2[a][1], P2[bb][0], P2[bb][1], 'rgba(53,112,166,.7)', 2, [6, 5]);
+  }
+  vis.sort((p, q) => q.z - p.z);
+  for (const v of vis) {
+    const L = Math.hypot(v.nx, v.ny, v.nz) || 1, ox = -v.nx / L, oy = -v.ny / L, oz = -v.nz / L; // outward normal
+    const lam = clamp(.25 + (ox * -.45 + oy * -.6 + oz * -.65) * .8, 0, 1);
+    const col = v.F[4] === 'top' ? C.tofuTop : `rgb(${Math.round(lerp(214, 252, lam))},${Math.round(lerp(201, 244, lam))},${Math.round(lerp(176, 228, lam))})`;
+    poly(c, v.F.slice(0, 4).map(i => P2[i])); c.fillStyle = col; c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+  }
+  if (o.lines) { const top = [cx + f * 0 / D, cy + f * (-hh * cp) / (D)], bot = [cx, cy + f * (hh * cp) / D]; line(c, b, top[0], top[1] - 30, bot[0], bot[1] + 30, C.red, 1.6, [4, 4]); }
+  // sprig on the top-face centre
+  const tc = [0, -hh, 0], up = [0, -hh - 40, 0];
+  const pr = ([x, y, z]) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp; return [cx + f * x1 / (D + z2), cy + f * y2 / (D + z2)]; };
+  const A = pr(tc), B = pr(up), ux = B[0] - A[0], uy = B[1] - A[1], Ln = Math.hypot(ux, uy) || 1;
+  drawRestSprig(c, b, { x: A[0], y: A[1] }, { x: ux / Ln, y: uy / Ln }, size / 43);
+}
+function mannequin(c, b, cx, fy, k, guides) {
+  const T = { head: [0, -276], neck: [0, -240], sL: [-44, -226], sR: [44, -226], eL: [-54, -168], eR: [54, -168], hL: [-58, -112], hR: [58, -112], chest: [0, -232], waist: [0, -172], pel: [0, -146], hipL: [-22, -138], hipR: [22, -138], kL: [-26, -70], kR: [26, -70], fL: [-30, 0], fR: [30, 0] };
+  const K = { head: [10, -272], neck: [6, -238], sL: [-38, -218], sR: [48, -232], eL: [-50, -162], eR: [72, -178], hL: [-50, -108], hR: [34, -150], chest: [4, -230], waist: [0, -170], pel: [-4, -140], hipL: [-28, -144], hipR: [18, -132], kL: [-20, -72], kR: [36, -66], fL: [-10, 0], fR: [44, 0] };
+  const J = {}; for (const n in T) J[n] = [cx + lerp(T[n][0], K[n][0], k), fy + lerp(T[n][1], K[n][1], k)];
+  const wood = '#E2BF8A', woodD = '#C99E62';
+  const limb = (a, bb, w) => { for (const pass of [0, 1]) { c.strokeStyle = pass ? wood : C.ink; c.lineWidth = pass ? w : w + b.lw(3) * 1.2; c.beginPath(); c.moveTo(J[a][0], J[a][1]); c.lineTo(J[bb][0], J[bb][1]); c.stroke(); } };
+  const joint = n => { c.fillStyle = woodD; c.beginPath(); c.arc(J[n][0], J[n][1], 6, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2); c.stroke(); };
+  limb('hipL', 'kL', 20); limb('kL', 'fL', 17); limb('hipR', 'kR', 20); limb('kR', 'fR', 17);
+  for (const f of ['fL', 'fR']) { c.fillStyle = wood; c.beginPath(); c.ellipse(J[f][0], J[f][1] - 4, 16, 8, 0, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke(); }
+  poly(c, [[J.hipL[0] - 8, J.hipL[1] - 8], [J.hipR[0] + 8, J.hipR[1] - 8], [J.hipR[0] + 6, J.hipR[1] + 12], [J.hipL[0] - 6, J.hipL[1] + 12]]); c.fillStyle = wood; c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+  limb('pel', 'waist', 22);
+  poly(c, [[J.sL[0] - 4, J.sL[1] - 6], [J.sR[0] + 4, J.sR[1] - 6], [J.waist[0] + 20, J.waist[1]], [J.waist[0] - 20, J.waist[1]]]); c.fillStyle = wood; c.fill(); c.stroke();
+  limb('chest', 'neck', 12);
+  c.fillStyle = wood; c.beginPath(); c.ellipse(J.head[0], J.head[1], 24, 30, k * -.12, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+  limb('sL', 'eL', 15); limb('eL', 'hL', 13); limb('sR', 'eR', 15); limb('eR', 'hR', 13);
+  for (const n of ['sL', 'sR', 'eL', 'eR', 'hipL', 'hipR', 'kL', 'kR']) joint(n);
+  for (const n of ['hL', 'hR']) { c.fillStyle = wood; c.beginPath(); c.arc(J[n][0], J[n][1], 9, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke(); }
+  if (guides) {
+    const ext = (a, bb, col) => { const dx = J[bb][0] - J[a][0], dy = J[bb][1] - J[a][1], L = Math.hypot(dx, dy); line(c, b, J[a][0] - dx / L * 40, J[a][1] - dy / L * 40, J[bb][0] + dx / L * 40, J[bb][1] + dy / L * 40, col, 3, [8, 6]); };
+    ext('sL', 'sR', C.red); ext('hipL', 'hipR', C.red);
+    line(c, b, J.neck[0], J.neck[1], J.neck[0], fy, C.blue, 2, [4, 5]);
+    txt(c, b, '肩膊線', J.sR[0] + 70, J.sR[1] - 6, { size: 12, col: C.red, w: 700, align: 'left' });
+    txt(c, b, '盆骨線', J.hipR[0] + 70, J.hipR[1], { size: 12, col: C.red, w: 700, align: 'left' });
+    txt(c, b, '重心線', J.neck[0] - 14, fy - 110, { size: 12, col: C.blue, w: 700, align: 'right' });
+  }
+}
+(function b11() {
+  const S = { mode: 'solid', yaw: 30, lines: true, lean: 0, fall: null, pose: 'twin', k: 0, guides: true };
+  const read = () => {
+    let m;
+    if (S.mode === 'solid') m = S.yaw > 75 && S.yaw < 105 ? '紙板轉到側面就得返一條線；有體積嗰個依然企得穩。' : '有體積嗰個轉身仍然有份量；紙板嗰個淨係變窄。';
+    else if (S.mode === 'balance') m = S.fall ? '重心出咗腳嘅範圍，跌咗！撳「扶返起身」。' : Math.abs(S.lean) < 3 ? '企得好穩：重心線落喺底部中間。' : '重心線仲喺佢隻腳（底部）範圍入面，未跌。';
+    else m = S.pose === 'twin' ? '左右一模一樣：好似企喺度嘅公仔，冇重量感。' : '重心落咗一隻腳：盆骨同肩膊向相反方向斜，即刻似個真人。';
+    setText('b11-read', m);
+  };
+  const W = 130, Hh = 116, GY = 330;
+  const bd = new Board('st-b11', {
+    w: 960, h: 420, label: '立體繪畫示範',
+    step(dt) {
+      if (S.fall) { S.fall.w += 9 * dt * Math.sign(S.fall.a || 1); S.fall.a += S.fall.w * dt; if (Math.abs(S.fall.a) >= Math.PI / 2) { S.fall.a = Math.sign(S.fall.a) * Math.PI / 2; S.fall.w = 0; } }
+      const tk = S.pose === 'contra' ? 1 : 0; S.k += (tk - S.k) * Math.min(1, dt * 6);
+    },
+    draw(c, b) {
+      if (S.mode === 'solid') {
+        room(c, b, { wall: '#EEF1EC', floor: '#D7DDD2', fy: 330 });
+        const yaw = S.yaw * Math.PI / 180;
+        cube3D(c, b, 280, 210, 78, yaw + .3, .42, { lines: S.lines });
+        const kx = Math.cos(yaw), wd = 150 * Math.max(.02, Math.abs(kx));
+        c.fillStyle = C.tofu; rr(c, 690 - wd / 2, 140, wd, 140, Math.min(10, wd / 2)); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(3); c.stroke();
+        if (Math.abs(kx) > .2) drawRestSprig(c, b, { x: 690, y: 140 }, { x: 0, y: -1 }, 1.5);
+        txt(c, b, '有體積', 280, 384, { size: 16, w: 800 }); txt(c, b, '紙板公仔', 690, 384, { size: 16, w: 800 });
+      } else if (S.mode === 'balance') {
+        room(c, b, { wall: '#F5EDE3', floor: '#E3D6C3', fy: GY });
+        const th = S.fall ? S.fall.a : S.lean * Math.PI / 180, sg = th >= 0 ? 1 : -1;
+        const pv = [480 + sg * W / 2, GY], bc = [pv[0] - sg * (W / 2) * Math.cos(th), pv[1] - sg * (W / 2) * Math.sin(th)];
+        const st = { x: bc[0], y: bc[1], w: W, h: Hh, rot: th };
+        tofu(c, b, st, { sprig: 'rest' });
+        const com = [bc[0] + (Hh / 2) * Math.sin(th), bc[1] - (Hh / 2) * Math.cos(th)];
+        c.fillStyle = C.red; c.beginPath(); c.arc(com[0], com[1], 7, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2); c.stroke();
+        line(c, b, com[0], com[1], com[0], GY + 30, C.red, 2.5, [6, 5]);
+        const baseL = Math.abs(th) < .01 ? 480 - W / 2 : pv[0], baseR = Math.abs(th) < .01 ? 480 + W / 2 : pv[0];
+        c.fillStyle = 'rgba(43,135,129,.35)'; c.fillRect(Math.min(baseL, baseR) - 4, GY + 4, Math.abs(baseR - baseL) + 8, 12);
+        txt(c, b, '重心', com[0] + 14, com[1] - 12, { size: 13, col: C.red, w: 800, align: 'left' });
+        txt(c, b, '支撐點', (baseL + baseR) / 2, GY + 34, { size: 12, col: C.teal, w: 800 });
+        if (S.fall && Math.abs(S.fall.a) >= Math.PI / 2 - .01) txt(c, b, '跌咗！', 480, 80, { size: 26, w: 900, col: C.red });
+      } else {
+        room(c, b, { wall: '#F1ECF3', floor: '#DED6E2', fy: 380 });
+        mannequin(c, b, 480, 380, S.k, S.guides);
+      }
+    },
+  });
+  const show = () => { $('b11-solidctl').hidden = S.mode !== 'solid'; $('b11-balctl').hidden = S.mode !== 'balance'; $('b11-twinctl').hidden = S.mode !== 'twins'; read(); bd.dirty = true; };
+  seg('b11-mode', v => { S.mode = v; show(); });
+  range('b11-yaw', v => { S.yaw = v; read(); bd.dirty = true; }, v => `${v}°`);
+  tog('b11-lines', v => { S.lines = v; bd.dirty = true; });
+  const lean = range('b11-lean', v => {
+    S.lean = v; const crit = Math.atan(W / Hh) * 180 / Math.PI;
+    if (!S.fall && Math.abs(v) > crit) { S.fall = { a: v * Math.PI / 180, w: 0 }; bd.play(); }
+    read(); bd.dirty = true;
+  }, v => `${v}°`);
+  $('b11-reset').addEventListener('click', () => { S.fall = null; lean.set(0, true); S.lean = 0; read(); bd.dirty = true; });
+  seg('b11-pose', v => { S.pose = v; read(); bd.play(); });
+  tog('b11-guides', v => { S.guides = v; bd.dirty = true; });
+  show();
+})();
+
+/* ================= B12  appeal ================= */
+function bodyShape(s, Wd, Hd) { // s: 0 circle → 1 square → 2 triangle; returns points centred at 0,0
+  const n = 96, pts = [];
+  for (let k = 0; k < n; k++) {
+    const th = -Math.PI / 2 + k / n * TAU, cs = Math.cos(th), sn = Math.sin(th);
+    const e = 2 + 5 * Math.pow(clamp(s, 0, 1), 2), rs = 1 / Math.pow(Math.pow(Math.abs(cs), e) + Math.pow(Math.abs(sn), e), 1 / e);
+    let x = cs * rs, y = sn * rs;
+    if (s > 1) {
+      const N = 3, th0 = -Math.PI / 2, a = ((th - th0) % (TAU / N) + TAU / N) % (TAU / N), rt = Math.cos(Math.PI / N) / Math.cos(a - Math.PI / N);
+      const tx = cs * rt * 1.25, ty = sn * rt * 1.25 + .2, f = clamp(s - 1, 0, 1);
+      x = lerp(x, tx * .9 + cs * .1, f); y = lerp(y, ty * .9 + sn * .1, f);
+    }
+    pts.push([x * Wd / 2, y * Hd / 2]);
+  }
+  return pts;
+}
+(function b12() {
+  const S = { shape: .05, prop: .45, eye: .65, brow: .25, detail: .15, col: 0, goal: 'hero' };
+  const COLS = ['#F2C14E', '#8FD3B6', '#A88AD9', '#AFA99E'];
+  const TYPES = [0, 4, 0, 2, 4, 1, 3, 0, 5, 2, 1, 3, 4, 5, 0, 1];
+  const extras = (() => { const r = RNG(42), a = []; for (let k = 0; k < 16; k++) a.push({ t: TYPES[k], x: r() - .5, y: (r() - .5) * .9 + .12, r: r(), s: r() }); return a; })();
+  function character(c, b, cx, gy, sc, sil) {
+    const Wd = lerp(240, 140, S.prop) * sc, Hd = lerp(170, 290, S.prop) * sc;
+    const raw = bodyShape(S.shape * 2, Wd, Hd); let maxY = -1e9; raw.forEach(p => { maxY = Math.max(maxY, p[1]); });
+    const cy = gy - 14 * sc - maxY, pts = raw.map(([x, y]) => [cx + x, cy + y]);
+    let minY = 1e9; pts.forEach(p => { minY = Math.min(minY, p[1]); });
+    const tri = clamp(S.shape * 2 - 1, 0, 1);
+    // feet
+    for (const sg of [-1, 1]) { c.beginPath(); c.ellipse(cx + sg * Wd * .2, gy - 7 * sc, 20 * sc, 10 * sc, 0, 0, TAU); c.fillStyle = sil ? C.ink : '#3F3631'; c.fill(); }
+    // horns when detailed
+    if (S.detail > .55) { c.fillStyle = sil ? C.ink : '#F6F0E4'; for (const sg of [-1, 1]) { poly(c, [[cx + sg * Wd * .16, minY + 18 * sc], [cx + sg * Wd * .26, minY - 26 * sc], [cx + sg * Wd * .3, minY + 22 * sc]]); c.fill(); if (!sil) { c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke(); } } }
+    poly(c, pts); c.fillStyle = sil ? C.ink : COLS[S.col]; c.fill();
+    if (sil) return;
+    c.save(); poly(c, pts); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(cx - Wd * .22, cy - Hd * .2, Wd * .16, Hd * .1, -.5, 0, TAU); c.fill();
+    const nx = Math.floor(S.detail * 15);
+    for (let k = 0; k < nx; k++) {
+      const X = extras[k], x = cx + X.x * Wd * .8, y = cy + X.y * Hd * .8;
+      c.strokeStyle = C.ink; c.lineWidth = b.lw(2);
+      if (X.t === 0) { c.fillStyle = 'rgba(42,36,32,.22)'; c.beginPath(); c.arc(x, y, (6 + X.r * 10) * sc, 0, TAU); c.fill(); }
+      else if (X.t === 1) { c.beginPath(); c.moveTo(cx - Wd, y); c.quadraticCurveTo(cx, y + 20 * sc * (X.s - .5), cx + Wd, y); c.lineWidth = b.lw(5); c.strokeStyle = 'rgba(201,65,58,.55)'; c.stroke(); }
+      else if (X.t === 2) { c.fillStyle = '#6E9BD1'; rr(c, x - 14 * sc, y - 10 * sc, 28 * sc, 20 * sc, 5 * sc); c.fill(); c.stroke(); }
+      else if (X.t === 3) { c.fillStyle = '#F7F0E2'; c.save(); c.translate(x, y); c.rotate(.6); c.fillRect(-16 * sc, -6 * sc, 32 * sc, 12 * sc); c.strokeRect(-16 * sc, -6 * sc, 32 * sc, 12 * sc); c.restore(); }
+      else if (X.t === 4) { c.fillStyle = C.mustard; c.beginPath(); c.arc(x, y, 6 * sc, 0, TAU); c.fill(); c.stroke(); }
+      else { c.beginPath(); for (let q = 0; q < 5; q++) { c.moveTo(x + q * 6 * sc, y - 8 * sc); c.lineTo(x + q * 6 * sc + 4 * sc, y + 8 * sc); } c.stroke(); }
+    }
+    c.restore();
+    poly(c, pts); c.strokeStyle = C.ink; c.lineWidth = b.lw(3.5); c.stroke();
+    // face
+    const er = lerp(8, 28, S.eye) * sc, sp = Wd * lerp(.2, .14, tri) + er * .6, ey = cy - Hd * lerp(.1, -.08, tri);
+    for (const sg of [-1, 1]) {
+      const ex = cx + sg * sp;
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, ey, er, er * 1.12, 0, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke();
+      c.fillStyle = C.ink; c.beginPath(); c.arc(ex + er * .12, ey + er * .1, er * .5, 0, TAU); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - er * .05, ey - er * .15, er * .17, 0, TAU); c.fill();
+      const ang = lerp(.06, -.55, S.brow) * sg, bw = er * 1.2, by = ey - er * 1.45 - (1 - S.brow) * er * .25;
+      const x1 = ex - Math.cos(ang) * bw, y1 = by - Math.sin(ang) * bw, x2 = ex + Math.cos(ang) * bw, y2 = by + Math.sin(ang) * bw;
+      c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(ex, (y1 + y2) / 2 - (1 - S.brow) * er * .55, x2, y2); c.strokeStyle = C.ink; c.lineWidth = b.lw(5); c.stroke();
+    }
+    const mw = Wd * .14, my = ey + er * 1.5 + 10 * sc, curve = lerp(18, -12, S.brow) * sc;
+    c.beginPath(); c.moveTo(cx - mw, my); c.quadraticCurveTo(cx, my + curve, cx + mw, my); c.strokeStyle = C.ink; c.lineWidth = b.lw(3.5); c.stroke();
+  }
+  const read = () => {
+    const sh = S.shape * 2;
+    const items = S.goal === 'hero'
+      ? [[sh <= 1.2, '形狀圓或者方：友善、可靠'], [S.brow < .45, '眉友善'], [S.eye > .45, '眼夠大，觀眾易代入'], [S.detail < .45, '細節唔太多，第一眼睇得明']]
+      : [[sh > 1.3, '形狀有角（三角）：危險'], [S.brow > .55, '眉兇'], [S.eye < .6, '眼唔使好大，冷啲'], [S.detail < .5, '細節唔太多，夠型又易讀']];
+    $('b12-checks').innerHTML = items.map(([ok, s]) => `<li class="${ok ? 'ok' : ''}">${s}</li>`).join('');
+    const n = items.filter(x => x[0]).length, who = S.goal === 'hero' ? '主角' : '反派';
+    setText('b12-read', n === 4 ? `好有 appeal 嘅${who}！` : n === 3 ? `差少少就係一個好${who}。` : `仲未似一個有 appeal 嘅${who}。`);
+  };
+  const imp = () => { const sh = S.shape * 2, a = sh < .6 ? '友善、柔軟' : sh < 1.4 ? '穩陣、可靠' : '危險、有衝勁'; return `第一印象：${a}${S.brow > .6 ? '、兇' : S.brow < .35 ? '、親切' : ''}${S.detail > .6 ? '；不過好亂' : ''}`; };
+  const bd = new Board('st-b12', {
+    w: 960, h: 420, label: '角色設計器：調形狀、身形、眼、眉、細節',
+    draw(c, b) {
+      c.fillStyle = '#F7F1E6'; c.fillRect(0, 0, b.W, b.H); c.fillStyle = '#E9DFCC'; c.fillRect(0, 360, b.W, 60); line(c, b, 0, 360, b.W, 360, C.ink, 3);
+      const bob = 1 + .012 * Math.sin(b.t * 2.4);
+      c.save(); c.translate(360, 360); c.scale(1 / bob, bob); c.translate(-360, -360); character(c, b, 360, 360, 1, false); c.restore();
+      c.fillStyle = C.white; rr(c, 690, 70, 220, 240, 14); c.fill(); c.strokeStyle = C.ink; c.lineWidth = b.lw(2.5); c.stroke();
+      txt(c, b, '剪影', 800, 92, { size: 13, w: 800, col: C.ink2 });
+      character(c, b, 800, 290, .55, true);
+      txt(c, b, imp(), 360, 392, { size: 14, w: 800 });
+    },
+  });
+  const upd = () => { read(); bd.dirty = true; };
+  seg('b12-goal', v => { S.goal = v; upd(); });
+  range('b12-shape', v => { S.shape = v / 200; upd(); }, v => (v < 60 ? '圓' : v < 140 ? '方' : '三角'));
+  range('b12-prop', v => { S.prop = v / 100; upd(); }, v => (v < 34 ? '矮肥' : v < 67 ? '中' : '高瘦'));
+  range('b12-eye', v => { S.eye = v / 100; upd(); }, v => (v < 34 ? '細' : v < 67 ? '中' : '大'));
+  range('b12-brow', v => { S.brow = v / 100; upd(); }, v => (v < 40 ? '友善' : v < 60 ? '平' : '兇'));
+  range('b12-detail', v => { S.detail = v / 100; upd(); }, v => (v < 34 ? '少' : v < 67 ? '中' : '多'));
+  seg('b12-col', v => { S.col = +v; upd(); });
+  read();
+})();
+
+/* ================= B13  all together ================= */
+(function b13() {
+  const S = { on: new Set(), mood: 'normal', parts: [], sp: 0 };
+  const spr = new Sprig();
+  const NAMES = { 1: '擠壓拉伸', 2: '預備', 3: '佈局', 5: '跟隨', 6: '慢入慢出', 7: '弧線', 8: '次要動作', 9: 'timing', 10: '誇張', 11: '立體', 12: '吸引力' };
+  const has = k => S.on.has(String(k));
+  const read = () => {
+    const n = S.on.size, miss = Object.keys(NAMES).filter(k => !has(k)).map(k => NAMES[k]);
+    let m = `開咗 <span class="mono">${n} / 11</span> 條。`;
+    if (n === 0) m += '完全死板：好似一嚿紙皮喺度滑。';
+    else if (n === 11) m += '全部開晒，佢真係有生命！';
+    else m += `試吓再開：${miss.slice(0, 3).join('、')}${miss.length > 3 ? '……' : ''}`;
+    setText('b13-read', m); $('b13-meter').querySelector('i').style.width = `${n / 11 * 100}%`;
+  };
+  function params() {
+    const md = S.mood, ex = has(10) ? 1.4 : 1;
+    const P = { x0: 190, y0: 330, x1: 610, y1: 250, H: 100 * (has(10) ? 1.3 : 1), tA: has(2) ? .26 : 0, tAir: .5, tL: .45, antic: has(2) ? 1 : 0, squash: has(1) ? 1 : 0, stretch: has(1) ? 1 : 0, arc: has(7), easeAir: !has(7) && has(6), linV: has(7) && !has(6), ex, vol: true };
+    let hold = .9;
+    if (!has(9)) { P.tA = has(2) ? .5 : 0; P.tAir = .5; P.tL = .5; hold = .5; }
+    if (md === 'tired') { P.H *= .45; P.tAir *= 1.4; P.tA *= 1.7; P.squash *= 1.3; hold *= 1.4; }
+    if (md === 'excited') { P.H *= 1.35; P.tAir *= .82; if (has(10)) { P.spin = 1; P.hh = 82; } }
+    if (md === 'scared') { P.tA *= 2.2; P.H *= .8; }
+    if (!has(6) && !has(7)) { P.arc = false; }
+    return { P, hold };
+  }
+  new Board('st-b13', {
+    w: 960, h: 400, label: '全部法則加埋：豆腐仔跳上級',
+    step(dt) {
+      for (const p of S.parts) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'drop') p.vy += 500 * dt; }
+      S.parts = S.parts.filter(p => p.age < (p.k === 'note' ? 1.5 : .7));
+    },
+    draw(c, b) {
+      const { P, hold } = params(), staged = has(3);
+      const k = staged ? 1 : .78, camx = staged ? 480 : 560, camy = staged ? 230 : 260;
+      c.fillStyle = C.paper; c.fillRect(0, 0, b.W, b.H);
+      c.save(); c.translate(480, 200); c.scale(k, k); c.translate(-camx, -camy + 30);
+      if (staged) { c.fillStyle = '#EEF1EA'; c.fillRect(-200, -200, 1400, 530); c.fillStyle = '#D9D2C2'; c.fillRect(-200, 330, 1400, 300); }
+      else { for (let x = -300; x < 1500; x += 36) { c.fillStyle = (x / 36) & 1 ? '#E3B5C6' : '#C9DDB0'; c.fillRect(x, -200, 36, 530); } c.fillStyle = '#9C7B58'; c.fillRect(-300, 330, 1800, 300); for (let k2 = 0; k2 < 9; k2++) { c.fillStyle = ['#E0402F', '#2F7FD0', '#F2B627'][k2 % 3]; rr(c, -100 + k2 * 150, 120 + (k2 % 2) * 60, 60, 70, 8); c.fill(); } }
+      line(c, b, -300, 330, 1500, 330, C.ink, 3);
+      block(c, b, 520, 250, 230, 80);
+      const st = Object.assign(shuttle(b.t, P, hold, hold * .8), { w: 92, h: 82 });
+      const resting = st.phase === 'rest' || st.phase === 'land';
+      if (S.mood === 'tired' && resting) { st.sy *= .9 + .02 * Math.sin(b.t * 1.5); st.sx = 1 / st.sy; }
+      if (S.mood === 'scared' && (st.phase === 'antic' || resting)) st.x += 1.6 * Math.sin(b.t * 63) + Math.sin(b.t * 41);
+      if (has(8) && resting && st.leg === 0 && st.u > hopDur(P) + .1) { st.lean += .06 * Math.sin(b.t * 4); if (b.t - S.sp > .5) { S.sp = b.t; S.parts.push(S.mood === 'scared' ? { k: 'drop', x: st.x + 36, y: st.y - 80, vx: 50, vy: -70, age: 0 } : { k: 'note', x: st.x + 30, y: st.y - 90, vx: 24, vy: -44, age: 0 }); } }
+      const an = tofuAnchor(st);
+      spr.step(b.dt, an.base, an.up, { freq: S.mood === 'scared' ? 6 : 3.5, damp: 4, scale: an.scale, rigid: !has(5), droop: S.mood === 'tired' ? 1.2 : S.mood === 'excited' ? -.4 : 0 });
+      tofu(c, b, st, { ground: st.x > 510 ? 250 : 330, sprig: spr, flat: !has(11), eyes: has(12), col: has(12) ? '#FFF1D6' : '#ECE7DE' });
+      for (const p of S.parts) {
+        c.globalAlpha = clamp(1 - p.age / (p.k === 'note' ? 1.5 : .7), 0, 1);
+        if (p.k === 'note') { c.fillStyle = C.ink; c.beginPath(); c.ellipse(p.x, p.y, 7, 5, -.4, 0, TAU); c.fill(); line(c, b, p.x + 6, p.y - 2, p.x + 6, p.y - 26, C.ink, 2.5); line(c, b, p.x + 6, p.y - 26, p.x + 15, p.y - 19, C.ink, 2.5); }
+        else { c.fillStyle = '#7CC3E8'; c.beginPath(); c.arc(p.x, p.y, 5, 0, TAU); c.fill(); }
+        c.globalAlpha = 1;
+      }
+      c.restore();
+      if (staged) { const g = c.createRadialGradient(480, 220, 120, 480, 220, 520); g.addColorStop(0, 'rgba(20,16,12,0)'); g.addColorStop(1, 'rgba(20,16,12,.35)'); c.fillStyle = g; c.fillRect(0, 0, b.W, b.H); }
+    },
+  });
+  const ms = multi('b13-p', api => { S.on = api.vals(); read(); });
+  $('b13-all').addEventListener('click', () => ms.setAll(true));
+  $('b13-none').addEventListener('click', () => ms.setAll(false));
+  seg('b13-mood', v => { S.mood = v; });
+  read();
+})();
+
+initChrome();
+</script>
+
+</body></html>
