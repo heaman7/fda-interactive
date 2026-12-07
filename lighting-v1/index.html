@@ -1,0 +1,1473 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>燈光互動課</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: paper chrome around a dark studio (camera monitor + lighting rig); lesson panels sit under the studio and drive it. */
+:root{
+  --bg:#f3f2f7; --card:#ffffff; --fg:#1d1b26; --mut:#5d596f; --line:#dcd9e6; --acc:#6d4fe0; --acc-fg:#ffffff; --acc-soft:#ece8fb;
+  --ok:#1f7f47; --bad:#bf3a45; --warn:#9a6200;
+  --stage:#0d0d12; --stage-2:#17161f; --stage-line:#2a2938; --stage-fg:#ecebf3; --stage-mut:#9c99ae;
+  --rk:#f2b45a; --rf:#7cc4ff; --rb:#c39bff; --rbg:#6fdcaa;
+  --display:'Fredoka','Noto Sans HK',system-ui,sans-serif; --body:'Noto Sans HK',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#13121a; --card:#1c1b25; --fg:#ecebf3; --mut:#a6a3b8; --line:#2e2c3b; --acc:#a58bff; --acc-fg:#13121a; --acc-soft:#2a2540; --ok:#5cc98b; --bad:#f0737d; --warn:#e3a94a; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#13121a; --card:#1c1b25; --fg:#ecebf3; --mut:#a6a3b8; --line:#2e2c3b; --acc:#a58bff; --acc-fg:#13121a; --acc-soft:#2a2540; --ok:#5cc98b; --bad:#f0737d; --warn:#e3a94a; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.3;margin:0;text-wrap:balance}
+h3{font-size:15px;line-height:1.4;margin:0}
+p{margin:0}
+a{color:var(--acc)}
+.sub{color:var(--mut);max-width:70ch}
+.hint{font-size:13px;color:var(--mut)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.hero{display:grid;gap:8px}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.tabgroup{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tabgroup>span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--mut)}
+.tabgroup>div{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:500;font-size:14px}
+.tab[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+
+/* studio */
+.studio{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.studio{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:941px){.studio>.board{position:sticky;top:max(10px,env(safe-area-inset-top,0px))}}
+.board{background:var(--stage);color:var(--stage-fg);border:1px solid var(--stage-line);border-radius:14px;padding:10px}
+.monitor{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+.monitor canvas{display:block;width:100%;height:100%}
+.monitor:fullscreen{border-radius:0;display:flex;align-items:center;justify-content:center;aspect-ratio:auto}
+.monitor:fullscreen canvas{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9}
+.hud{position:absolute;left:0;right:0;font-family:var(--mono);font-size:11.5px;color:#f4f3f8;text-shadow:0 1px 2px rgba(0,0,0,.8);pointer-events:none;padding:6px 9px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hud.top{top:0}
+.hud.bottom{bottom:0;align-items:flex-end}
+.hud .chipz{display:flex;gap:10px;flex-wrap:wrap;background:rgba(0,0,0,.42);padding:3px 8px;border-radius:5px}
+#hist{width:128px;height:56px;background:rgba(0,0,0,.45);border-radius:4px}
+.expo{background:rgba(0,0,0,.45);border-radius:5px;padding:3px 8px 4px;display:grid;gap:1px;justify-items:center}
+.expo .scale{position:relative;width:190px;height:16px}
+.expo .ticks{position:absolute;inset:auto 0 2px 0;height:6px;background:repeating-linear-gradient(90deg,#f4f3f8 0 1px,transparent 1px calc(100%/18));opacity:.8}
+.expo .nums{display:flex;justify-content:space-between;width:190px;font-size:9.5px;opacity:.9}
+.expo .caret{position:absolute;bottom:8px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #ffd257;transform:translateX(-5px)}
+.monbtn{pointer-events:auto;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+#glMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ddd;background:#111;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--stage-2);border:1px solid var(--stage-line);border-radius:10px;padding:7px 9px;min-width:0}
+.tile span{display:block;font-size:11.5px;color:var(--stage-mut);line-height:1.35}
+.tile b{display:block;font-family:var(--mono);font-size:14px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile small{display:block;font-size:11.5px;color:var(--stage-mut);line-height:1.35}
+.mood{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--stage-2);border:1px solid var(--stage-line);font-size:14px;line-height:1.6}
+.mood b{color:#ffd88f;font-weight:600}
+.rig{display:flex;flex-direction:column;gap:10px;min-width:0}
+.views{display:grid;gap:8px}
+.views canvas{display:block;width:100%;border-radius:8px;background:#0f0f15}
+#top{aspect-ratio:440/380;touch-action:none;cursor:grab}
+#side{aspect-ratio:440/160;touch-action:none;cursor:grab}
+.vlabel{font-size:11.5px;color:var(--stage-mut);display:flex;justify-content:space-between;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.chip .dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(128,128,128,.6)}
+.chip.off{opacity:.6}
+.ctl{display:grid;gap:7px}
+.row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.s{display:grid;grid-template-columns:70px minmax(0,1fr) 74px;align-items:center;gap:8px;font-size:13.5px}
+.s output{font-family:var(--mono);font-size:12px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=range]:disabled{opacity:.35}
+select{background:var(--bg);color:var(--fg);border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13.5px;max-width:100%}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--fg);padding:4px 10px;font-size:13px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+details.grp{border-top:1px solid var(--line);padding-top:8px}
+details.grp summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.grp summary::after{content:'＋';color:var(--mut)}
+details.grp[open] summary::after{content:'－'}
+details.grp>.ctl{margin-top:8px}
+.note{font-size:12.5px;color:var(--mut)}
+.note.warn{color:var(--warn)}
+.btn{border:1.5px solid var(--line);background:var(--card);color:var(--fg);padding:5px 11px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-fg);font-weight:500}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* panels */
+.panel{display:grid;gap:14px}
+.panel>.head{display:grid;gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.grid-exps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.grid-exps{grid-template-columns:minmax(0,1fr)}}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.exp{display:grid;gap:8px;align-content:start}
+.exp .q{font-weight:500}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:4px 11px;cursor:pointer;font-size:13.5px}
+.opt.right{border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.why{font-size:13.5px;background:var(--acc-soft);border-radius:8px;padding:7px 10px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:start}
+.checks .y{color:var(--ok);font-weight:700}
+.checks .n{color:var(--bad);font-weight:700}
+.pass{font-weight:700;color:var(--ok)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);cursor:pointer;text-align:left;color:var(--fg);width:100%}
+.step[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.step .num{font-family:var(--mono);font-weight:600;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:13px}
+.step.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.ecard{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:9px 11px;cursor:pointer;text-align:left;display:grid;gap:2px}
+.ecard b{font-size:15px}
+.ecard small{color:var(--mut);font-size:12px;line-height:1.45}
+.ecard[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.ecard.flip{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@media (prefers-reduced-motion:reduce){.ecard.flip{animation:none}}
+.facts{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.src{font-family:var(--mono);font-size:11px;color:var(--mut);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--mut)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;background:var(--acc-soft);color:var(--fg);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0}
+.tl{display:grid}
+.tl div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tl b{font-family:var(--mono);font-size:12.5px;color:var(--acc);font-weight:600}
+.chart{width:100%;max-width:720px;height:auto;display:block}
+.chartbox{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;font-family:var(--mono);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.shot{flex:0 0 auto;width:150px;background:var(--stage);border:1px solid var(--stage-line);border-radius:8px;padding:5px;color:var(--stage-fg);cursor:pointer;text-align:left}
+.shot img{width:100%;display:block;border-radius:4px;aspect-ratio:16/9}
+.shot span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--stage-mut);margin-top:4px;line-height:1.4}
+pre.plot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:260px;overflow:auto}
+.mini{font-size:12.5px}
+@media(max-width:520px){.hud{font-size:9.5px;padding:4px 6px}.hud .chipz{gap:6px;padding:2px 6px}#hist{width:72px;height:32px}.expo{padding:2px 6px 3px}.expo .scale{width:118px;height:12px}.expo .nums{width:118px;font-size:8px}.expo .caret{bottom:6px}.monbtn{font-size:10.5px;padding:2px 6px}}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">燈光課 · 兩堂 · 每堂 150 分鐘 · Canon 800D</div>
+    <h1>光唔係照亮，係講嘢</h1>
+    <p class="sub">一個 3D 攝影棚：燈嘅亮度用 amaran 廠方數據計，曝光用 Canon 800D 嘅 ISO、光圈、快門計。拖動頂視圖嘅燈，睇陰影、眼神光同背景點樣變。</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="課堂內容">
+    <div class="tabgroup"><span>第 1 堂</span><div>
+      <button class="tab" role="tab" data-tab="attributes" aria-selected="true">① 四屬性</button>
+      <button class="tab" role="tab" data-tab="three-point" aria-selected="false">② 三點布光</button></div></div>
+    <div class="tabgroup"><span>第 2 堂</span><div>
+      <button class="tab" role="tab" data-tab="emotion-cards" aria-selected="false">③ 情緒卡</button>
+      <button class="tab" role="tab" data-tab="godfather" aria-selected="false">④ 教父</button></div></div>
+    <div class="tabgroup"><span>參考</span><div>
+      <button class="tab" role="tab" data-tab="kit" aria-selected="false">⑤ 器材同相機</button></div></div>
+  </nav>
+
+  <section class="studio" id="studio" aria-label="攝影棚">
+    <div class="board">
+      <div class="monitor" id="monitor">
+        <canvas id="gl" width="720" height="405" aria-label="相機畫面：燈光模擬"></canvas>
+        <div class="hud top"><div class="chipz" id="hudTop"></div><canvas id="hist" width="256" height="112" aria-label="亮度直方圖"></canvas></div>
+        <div class="hud bottom"><div class="expo"><div class="scale"><div class="ticks"></div><div class="caret" id="caret"></div></div><div class="nums"><span>-3</span><span>2</span><span>1</span><span>0</span><span>1</span><span>2</span><span>+3</span></div></div><button class="monbtn" id="fsBtn" type="button">全螢幕投影</button></div>
+        <div id="glMsg" hidden></div>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span>測光表（臉，半球向相機）</span><b id="mMeter">—</b><small id="mMeterS"></small></div>
+        <div class="tile"><span>相機曝光（對測光表）</span><b id="mExpo">—</b><small id="mExpoS"></small></div>
+        <div class="tile"><span>明暗比（主光＋補光：補光）</span><b id="mRatio">—</b><small id="mRatioS"></small></div>
+        <div class="tile"><span>主光軟硬</span><b id="mSoft">—</b><small id="mSoftS"></small></div>
+        <div class="tile"><span>背景比臉</span><b id="mBg">—</b><small id="mBgS"></small></div>
+        <div class="tile"><span>眼窩比眉骨暗</span><b id="mEye">—</b><small id="mEyeS"></small></div>
+        <div class="tile"><span>眼神光</span><b id="mCatch">—</b><small id="mCatchS"></small></div>
+        <div class="tile"><span>主光冷暖（對白平衡）</span><b id="mWarm">—</b><small id="mWarmS"></small></div>
+      </div>
+      <div class="mood" id="mood" aria-live="polite"></div>
+    </div>
+
+    <div class="rig">
+      <div class="board views">
+        <div class="vlabel"><span>頂視：拖燈改方位同距離；拖背景牆改距離</span><span id="topNote"></span></div>
+        <canvas id="top" width="880" height="760" tabindex="0" aria-label="頂視圖。揀燈後用方向鍵移動：左右改方位，上下改距離。"></canvas>
+        <div class="vlabel"><span>側視：拖燈改高度</span><span id="sideNote"></span></div>
+        <canvas id="side" width="880" height="320" aria-label="側視圖：燈嘅高度"></canvas>
+      </div>
+      <div class="card ctl">
+        <div class="chips" id="chips" role="group" aria-label="揀燈"></div>
+        <div class="row">
+          <label class="row"><input type="checkbox" id="lOn"> 開燈</label>
+          <label class="row">器材 <select id="lFix"><option value="300c">amaran 300c</option><option value="200x">amaran 200x S</option><option value="p60c">amaran P60c</option><option value="tube">Nanlite 光管</option></select></label>
+        </div>
+        <div class="row" id="modRow"><span>配件</span><div class="seg" id="lMod"><button type="button" data-mod="bare">裸燈</button><button type="button" data-mod="dome">Dome</button><button type="button" data-mod="fresnel">Fresnel</button></div>
+          <label class="row" id="barnRow"><input type="checkbox" id="lBarn"> Barn door</label></div>
+        <label class="s" id="zoomRow">光束<input type="range" id="lZoom" min="0" max="1" step="0.01"><output id="lZoomO"></output></label>
+        <label class="s" id="barnARow">Barn 開度<input type="range" id="lBarnA" min="8" max="45" step="1"><output id="lBarnAO"></output></label>
+        <div class="row" id="tubeRow"><span>光管</span><div class="seg" id="lTube"><button type="button" data-v="1">直放</button><button type="button" data-v="0">橫放</button></div></div>
+        <label class="s">方位<input type="range" id="lAz" min="-180" max="180" step="1"><output id="lAzO"></output></label>
+        <label class="s">高度<input type="range" id="lEl" min="-60" max="85" step="1"><output id="lElO"></output></label>
+        <label class="s">距離<input type="range" id="lDist" min="0.4" max="3.5" step="0.05"><output id="lDistO"></output></label>
+        <label class="s">亮度<input type="range" id="lPow" min="0" max="100" step="1"><output id="lPowO"></output></label>
+        <label class="s">色溫<input type="range" id="lCct" min="2500" max="7500" step="100"><output id="lCctO"></output></label>
+        <label class="s" id="hueRow">色相<input type="range" id="lHue" min="0" max="359" step="1"><output id="lHueO"></output></label>
+        <label class="s" id="satRow">飽和度<input type="range" id="lSat" min="0" max="100" step="1"><output id="lSatO"></output></label>
+        <label class="row">色紙 <select id="lGel"><option value="none">冇</option><option value="choc">暖啡（示意 Chocolate）</option></select></label>
+        <p class="note" id="lNote"></p>
+        <div class="row"><label class="row">器材檢查 <select id="sStage"><option value="all">全套</option><option value="A">舞台 A</option><option value="B">舞台 B</option></select></label><span class="note" id="kitNote"></span></div>
+
+        <details class="grp" open>
+          <summary>相機 Canon 800D（50mm）</summary>
+          <div class="ctl">
+            <div class="row">
+              <label class="row">ISO <select id="cIso"></select></label>
+              <label class="row">光圈 <select id="cF"></select></label>
+              <label class="row">快門 <select id="cSh"></select></label>
+            </div>
+            <label class="s">白平衡<input type="range" id="cWb" min="2500" max="10000" step="100"><output id="cWbO"></output></label>
+            <div class="row">
+              <button class="btn pri" type="button" id="cMeter">跟測光表</button>
+              <label class="row"><input type="checkbox" id="cAlert"> 高光警告（閃）</label>
+            </div>
+            <p class="note">錄 1080p 25p 用快門 1/50。光圈同 ISO 定咗之後，想光啲暗啲就郁燈。</p>
+          </div>
+        </details>
+        <details class="grp">
+          <summary>人、背景同場地</summary>
+          <div class="ctl">
+            <label class="s">轉頭<input type="range" id="sYaw" min="-45" max="45" step="1"><output id="sYawO"></output></label>
+            <label class="s">離背景<input type="range" id="sWall" min="0.4" max="3" step="0.05"><output id="sWallO"></output></label>
+            <div class="row">
+              <label class="row">背景 <select id="sTone"><option value="grey">灰牆</option><option value="wood">深色木</option><option value="white">白牆</option><option value="black">黑布</option></select></label>
+              <label class="row">模特 <select id="sMat"><option value="skin">真人</option><option value="plaster">石膏像</option></select></label>
+            </div>
+            <div class="row">
+              <label class="row">場地反光 <select id="sRoom"><option value="black">黑房（四面黑布）</option><option value="class">課室（拉咗窗簾）</option><option value="white">白牆細房</option></select></label>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="card panel" id="p-attributes" role="tabpanel" aria-label="四屬性">
+    <div class="head"><div class="eyebrow">第 1 堂 · 理論 5–35 分鐘</div><h2>光有四個性格：方向、軟硬、顏色、強度</h2>
+      <p class="hint">每個實驗只郁一樣嘢。先叫學生估，再撳答案，畫面會自動轉去示範燈位。撳「拍低」放入聯絡表比較。</p></div>
+    <div class="grid-exps" id="exps"></div>
+    <div class="card" style="padding:12px">
+      <h3>平方反比：同一盞燈，臉同背景差幾多</h3>
+      <p class="hint" id="falloffNote" style="margin:2px 0 6px"></p>
+      <div class="chartbox" id="falloffBox"></div>
+    </div>
+  </section>
+
+  <section class="card panel" id="p-three-point" role="tabpanel" aria-label="三點布光" hidden>
+    <div class="head"><div class="eyebrow">第 1 堂 · 理論 35–55 分鐘 · 堂課 95–140 分鐘</div><h2>三點布光：一盞造型，一盞控制暗位，一盞分開人同背景</h2></div>
+    <div class="grid4">
+      <div class="card"><h3><span style="color:var(--rk)">●</span> K 主光</h3><p class="hint">決定方向同軟硬，畫面嘅「性格」由佢定。</p></div>
+      <div class="card"><h3><span style="color:var(--rf)">●</span> F 補光</h3><p class="hint">放喺主光對面，近相機。佢決定暗位有幾暗。</p></div>
+      <div class="card"><h3><span style="color:var(--rb)">●</span> B 輪廓光</h3><p class="hint">喺人後面、高過個頭，照亮頭髮同膊頭，令人同背景分開。</p></div>
+      <div class="card"><h3><span style="color:var(--rbg)">●</span> BG 背景光（第四盞）</h3><p class="hint">照背景牆，控制背景光暗。可以唔用。</p></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>明暗比：用測光表量</h3>
+        <p class="hint" style="margin:2px 0 6px">分別向住主光同補光量度，(主光＋補光) ÷ 補光。</p>
+        <div class="scroll"><table>
+          <tr><th>明暗比</th><th>級數</th><th>感覺</th></tr>
+          <tr><td class="n">2 : 1</td><td class="n">1 級</td><td>高調，開朗，似廣告、訪問</td></tr>
+          <tr><td class="n">4 : 1</td><td class="n">2 級</td><td>有立體感，一般劇情</td></tr>
+          <tr><td class="n">8 : 1 或以上</td><td class="n">3 級＋</td><td>低調，戲劇化，似黑色電影</td></tr>
+        </table></div>
+      </div>
+      <div>
+        <h3>堂課：五步拍齊</h3>
+        <p class="hint" style="margin:2px 0 6px">同一個模特、同一機位，每完成一步撳「完成，拍低」。燈控制入面嘅「器材檢查」揀返你組嘅舞台。</p>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </div>
+    <div class="card" style="padding:12px" id="stepBox"></div>
+  </section>
+
+  <section class="card panel" id="p-emotion-cards" role="tabpanel" aria-label="情緒卡" hidden>
+    <div class="head"><div class="eyebrow">第 2 堂 · 堂課 60–125 分鐘</div><h2>抽一張情緒卡，用光講出嚟</h2>
+      <p class="hint">每組抽一張，先喺度預演，再落場搭燈、用 800D 拍 10 秒。條件全部打 ✓ 先算過關。</p></div>
+    <div class="btns"><button class="btn pri" type="button" id="drawCard">抽卡</button></div>
+    <div class="cards" id="cards"></div>
+    <div class="card" style="padding:12px" id="cardBox"></div>
+  </section>
+
+  <section class="card panel" id="p-godfather" role="tabpanel" aria-label="教父" hidden>
+    <div class="head"><div class="eyebrow">第 2 堂 · 理論 10–35 分鐘 · 《教父》(1972) · 攝影 Gordon Willis</div><h2>睇唔到佢對眼，點解仲驚佢？</h2>
+      <p class="hint">燈位係示意，唔係還原原片用燈。頁面冇用劇照，片段由老師揀同播。</p></div>
+    <div class="btns" id="gfScenes" role="group" aria-label="揀場景"></div>
+    <div class="grid2">
+      <div id="gfInfo" style="display:grid;gap:10px;align-content:start"></div>
+      <div id="gfTry" style="display:grid;gap:10px;align-content:start"></div>
+    </div>
+    <p class="hint">資料來源：<a href="https://en.wikipedia.org/wiki/The_Godfather" target="_blank" rel="noopener">Wikipedia</a> · <a href="https://www.nyfa.edu/film-school-blog/remembering-cinematographys-prince-darkness/" target="_blank" rel="noopener">NYFA</a> · <a href="https://gurneyjourney.blogspot.com/2012/05/top-lighting-in-godfather.html" target="_blank" rel="noopener">Gurney Journey</a> · <a href="https://nofilmschool.com/2016/11/gordon-willis-the-godfather" target="_blank" rel="noopener">No Film School</a> · <a href="https://spectrum.rosco.com/r99-chocolate-a-godfather-wedding-gift-from-gordy-willis-asc-a-designer-color-story" target="_blank" rel="noopener">Rosco</a></p>
+  </section>
+
+  <section class="card panel" id="p-kit" role="tabpanel" aria-label="器材同相機" hidden>
+    <div class="head"><div class="eyebrow">參考</div><h2>器材、相機同兩堂流程</h2>
+      <p class="hint">亮度數據係 5600K、1 米、全光輸出。標「估算」嘅係頁面自己推算，唔係廠方數字。</p></div>
+    <div class="scroll"><table>
+      <tr><th>器材</th><th>數量</th><th>類型</th><th>色溫</th><th>1 米亮度（lux）</th><th>課堂用途</th></tr>
+      <tr><td>amaran 300c</td><td class="n">2</td><td>300W 全彩 COB，Bowens</td><td class="n">2500–7500K</td><td>裸燈 9,370（90°）<br>Fresnel 2X：泛光 25,120／聚光 43,600<br>Dome：約 1,650（估算）</td><td>主光、彩色光</td></tr>
+      <tr><td>amaran 200x S</td><td class="n">2</td><td>200W 雙色溫 COB，Bowens</td><td class="n">2700–6500K</td><td>裸燈 6,400（111°）<br>Fresnel、Dome：同 300c 相若（估算）</td><td>補光、背景光、冷暖對比</td></tr>
+      <tr><td>amaran P60c</td><td class="n">1</td><td>60W 全彩面板，27×21 cm</td><td class="n">2500–7500K</td><td>5,900（45°）</td><td>輪廓光、近距離補光</td></tr>
+      <tr><td>Nanlite 光管</td><td class="n">1</td><td>全彩光管（型號待確認）</td><td class="n">2700–12000K</td><td>以 PavoTube II 30X（120 cm）計：666</td><td>輪廓光、背景色條</td></tr>
+      <tr><td>Dome 柔光</td><td class="n">2</td><td>以 Light Dome II（Ø88.5 cm）計，型號待確認</td><td>—</td><td>外層柔光布標示少 1.5 級／2.5 級</td><td>軟光</td></tr>
+      <tr><td>Fresnel</td><td class="n">2</td><td>以 Aputure Fresnel 2X 計（6 吋鏡片，12°–40°）</td><td>—</td><td>見上</td><td>硬光、聚光、配 barn door</td></tr>
+      <tr><td>Barn door</td><td class="n">？</td><td>擋光葉</td><td>—</td><td>—</td><td>唔俾光射去背景或者鏡頭</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div class="card"><h3>兩個舞台</h3>
+        <p class="hint" style="margin-top:4px"><b>舞台 A</b>：300c、200x S、P60c，Dome 同 Fresnel 各 1。<br><b>舞台 B</b>：300c、200x S、Nanlite 光管，Dome 同 Fresnel 各 1。<br>四組分兩輪，同一個模特、同一款背景、同一個機位，方便比較。</p></div>
+      <div class="card"><h3>Canon 800D 拍攝設定</h3>
+        <p class="hint" style="margin-top:4px">錄影：1920×1080，25p（香港 50Hz 電，配快門 1/50）。M 模式，ISO 同光圈固定，例如 ISO 400、f/4–5.6。白平衡用 K 值（Canon 一般大約 2500–10000K，請喺機身確認）。Picture Style 用 Neutral，手動對焦對眼。800D 冇 zebra，用回放嘅亮度直方圖同高光警告。</p></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>第 1 堂「光嘅性格」· 150 分鐘</h3><div class="tl" style="margin-top:6px">
+        <div><b>0–5</b><span>開場：同一個人四種光，估情緒</span></div>
+        <div><b>5–35</b><span>理論：四屬性（分頁①）</span></div>
+        <div><b>35–55</b><span>理論：三點布光、明暗比（分頁②）</span></div>
+        <div><b>55–65</b><span>器材、800D 設定、安全</span></div>
+        <div><b>65–75</b><span>小休</span></div>
+        <div><b>75–95</b><span>導師示範：軟硬、方向、色溫</span></div>
+        <div><b>95–140</b><span>堂課：三點布光五步，兩個舞台、四組分兩輪</span></div>
+        <div><b>140–150</b><span>總結同功課</span></div></div></div>
+      <div class="card"><h3>第 2 堂「用光講故事」· 150 分鐘</h3><div class="tl" style="margin-top:6px">
+        <div><b>0–10</b><span>回顧：睇上堂聯絡表</span></div>
+        <div><b>10–35</b><span>理論：明暗比、主題光、色彩；《教父》（分頁④）</span></div>
+        <div><b>35–50</b><span>示範：Fresnel、barn door、光管</span></div>
+        <div><b>50–60</b><span>小休</span></div>
+        <div><b>60–125</b><span>堂課：情緒卡（分頁③），拍 10 秒</span></div>
+        <div><b>125–150</b><span>放映、互評、收尾三問</span></div></div></div>
+    </div>
+    <div class="card"><h3>落場安全</h3><p class="hint" style="margin-top:4px">每支燈架都要壓沙包；燈頭高過人要兩個人一齊升。電線貼地、唔好橫過行人位。COB 燈同 Fresnel 用完好熱，熄咗等幾分鐘先拆配件。</p></div>
+    <p class="hint">資料來源：<a href="https://help.aputure.com/en/amaran-150c-300c/photometrics-technical-specifications" target="_blank" rel="noopener">amaran 300c</a> · <a href="https://help.aputure.com/en/amaran-100xs-200xs/technical-specifications-photometrics" target="_blank" rel="noopener">amaran 200x S</a> · <a href="https://www.aputure.com/products/amaran-p60c/" target="_blank" rel="noopener">amaran P60c</a> · <a href="https://help.aputure.com/en/modifiers/fresnel-2x" target="_blank" rel="noopener">Fresnel 2X</a> · <a href="https://help.aputure.com/en/light-dome-ii" target="_blank" rel="noopener">Light Dome II</a> · <a href="https://www.newsshooter.com/2021/10/11/nanlite-pavotube-ii-30x-review/" target="_blank" rel="noopener">PavoTube II 30X（Newsshooter）</a> · <a href="https://www.canon.co.uk/cameras/eos-800d/specifications/" target="_blank" rel="noopener">Canon EOS 800D</a></p>
+  </section>
+
+  <section class="card panel" id="sheet" aria-label="聯絡表同燈位表">
+    <div class="row" style="justify-content:space-between">
+      <h2>聯絡表</h2>
+      <div class="btns"><button class="btn pri" type="button" id="snapBtn">拍低</button><button class="btn" type="button" id="clearSnap">清除</button></div>
+    </div>
+    <p class="hint">撳縮圖會還原嗰陣嘅燈位同相機設定。</p>
+    <div class="strip" id="strip"></div>
+    <div class="row" style="justify-content:space-between;margin-top:4px">
+      <h3>燈位表（學生記錄用）</h3>
+      <button class="btn" type="button" id="copyPlot">複製燈位表</button>
+    </div>
+    <pre class="plot" id="plot"></pre>
+  </section>
+</div>
+<script>
+(() => {
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const D2R = Math.PI / 180;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const clone = o => JSON.parse(JSON.stringify(o));
+const stopsTxt = v => { if (!isFinite(v)) return '∞'; const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : (r < 0 ? '−' : '')) + Math.abs(r).toFixed(1) + ' 級'; };
+const fmtLux = v => v >= 1000 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= equipment data (lux @ 1 m, full output) ================= */
+const FIX = {
+  '300c': { name: 'amaran 300c', short: '300c', rgb: true, bowens: true, cct: [2500, 7500],
+    bare: { 2500: 7000, 3200: 7520, 4300: 8260, 5600: 9370, 7500: 9180 },
+    flood: { 2500: 18960, 3200: 20440, 4300: 22300, 5600: 25120, 7500: 24750 },
+    spot: { 2500: 32800, 3200: 35300, 4300: 38600, 5600: 43600, 7500: 43000 }, beam: 90, omega: 1.84 },
+  '200x': { name: 'amaran 200x S', short: '200x S', rgb: false, bowens: true, cct: [2700, 6500],
+    bare: { 2700: 4930, 3200: 5630, 4300: 5980, 5600: 6400, 6500: 6060 }, beam: 111, omega: 2.73 },
+  'p60c': { name: 'amaran P60c', short: 'P60c', rgb: true, bowens: false, cct: [2500, 7500],
+    bare: { 2500: 5000, 3200: 5200, 4300: 5600, 5600: 5900, 7500: 6300 }, beam: 45 },
+  'tube': { name: 'Nanlite 光管', short: '光管', rgb: true, bowens: false, cct: [2700, 12000],
+    bare: { 3200: 598, 5600: 666 }, len: 1.2 }
+};
+const DOME_T = 0.30; // estimated transmission of a two-layer dome
+const MODNAME = { bare: '裸燈', dome: 'Dome', fresnel: 'Fresnel' };
+const ROLE = { K: { name: '主光', color: '#f2b45a' }, F: { name: '補光', color: '#7cc4ff' }, B: { name: '輪廓光', color: '#c39bff' }, BG: { name: '背景光', color: '#6fdcaa' } };
+const TONES = { grey: { name: '灰牆', alb: [0.18, 0.18, 0.18], wood: 0 }, wood: { name: '深色木', alb: [0.075, 0.042, 0.024], wood: 1 }, white: { name: '白牆', alb: [0.75, 0.74, 0.72], wood: 0 }, black: { name: '黑布', alb: [0.02, 0.02, 0.022], wood: 0 } };
+const ROOMS = { black: { name: '黑房', v: 0.008 }, class: { name: '課室', v: 0.03 }, white: { name: '白牆細房', v: 0.08 } };
+const KITS = {
+  all: { name: '全套', f: { '300c': 2, '200x': 2, p60c: 1, tube: 1 }, m: { dome: 2, fresnel: 2 } },
+  A: { name: '舞台 A', f: { '300c': 1, '200x': 1, p60c: 1, tube: 0 }, m: { dome: 1, fresnel: 1 } },
+  B: { name: '舞台 B', f: { '300c': 1, '200x': 1, p60c: 0, tube: 1 }, m: { dome: 1, fresnel: 1 } }
+};
+const FST = [1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 25, 29, 32, 36, 40, 45];
+const ISOS = [100, 200, 400, 800, 1600, 3200, 6400];
+const SHUTS = [30, 50, 60, 100, 125];
+const SKIN_Y = 0.368, PLASTER_Y = 0.71;
+
+/* ================= scene constants ================= */
+const HEAD = [0.12, 0, 0];
+const CAM = { pos: [0, 0, 1.8], target: [0, -0.045, 0], tanV: Math.tan(7.15 * D2R), aspect: 16 / 9 };
+CAM.fwd = norm(sub(CAM.target, CAM.pos)); CAM.right = norm(cross(CAM.fwd, [0, 1, 0])); CAM.up = cross(CAM.right, CAM.fwd);
+
+/* ================= state ================= */
+function mkL(role, fix, mod, az, el, dist, power, cct, ex) {
+  return Object.assign({ role, on: true, fix, mod, zoom: 0.5, barn: false, barnA: 22, az, el, dist, power, cct, hue: 30, sat: 0, gel: 'none', tubeV: true }, ex || {});
+}
+function baseSetup() {
+  return {
+    lights: [mkL('K', '300c', 'dome', 40, 30, 1.2, 70, 5600), mkL('F', '200x', 'dome', -45, 8, 1.6, 35, 5600), mkL('B', 'p60c', 'bare', 150, 40, 1.4, 60, 5600), mkL('BG', '200x', 'bare', -150, -15, 0.8, 40, 3200, { on: false, barn: true, barnA: 22 })],
+    cam: { iso: 400, f: 5.6, sh: 50, wb: 5600, alert: false },
+    subj: { yaw: -20, wall: 1.2, tone: 'grey', mat: 'skin', room: 'class' }
+  };
+}
+function mk(fn) { const s = baseSetup(); fn(s); return s; }
+let S = baseSetup();
+let stage = 'all';
+const ui = { tab: 'attributes', sel: 0, exp: {}, step: 0, steps: {}, did: { high: false, low: false }, card: 0, scene: 'office', mt: 0, gfAns: {}, ctx: '' };
+let shots = [];
+let M = null, probes = null;
+
+/* ================= light physics ================= */
+function tab(t, k) {
+  const ks = Object.keys(t).map(Number).sort((a, b) => a - b);
+  if (k <= ks[0]) return t[ks[0]];
+  if (k >= ks[ks.length - 1]) return t[ks[ks.length - 1]];
+  for (let i = 0; i < ks.length - 1; i++) if (k <= ks[i + 1]) { const a = ks[i], b = ks[i + 1]; return lerp(t[a], t[b], (k - a) / (b - a)); }
+  return t[ks[0]];
+}
+function onAxis(l) {
+  const f = FIX[l.fix], k = l.cct;
+  if (f.bowens) {
+    const bare = tab(f.bare, k);
+    if (l.mod === 'dome') return bare * f.omega * DOME_T / Math.PI;
+    if (l.mod === 'fresnel') {
+      let sp = tab(FIX['300c'].spot, k), fl = tab(FIX['300c'].flood, k);
+      if (l.fix === '200x') { const s = (bare / tab(FIX['300c'].bare, k)) * (2.73 / 1.84); sp *= s; fl *= s; }
+      return sp * Math.pow(fl / sp, l.zoom);
+    }
+    return bare;
+  }
+  return tab(f.bare, k);
+}
+function isEstimate(l) { return (l.fix === '300c' && l.mod === 'dome') || (l.fix === '200x' && l.mod !== 'bare') || l.fix === 'tube'; }
+function I0(l) {
+  if (!l.on || l.power <= 0) return 0;
+  let I = onAxis(l) * l.power / 100;
+  if (FIX[l.fix].rgb) I *= 1 - 0.7 * l.sat / 100;
+  if (l.gel === 'choc') I *= 0.5;
+  return I;
+}
+function beamP(l) {
+  const f = FIX[l.fix];
+  if (l.fix === 'tube') return { type: 2, cin: 1, cout: 0, exp: 0, barn: 0, shadowR: 0.02, hy: 0.015, hz: f.len / 2, src: 0.12, half: 90 };
+  if (l.fix === 'p60c') return { type: 1, cin: Math.cos(12 * D2R), cout: Math.cos(32 * D2R), exp: 0, barn: 0, shadowR: 0.13, hy: 0.1345, hz: 0.105, src: 0.27, half: 22.5 };
+  if (l.mod === 'dome') return { type: 0, cin: Math.cos(55 * D2R), cout: Math.cos(89 * D2R), exp: 1, barn: 0, shadowR: 0.4425, hy: 0.4425, hz: 0.4425, src: 0.885, half: 60 };
+  const barn = l.barn ? Math.tan(l.barnA * D2R) : 0;
+  if (l.mod === 'fresnel') { const half = (12 + 28 * l.zoom) / 2; return { type: 0, cin: Math.cos(half * 0.5 * D2R), cout: Math.cos(half * 1.45 * D2R), exp: 0, barn, shadowR: 0.03, hy: 0.076, hz: 0.076, src: 0.15, half: l.barn ? Math.min(half, l.barnA) : half }; }
+  const half = f.beam / 2;
+  return { type: 0, cin: Math.cos(half * 0.55 * D2R), cout: Math.cos(Math.min(half * 1.35, 88) * D2R), exp: 0, barn, shadowR: 0.02, hy: 0.025, hz: 0.025, src: 0.04, half: l.barn ? Math.min(half, l.barnA) : half };
+}
+function lgeo(l) {
+  const az = l.az * D2R, el = l.el * D2R;
+  const P = [HEAD[0] + l.dist * Math.sin(az) * Math.cos(el), HEAD[1] + l.dist * Math.sin(el), HEAD[2] + l.dist * Math.cos(az) * Math.cos(el)];
+  const wz = -S.subj.wall; if (P[2] < wz + 0.1) P[2] = wz + 0.1;
+  const T = l.role === 'BG' ? [HEAD[0] - 0.15, 0.05, wz] : [HEAD[0], -0.005, 0];
+  const dir = norm(sub(T, P));
+  let right = cross(dir, [0, 1, 0]); right = len(right) < 1e-4 ? [1, 0, 0] : norm(right);
+  let up = cross(right, dir);
+  if (l.fix === 'tube') { const axis = l.tubeV ? [0, 1, 0] : right; up = axis; const r2 = cross(dir, axis); right = len(r2) < 1e-4 ? [1, 0, 0] : norm(r2); }
+  return { P, T, dir, right, up };
+}
+function beamAt(bp, g, dl) {
+  if (bp.type === 2) { const a = dot(dl, g.up); return Math.sqrt(Math.max(1 - a * a, 0)); }
+  const c = dot(dl, g.dir); if (c <= 0) return 0;
+  let b = smooth(bp.cout, bp.cin, c) * Math.pow(c, bp.exp);
+  if (bp.barn > 0) {
+    const tx = Math.abs(dot(dl, g.right)) / c, ty = Math.abs(dot(dl, g.up)) / c;
+    b *= (1 - smooth(bp.barn * 0.9, bp.barn * 1.1, tx)) * (1 - smooth(bp.barn * 0.9, bp.barn * 1.1, ty));
+  }
+  return b;
+}
+/* colour: blackbody → linear RGB, white balanced, luminance-normalised */
+function bbSRGB(K) {
+  const t = K / 100; let r, g, b;
+  if (t <= 66) { r = 255; g = 99.4708025861 * Math.log(t) - 161.1195681661; b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; }
+  else { r = 329.698727446 * Math.pow(t - 60, -0.1332047592); g = 288.1221695283 * Math.pow(t - 60, -0.0755148492); b = 255; }
+  return [clamp(r, 0, 255) / 255, clamp(g, 0, 255) / 255, clamp(b, 0, 255) / 255];
+}
+const toLin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+const bb = K => bbSRGB(K).map(toLin);
+const lumi = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const nl = c => { const y = lumi(c) || 1; return [c[0] / y, c[1] / y, c[2] / y]; };
+function hueLin(h) { const k = n => (n + h / 60) % 6; const f = n => 1 - Math.max(0, Math.min(k(n), 4 - k(n), 1)); return [f(5), f(3), f(1)].map(toLin); }
+function lcolor(l, wb) {
+  let c = nl(bb(l.cct));
+  if (FIX[l.fix].rgb && l.sat > 0) { const s = l.sat / 100, h = nl(hueLin(l.hue)); c = [lerp(c[0], h[0], s), lerp(c[1], h[1], s), lerp(c[2], h[2], s)]; }
+  if (l.gel === 'choc') c = [c[0], c[1] * 0.72, c[2] * 0.5];
+  const w = bb(wb); c = [c[0] / w[0], c[1] / w[1], c[2] / w[2]];
+  return nl(c);
+}
+function cssColor(l) { const c = lcolor(l, 5600); const m = Math.max(...c); return 'rgb(' + c.map(v => Math.round(Math.pow(clamp(v / m, 0, 1), 1 / 2.2) * 255)).join(',') + ')'; }
+const hueName = h => h < 15 || h >= 345 ? '紅' : h < 45 ? '橙' : h < 70 ? '黃' : h < 160 ? '綠' : h < 200 ? '青' : h < 255 ? '藍' : h < 290 ? '紫' : '洋紅';
+
+/* ================= exposure ================= */
+const kExpo = () => S.cam.iso * (1 / S.cam.sh) / (250 * S.cam.f * S.cam.f);
+const meterN = E => Math.sqrt(Math.max(E, 1e-6) * S.cam.iso * (1 / S.cam.sh) / 250);
+const snapF = N => FST[clamp(Math.round(6 * Math.log2(N)), 0, FST.length - 1)];
+const CAM_FS = FST.filter(f => f >= 1.8 && f <= 22);
+function setExposure(stopsVsMeter) {
+  const m = measure(null);
+  const N = meterN(m.Ecam) / Math.pow(2, stopsVsMeter / 2);
+  S.cam.f = clamp(snapF(N), 1.8, 22);
+}
+
+/* ================= measurement ================= */
+function measure(pr) {
+  const k = kExpo(), yaw = S.subj.yaw * D2R;
+  const face = [HEAD[0] + Math.sin(yaw) * 0.075, -0.01, Math.cos(yaw) * 0.075];
+  const camDir = norm(sub(CAM.pos, face));
+  const per = S.lights.map(l => {
+    const I = I0(l); if (I <= 0) return null;
+    const g = lgeo(l), bp = beamP(l);
+    const v = sub(g.P, face), d = len(v), lh = mul(v, 1 / d);
+    const b = beamAt(bp, g, mul(lh, -1));
+    const E = I * b / (d * d);
+    const toCam = dot(lh, camDir);
+    const dh = len(sub(g.P, HEAD));
+    return { l, I, g, bp, d, b, E, Ecam: E * Math.max(0, (1 + toCam) / 2), toCam, amb: I / (dh * dh) };
+  });
+  const room = ROOMS[S.subj.room].v;
+  const amb = room * per.reduce((s, p) => s + (p ? p.amb : 0), 0);
+  const Ecam = per.reduce((s, p) => s + (p ? p.Ecam : 0), 0) + amb;
+  let ki = per[0] ? 0 : -1;
+  if (ki < 0) { let best = 0; per.forEach((p, i) => { if (p && p.E > best) { best = p.E; ki = i; } }); }
+  const key = ki >= 0 ? per[ki] : null;
+  const fill = (per[1] && ki !== 1) ? per[1] : null;
+  const EK = key ? key.E : 0, EF = fill ? fill.E : 0;
+  const ratio = EK > 0 ? Math.log2((EK + EF + amb) / (EF + amb)) : 0;
+  const expo = Math.log2(k * Ecam);
+  const R = { per, amb, Ecam, key, fill, ratio, expo, k, fillOn: !!fill && fill.E > 0 };
+  if (key) {
+    R.soft = key.bp.src / key.d;
+    R.pen = key.bp.src * 0.025 / key.d * 100;
+    R.warm = 1e6 / key.l.cct - 1e6 / S.cam.wb + (key.l.gel === 'choc' ? 60 : 0);
+    R.colored = FIX[key.l.fix].rgb && key.l.sat >= 50;
+  }
+  R.coloredLights = per.filter(p => p && FIX[p.l.fix].rgb && p.l.sat >= 50 && p.E > 0.05 * (EK || 1)).map(p => p.l);
+  if (pr) {
+    const Eface = Math.max(pr[0], pr[1], pr[4], pr[5]);
+    R.side = Math.log2(Math.max(pr[0], pr[1]) / Math.max(1e-3, Math.min(pr[0], pr[1])));
+    R.eye = Math.min(Math.log2(Math.max(pr[4], 1e-3) / Math.max(pr[2], 1e-3)), Math.log2(Math.max(pr[5], 1e-3) / Math.max(pr[3], 1e-3)));
+    const skinY = S.subj.mat === 'plaster' ? PLASTER_Y : SKIN_Y;
+    R.bg = Math.log2((lumi(TONES[S.subj.tone].alb) * Math.max((pr[6] + pr[7]) / 2, 1e-3)) / (skinY * Math.max(Eface, 1e-3)));
+    const lin = skinY * Eface * k;
+    R.faceDisp = lin <= 0.0031308 ? 12.92 * lin : 1.055 * Math.pow(Math.min(lin, 1), 1 / 2.4) - 0.055;
+    R.Eface = Eface;
+  }
+  R.catchers = per.filter(p => p && p.b > 0.2 && key && p.E > 0.08 * EK && p.toCam > 0.05 && p.l.el < 50 && p.l.el > -40).map(p => p.l);
+  R.catch = R.catchers.length > 0 && !(pr && R.eye >= 2.4);
+  return R;
+}
+
+/* ================= WebGL ================= */
+const VS = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
+const BFS = 'precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uScale;uniform vec2 uAlert;void main(){vec3 c=texture2D(uTex,vUv*uScale).rgb;if(uAlert.x>0.5){float m=max(c.r,max(c.g,c.b));if(m>0.996){c=uAlert.y>0.5?vec3(0.0):vec3(1.0);}}gl_FragColor=vec4(c,1.0);}';
+const FS = `
+precision highp float;
+uniform vec4 uView; uniform vec4 uP1; uniform vec2 uYaw;
+uniform vec3 uCamPos; uniform vec3 uCamFwd; uniform vec3 uCamRight; uniform vec3 uCamUp; uniform vec3 uCamLocal;
+uniform vec3 uSubj; uniform vec4 uBS; uniform vec3 uWallAlb; uniform vec3 uAmb; uniform float uAmbP;
+uniform vec3 uLPos[4]; uniform vec4 uLDir[4]; uniform vec3 uLRight[4]; uniform vec3 uLUp[4];
+uniform vec3 uLCol[4]; uniform vec4 uLShape[4]; uniform vec4 uLBeam[4];
+const float PI=3.14159265;
+float sdE(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.0)/max(k1,1e-7);}
+float smin(float a,float b,float k){float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);return mix(b,a,h)-k*h*(1.0-h);}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+float sdCap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h)-r;}
+float dot2(vec3 v){return dot(v,v);}
+float sdRC(vec3 p,vec3 a,vec3 b,float r1,float r2){
+  vec3 ba=b-a;float l2=dot(ba,ba);float rr=r1-r2;float a2=l2-rr*rr;float il2=1.0/l2;
+  vec3 pa=p-a;float y=dot(pa,ba);float z=y-l2;float x2=dot2(pa*l2-ba*y);float y2=y*y*l2;float z2=z*z*l2;
+  float k=sign(rr)*rr*rr*x2;
+  if(sign(z)*a2*z2>k) return sqrt(x2+z2)*il2-r2;
+  if(sign(y)*a2*y2<k) return sqrt(x2+y2)*il2-r1;
+  return (sqrt(x2*a2*il2)+y*rr)*il2-r1;}
+vec3 toLocal(vec3 p){vec3 q=p-uSubj;return vec3(uYaw.x*q.x-uYaw.y*q.z,q.y,uYaw.y*q.x+uYaw.x*q.z);}
+vec3 toWorldDir(vec3 l){return vec3(uYaw.x*l.x+uYaw.y*l.z,l.y,-uYaw.y*l.x+uYaw.x*l.z);}
+vec2 mapL(vec3 q){
+  vec3 qs=vec3(abs(q.x),q.y,q.z);
+  float d=sdE(q-vec3(0.0,0.032,-0.012),vec3(0.075,0.091,0.096));
+  d=smin(d,sdE(q-vec3(0.0,-0.030,0.018),vec3(0.058,0.080,0.078)),0.035);
+  d=smin(d,sdE(qs-vec3(0.026,-0.080,0.028),vec3(0.026,0.030,0.042)),0.028);
+  d=smin(d,sdE(q-vec3(0.0,-0.102,0.057),vec3(0.024,0.020,0.020)),0.022);
+  d=smin(d,sdE(qs-vec3(0.043,-0.008,0.055),vec3(0.022,0.016,0.020)),0.02);
+  d=smin(d,sdE(qs-vec3(0.027,0.032,0.078),vec3(0.026,0.012,0.016)),0.016);
+  d=smax(d,-sdE(qs-vec3(0.031,0.011,0.087),vec3(0.019,0.014,0.017)),0.010);
+  d=smin(d,sdRC(q,vec3(0.0,0.026,0.082),vec3(0.0,-0.020,0.101),0.0072,0.0105),0.012);
+  d=smin(d,sdE(qs-vec3(0.0112,-0.026,0.089),vec3(0.0082,0.0072,0.0078)),0.007);
+  float lips=min(sdE(q-vec3(0.0,-0.0535,0.0855),vec3(0.0185,0.005,0.009)),sdE(q-vec3(0.0,-0.0635,0.0835),vec3(0.016,0.006,0.009)));
+  d=smin(d,lips,0.006);
+  d=smax(d,-sdE(q-vec3(0.0,-0.0585,0.094),vec3(0.018,0.0010,0.011)),0.002);
+  d=smin(d,sdE(qs-vec3(0.073,0.002,-0.012),vec3(0.011,0.029,0.019)),0.008);
+  d=smin(d,sdCap(q,vec3(0.0,-0.06,-0.022),vec3(0.0,-0.25,-0.03),0.052),0.022);
+  float mat=0.0;
+  if(lips<0.0015&&q.z>0.075) mat=1.0;
+  vec3 ec=qs-vec3(0.031,0.0105,0.0735);
+  float eye=length(ec)-0.0122;
+  if(eye<d){d=eye;mat=2.0;}
+  float lid=max(length(ec)-0.0137,0.0042-ec.y);
+  lid=min(lid,max(length(ec)-0.0131,ec.y+0.0078));
+  if(lid<d){d=smin(d,lid,0.0015);mat=0.0;}
+  float hair=sdE(q-vec3(0.0,0.034,-0.014),vec3(0.080,0.096,0.1005));
+  hair=smin(hair,sdE(q-vec3(0.0,0.086,0.004),vec3(0.066,0.040,0.085)),0.02);
+  float yl=mix(-0.075,0.064,smoothstep(-0.10,0.07,q.z));
+  float sd=smoothstep(0.052,0.072,abs(q.x))*smoothstep(-0.065,-0.035,q.z)*(1.0-smoothstep(0.02,0.05,q.z));
+  yl=max(yl,mix(-0.075,0.036,sd));
+  hair=smax(hair,yl-q.y,0.012);
+  if(hair<d){d=hair;mat=3.0;}
+  float tor=sdE(q-vec3(0.0,-0.30,-0.03),vec3(0.205,0.095,0.115));
+  tor=smin(tor,sdE(q-vec3(0.0,-0.43,-0.02),vec3(0.17,0.16,0.115)),0.05);
+  float colr=sdCap(q,vec3(0.0,-0.168,-0.026),vec3(0.0,-0.215,-0.03),0.059);
+  float tc=min(tor,colr);
+  if(tc<d){d=tc;if(colr<tor) mat=5.0; else mat=(q.z>0.0&&abs(q.x)<0.028+max(0.0,-0.19-q.y)*0.55)?5.0:4.0;}
+  return vec2(d,mat);}
+float mapD(vec3 p){return mapL(toLocal(p)).x;}
+vec3 calcN(vec3 p){const vec2 e=vec2(1.0,-1.0)*0.0005;return normalize(e.xyy*mapD(p+e.xyy)+e.yyx*mapD(p+e.yyx)+e.yxy*mapD(p+e.yxy)+e.xxx*mapD(p+e.xxx));}
+bool march(vec3 ro,vec3 rd,out float tHit){
+  tHit=0.0;vec3 oc=ro-uBS.xyz;float b=dot(oc,rd);float c=dot(oc,oc)-uBS.w*uBS.w;float h=b*b-c;
+  if(h<0.0) return false;
+  h=sqrt(h);float t=max(-b-h,0.0);float t1=-b+h;
+  for(int i=0;i<140;i++){float d=mapD(ro+rd*t);if(d<0.0003){tHit=t;return true;}t+=d*0.85;if(t>t1) return false;}
+  return false;}
+float softShadow(vec3 ro,vec3 rd,float tmax,float k){
+  vec3 oc=ro-uBS.xyz;float b=dot(oc,rd);float c=dot(oc,oc)-uBS.w*uBS.w;float h=b*b-c;
+  if(h<0.0) return 1.0;
+  h=sqrt(h);float t0=max(-b-h,0.0015);float t1=min(-b+h,tmax);
+  if(t1<=t0) return 1.0;
+  float res=1.0;float t=t0;float ph=1e10;
+  for(int i=0;i<48;i++){
+    float d=mapD(ro+rd*t);
+    float y=d*d/(2.0*ph);float dd=sqrt(max(d*d-y*y,0.0));
+    res=min(res,k*dd/max(t-y,1e-4));
+    ph=d;t+=clamp(d,0.002,0.04);
+    if(res<0.002||t>t1) break;}
+  res=clamp(res,0.0,1.0);return res*res*(3.0-2.0*res);}
+float calcAO(vec3 p,vec3 n){
+  float occ=0.0;float sca=1.0;
+  for(int i=0;i<5;i++){float h=0.003+0.022*float(i)/4.0;float d=mapD(p+n*h);occ+=(h-d)*sca;sca*=0.8;}
+  return clamp(1.0-9.0*occ,0.0,1.0);}
+float beamF(vec3 dir,vec3 rgt,vec3 up,vec4 bm,float type,vec3 dl){
+  if(type>1.5){float a=dot(dl,up);return sqrt(max(1.0-a*a,0.0));}
+  float c=dot(dl,dir);if(c<=0.0) return 0.0;
+  float b=smoothstep(bm.y,bm.x,c)*pow(c,bm.w);
+  if(bm.z>0.0){float tx=abs(dot(dl,rgt))/c;float ty=abs(dot(dl,up))/c;
+    b*=(1.0-smoothstep(bm.z*0.9,bm.z*1.1,tx))*(1.0-smoothstep(bm.z*0.9,bm.z*1.1,ty));}
+  return b;}
+void material(float mat,vec3 q,out vec3 alb,out float rough,out float f0){
+  if(uP1.w>0.5){alb=vec3(0.72,0.71,0.68);rough=0.85;f0=0.02;return;}
+  if(mat<0.5){
+    alb=vec3(0.50,0.34,0.26);rough=0.42;f0=0.028;
+    float ax=abs(q.x);float tb=(ax-0.030)/0.019;float yb=0.0335+0.004*(1.0-tb*tb)-0.002*smoothstep(0.03,0.05,ax);
+    float bw=mix(0.0026,0.0012,smoothstep(0.02,0.049,ax));
+    float brow=smoothstep(0.012,0.016,ax)*(1.0-smoothstep(0.046,0.05,ax))*step(0.06,q.z)*(1.0-smoothstep(bw,bw+0.0012,abs(q.y-yb)));
+    alb=mix(alb,vec3(0.035,0.025,0.02),brow*0.9);
+  } else if(mat<1.5){alb=vec3(0.42,0.20,0.17);rough=0.3;f0=0.03;}
+  else if(mat<2.5){
+    vec3 ec=vec3(sign(q.x)*0.031,0.0105,0.0735);vec3 en=normalize(q-ec);vec3 g=normalize(uCamLocal-ec);float c=dot(en,g);
+    alb=vec3(0.62,0.58,0.55);
+    if(c>0.87) alb=mix(vec3(0.05,0.03,0.02),vec3(0.11,0.065,0.04),smoothstep(0.87,0.95,c));
+    if(c>0.975) alb=vec3(0.006);
+    rough=0.03;f0=0.05;}
+  else if(mat<3.5){alb=vec3(0.045,0.032,0.025);rough=0.6;f0=0.02;}
+  else if(mat<4.5){alb=vec3(0.022,0.022,0.027);rough=0.65;f0=0.03;}
+  else {alb=vec3(0.78,0.78,0.76);rough=0.7;f0=0.03;}}
+vec3 shadeBust(vec3 p,vec3 n,vec3 v,float mat,vec3 q){
+  vec3 alb;float rough;float f0;material(mat,q,alb,rough,f0);
+  float ao=calcAO(p,n);
+  vec3 col=alb*uAmb*ao;
+  float NoV=max(dot(n,v),0.001);
+  bool isEye=mat>1.5&&mat<2.5&&uP1.w<0.5;
+  for(int i=0;i<4;i++){
+    vec4 LD=uLDir[i];if(LD.w<=0.0) continue;
+    vec3 LP=uLPos[i];vec3 LR=uLRight[i];vec3 LU=uLUp[i];vec3 LC=uLCol[i];vec4 SH=uLShape[i];vec4 BM=uLBeam[i];
+    bool tube=SH.w>1.5;
+    for(int j=0;j<3;j++){
+      if(!tube&&j>0) break;
+      vec3 sp=LP;float w=1.0;
+      if(tube){sp+=LU*((float(j)-1.0)*SH.z*0.66);w=1.0/3.0;}
+      vec3 Lv=sp-p;float d2=dot(Lv,Lv);float dl=sqrt(d2);vec3 l=Lv/dl;
+      float NoL=dot(n,l);if(NoL<=0.0) continue;
+      float b=beamF(LD.xyz,LR,LU,BM,SH.w,-l);if(b<=0.0) continue;
+      float sh=softShadow(p+n*0.0015,l,dl,dl/max(SH.x,0.003));if(sh<=0.001) continue;
+      vec3 E=LC*(b*w/d2)*sh;
+      col+=E*alb*NoL;
+      if(!isEye){
+        vec3 h=normalize(l+v);float NoH=max(dot(n,h),0.0);
+        float a=clamp(rough*rough+SH.x/(2.0*dl),0.003,1.0);float a2=a*a;
+        float dd=NoH*NoH*(a2-1.0)+1.0;float D=a2/(PI*dd*dd);
+        float F=f0+(1.0-f0)*pow(1.0-max(dot(h,v),0.0),5.0);
+        float gv=NoL*sqrt(NoV*NoV*(1.0-a2)+a2);float gL=NoV*sqrt(NoL*NoL*(1.0-a2)+a2);
+        col+=E*(D*(0.5/max(gv+gL,1e-5))*F*NoL*PI);}
+    }
+    if(isEye){
+      vec3 r=reflect(-v,n);float den=dot(r,LD.xyz);
+      if(den<-0.02){
+        float t=dot(LP-p,LD.xyz)/den;
+        if(t>0.0){
+          vec3 hp=p+r*t-LP;float u=dot(hp,LR);float vv=dot(hp,LU);float m;
+          if(SH.w<0.5) m=1.0-smoothstep(SH.y*0.82,SH.y*1.02,length(vec2(u,vv)));
+          else m=(1.0-smoothstep(SH.y*0.82,SH.y*1.02,abs(u)))*(1.0-smoothstep(SH.z*0.9,SH.z*1.02,abs(vv)));
+          if(m>0.0){
+            vec3 Lc=LP-p;float dc=length(Lc);vec3 lc=Lc/dc;
+            float bc=beamF(LD.xyz,LR,LU,BM,SH.w,-lc);
+            float shc=softShadow(p+n*0.0015,lc,dc,dc/max(SH.x,0.003));
+            float area=SH.w<0.5?PI*SH.y*SH.y:4.0*SH.y*SH.z;
+            col+=LC*(m*bc*shc*0.12*PI/area);}}}}
+  }
+  return col;}
+vec3 shadeWall(vec3 p){
+  vec3 alb=uWallAlb;
+  if(uP1.z>0.5){
+    float px=p.x/0.16;float pl=floor(px);float f=fract(px);
+    float hs=fract(sin(pl*12.9898+3.1)*43758.5453);
+    float grain=0.86+0.14*sin(p.y*48.0+hs*20.0+sin(p.y*7.0+pl*1.7)*3.0);
+    alb*=(0.8+0.4*hs)*grain;
+    alb*=mix(0.35,1.0,smoothstep(0.0,0.035,f)*(1.0-smoothstep(0.965,1.0,f)));}
+  vec3 E=uAmb;
+  for(int i=0;i<4;i++){
+    vec4 LD=uLDir[i];if(LD.w<=0.0) continue;
+    vec3 LP=uLPos[i];vec3 LR=uLRight[i];vec3 LU=uLUp[i];vec3 LC=uLCol[i];vec4 SH=uLShape[i];vec4 BM=uLBeam[i];
+    bool tube=SH.w>1.5;
+    for(int j=0;j<3;j++){
+      if(!tube&&j>0) break;
+      vec3 sp=LP;float w=1.0;
+      if(tube){sp+=LU*((float(j)-1.0)*SH.z*0.66);w=1.0/3.0;}
+      vec3 Lv=sp-p;float d2=dot(Lv,Lv);float dl=sqrt(d2);vec3 l=Lv/dl;
+      if(l.z<=0.0) continue;
+      float b=beamF(LD.xyz,LR,LU,BM,SH.w,-l);if(b<=0.0) continue;
+      float sh=softShadow(p+vec3(0.0,0.0,0.001),l,dl,dl/max(SH.x,0.003));
+      E+=LC*(b*w*l.z*sh/d2);}
+  }
+  return alb*E;}
+float probeLux(vec3 p,vec3 n){
+  float E=uAmbP;
+  for(int i=0;i<4;i++){
+    vec4 LD=uLDir[i];if(LD.w<=0.0) continue;
+    vec3 LP=uLPos[i];vec3 LR=uLRight[i];vec3 LU=uLUp[i];vec4 SH=uLShape[i];vec4 BM=uLBeam[i];
+    bool tube=SH.w>1.5;
+    for(int j=0;j<3;j++){
+      if(!tube&&j>0) break;
+      vec3 sp=LP;float w=1.0;
+      if(tube){sp+=LU*((float(j)-1.0)*SH.z*0.66);w=1.0/3.0;}
+      vec3 Lv=sp-p;float d2=dot(Lv,Lv);float dl=sqrt(d2);vec3 l=Lv/dl;
+      float NoL=dot(n,l);if(NoL<=0.0) continue;
+      float b=beamF(LD.xyz,LR,LU,BM,SH.w,-l);if(b<=0.0) continue;
+      float sh=softShadow(p+n*0.0015,l,dl,dl/max(SH.x,0.003));
+      E+=LD.w*b*w*NoL*sh/d2;}
+  }
+  return E;}
+vec4 probe(){
+  float idx=floor(gl_FragCoord.x);
+  vec3 tl=vec3(0.0);vec3 dl=vec3(0.0,0.0,1.0);float E=0.0;
+  if(idx<0.5){tl=vec3(-0.045,-0.03,0.068);dl=normalize(vec3(-0.6,0.0,0.8));}
+  else if(idx<1.5){tl=vec3(0.045,-0.03,0.068);dl=normalize(vec3(0.6,0.0,0.8));}
+  else if(idx<2.5){tl=vec3(-0.031,0.0105,0.086);}
+  else if(idx<3.5){tl=vec3(0.031,0.0105,0.086);}
+  else if(idx<4.5){tl=vec3(-0.03,0.046,0.08);dl=normalize(vec3(0.0,0.45,0.9));}
+  else if(idx<5.5){tl=vec3(0.03,0.046,0.08);dl=normalize(vec3(0.0,0.45,0.9));}
+  if(idx>5.5&&idx<6.5){E=probeLux(vec3(uSubj.x-0.30,0.07,uP1.y),vec3(0.0,0.0,1.0));}
+  else if(idx>6.5){E=probeLux(vec3(uSubj.x-0.30,-0.12,uP1.y),vec3(0.0,0.0,1.0));}
+  else{
+    vec3 wd=toWorldDir(dl);vec3 ro=toWorldDir(tl)+uSubj+wd*0.08;vec3 rd=-wd;
+    float t=0.0;bool hit=false;
+    for(int i=0;i<64;i++){float d=mapD(ro+rd*t);if(d<0.0002){hit=true;break;}t+=d*0.9;if(t>0.16) break;}
+    if(hit){vec3 p=ro+rd*t;E=probeLux(p,calcN(p));}}
+  float v=clamp((log2(max(E,1e-6))+8.0)/32.0,0.0,1.0);
+  float vi=floor(v*65535.0);float hi=floor(vi/256.0);float lo=vi-hi*256.0;
+  return vec4(hi/255.0,lo/255.0,0.0,1.0);}
+vec3 srgb(vec3 c){c=clamp(c,0.0,1.0);vec3 lo=12.92*c;vec3 hi=1.055*pow(c,vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
+void main(){
+  if(uP1.x>0.5){gl_FragColor=probe();return;}
+  vec2 uv=(gl_FragCoord.xy/uView.xy)*2.0-1.0;
+  vec3 rd=normalize(uCamFwd+uv.x*uView.z*uView.w*uCamRight+uv.y*uView.z*uCamUp);
+  vec3 ro=uCamPos;vec3 col;float t;
+  if(march(ro,rd,t)){vec3 p=ro+rd*t;vec3 n=calcN(p);vec3 q=toLocal(p);float mat=mapL(q).y;col=shadeBust(p,n,-rd,mat,q);}
+  else{float tw=(uP1.y-ro.z)/rd.z;vec3 p=ro+rd*tw;col=shadeWall(p);}
+  gl_FragColor=vec4(srgb(col),1.0);}
+`;
+const GW = 720, GH = 405;
+const cv = $('#gl');
+let gl = null, prog = null, bprog = null, U = {}, UB = {}, fbo = null, ftex = null, pfbo = null, ptex = null, glOK = false, lastScale = 1, blink = false;
+function glMsg(t) { const m = $('#glMsg'); m.hidden = false; m.textContent = t; }
+function mkShader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+function mkProg(vs, fs) {
+  const a = mkShader(gl.VERTEX_SHADER, vs), b = mkShader(gl.FRAGMENT_SHADER, fs); if (!a || !b) return null;
+  const p = gl.createProgram(); gl.attachShader(p, a); gl.attachShader(p, b); gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; } return p;
+}
+function mkTex(w, h) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+function mkFbo(t) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; }
+function initGL() {
+  try { gl = cv.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, alpha: false, depth: false, stencil: false }); } catch (e) { gl = null; }
+  if (!gl) { glMsg('呢部機開唔到 WebGL，3D 畫面用唔到。其他分頁、測光同燈位表照用得。請試吓用電腦嘅 Chrome 或者 Safari。'); return; }
+  prog = mkProg(VS, FS); bprog = mkProg(VS, BFS);
+  if (!prog || !bprog) { glMsg('3D 畫面啟動唔到（顯示卡唔支援）。其他功能照用得。'); gl = null; return; }
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  ftex = mkTex(GW, GH); fbo = mkFbo(ftex); ptex = mkTex(8, 1); pfbo = mkFbo(ptex);
+  ['uView', 'uP1', 'uYaw', 'uCamPos', 'uCamFwd', 'uCamRight', 'uCamUp', 'uCamLocal', 'uSubj', 'uBS', 'uWallAlb', 'uAmb', 'uAmbP', 'uLPos', 'uLDir', 'uLRight', 'uLUp', 'uLCol', 'uLShape', 'uLBeam'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  ['uTex', 'uScale', 'uAlert'].forEach(n => UB[n] = gl.getUniformLocation(bprog, n));
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; glMsg('3D 畫面暫停咗（顯示卡重設）。重新載入頁面就得。'); });
+  glOK = true;
+}
+function uploadScene() {
+  gl.useProgram(prog);
+  const k = kExpo(), wb = S.cam.wb, yaw = S.subj.yaw * D2R;
+  const pos = new Float32Array(12), dir = new Float32Array(16), rgt = new Float32Array(12), up = new Float32Array(12), col = new Float32Array(12), shp = new Float32Array(16), bm = new Float32Array(16);
+  let amb = [0, 0, 0], ambP = 0; const room = ROOMS[S.subj.room].v;
+  S.lights.forEach((l, i) => {
+    const I = I0(l); if (I <= 0) return;
+    const g = lgeo(l), bp = beamP(l), c = lcolor(l, wb);
+    pos.set(g.P, i * 3); dir.set([g.dir[0], g.dir[1], g.dir[2], I], i * 4); rgt.set(g.right, i * 3); up.set(g.up, i * 3);
+    col.set([c[0] * I * k, c[1] * I * k, c[2] * I * k], i * 3);
+    shp.set([bp.shadowR, bp.hy, bp.hz, bp.type], i * 4); bm.set([bp.cin, bp.cout, bp.barn, bp.exp], i * 4);
+    const dh = len(sub(g.P, HEAD)), e = room * I / (dh * dh);
+    amb = [amb[0] + c[0] * e * k, amb[1] + c[1] * e * k, amb[2] + c[2] * e * k]; ambP += e;
+  });
+  gl.uniform3fv(U.uLPos, pos); gl.uniform4fv(U.uLDir, dir); gl.uniform3fv(U.uLRight, rgt); gl.uniform3fv(U.uLUp, up);
+  gl.uniform3fv(U.uLCol, col); gl.uniform4fv(U.uLShape, shp); gl.uniform4fv(U.uLBeam, bm);
+  gl.uniform3fv(U.uAmb, amb); gl.uniform1f(U.uAmbP, ambP);
+  gl.uniform2f(U.uYaw, Math.cos(yaw), Math.sin(yaw));
+  gl.uniform3fv(U.uCamPos, CAM.pos); gl.uniform3fv(U.uCamFwd, CAM.fwd); gl.uniform3fv(U.uCamRight, CAM.right); gl.uniform3fv(U.uCamUp, CAM.up);
+  const q = sub(CAM.pos, HEAD); gl.uniform3f(U.uCamLocal, Math.cos(yaw) * q[0] - Math.sin(yaw) * q[2], q[1], Math.sin(yaw) * q[0] + Math.cos(yaw) * q[2]);
+  gl.uniform3fv(U.uSubj, HEAD); gl.uniform4f(U.uBS, HEAD[0], -0.16, -0.02, 0.42);
+  const t = TONES[S.subj.tone]; gl.uniform3fv(U.uWallAlb, t.alb);
+  return t.wood;
+}
+function drawQuad() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+function renderScene(scale) {
+  const w = Math.round(GW * scale), h = Math.round(GH * scale);
+  const wood = uploadScene();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h);
+  gl.uniform4f(U.uView, w, h, CAM.tanV, CAM.aspect);
+  gl.uniform4f(U.uP1, 0, -S.subj.wall, wood, S.subj.mat === 'plaster' ? 1 : 0);
+  drawQuad(); lastScale = scale;
+}
+function renderProbes() {
+  gl.useProgram(prog);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pfbo); gl.viewport(0, 0, 8, 1);
+  gl.uniform4f(U.uView, 8, 1, CAM.tanV, CAM.aspect);
+  gl.uniform4f(U.uP1, 1, -S.subj.wall, 0, S.subj.mat === 'plaster' ? 1 : 0);
+  drawQuad();
+  const px = new Uint8Array(32); gl.readPixels(0, 0, 8, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const out = []; for (let i = 0; i < 8; i++) { const v = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535; out.push(Math.pow(2, v * 32 - 8)); }
+  return out;
+}
+function blitOut() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, GW, GH); gl.useProgram(bprog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ftex); gl.uniform1i(UB.uTex, 0);
+  gl.uniform2f(UB.uScale, lastScale, lastScale); gl.uniform2f(UB.uAlert, S.cam.alert ? 1 : 0, blink ? 1 : 0);
+  drawQuad();
+}
+let histData = null;
+function readHist() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  const px = new Uint8Array(GW * GH * 4); gl.readPixels(0, 0, GW, GH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const bins = new Array(64).fill(0); let clip = 0; const n = GW * GH;
+  for (let i = 0; i < px.length; i += 4) { const y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; bins[Math.min(63, y >> 2)]++; if (Math.max(px[i], px[i + 1], px[i + 2]) >= 254) clip++; }
+  histData = { bins, clip: clip / n };
+}
+
+/* ================= render scheduling ================= */
+let pend = 0, raf = 0, fullT = 0;
+function invalidate(fast) {
+  if (!glOK) { afterFull(); return; }
+  pend = Math.max(pend, fast ? 1 : 2);
+  if (!raf) raf = requestAnimationFrame(frame);
+  clearTimeout(fullT);
+  if (fast) fullT = setTimeout(() => invalidate(false), 240);
+}
+function frame() {
+  raf = 0; const p = pend; pend = 0; if (!p || !glOK) return;
+  if (p === 2) { renderScene(1); blitOut(); probes = renderProbes(); readHist(); afterFull(); }
+  else { renderScene(0.5); blitOut(); quick(); }
+}
+function renderNowFull() { if (!glOK) return; renderScene(1); blitOut(); probes = renderProbes(); readHist(); }
+setInterval(() => { if (glOK && S.cam.alert) { blink = !blink; blitOut(); } }, 450);
+
+/* ================= HUD / tiles / mood ================= */
+function quick() { const m = measure(null); drawHUD(m); tilesCPU(m); }
+function afterFull() {
+  M = measure(glOK ? probes : null);
+  drawHUD(M); tilesCPU(M); tilesProbe(M); $('#mood').innerHTML = moodText(M);
+  drawHist(); updatePanels(); drawFalloff(); $('#plot').textContent = buildPlot();
+  document.body.dataset.ready = '1';
+}
+function drawHUD(m) {
+  const c = S.cam;
+  $('#hudTop').innerHTML = `<span>M</span><span>1/${c.sh}</span><span>F${c.f >= 10 ? c.f.toFixed(0) : c.f.toFixed(1)}</span><span>ISO ${c.iso}</span><span>${c.wb}K</span><span>1080 25p</span>${c.alert ? '<span>高光警告</span>' : ''}`;
+  const e = clamp(m.expo, -3.2, 3.2); $('#caret').style.left = ((e + 3) / 6 * 100) + '%';
+}
+function drawHist() {
+  const c = $('#hist'), x = c.getContext('2d'); x.clearRect(0, 0, 256, 112);
+  if (!histData) return;
+  const b = histData.bins, mx = Math.max(...b.slice(1, 63), 1);
+  x.fillStyle = 'rgba(244,243,248,.85)';
+  for (let i = 0; i < 64; i++) { const h = Math.min(1, b[i] / mx) * 100; x.fillRect(i * 4, 108 - h, 3.4, h); }
+  x.fillStyle = 'rgba(244,243,248,.35)'; x.fillRect(0, 108, 256, 2);
+  if (histData.clip > 0.004) { x.fillStyle = '#ff6b6b'; x.fillRect(250, 0, 6, 110); }
+}
+function tilesCPU(m) {
+  const N = meterN(m.Ecam);
+  $('#mMeter').textContent = fmtLux(m.Ecam) + ' lux';
+  $('#mMeterS').textContent = `建議 f/${snapF(N)}（ISO ${S.cam.iso}，1/${S.cam.sh}）`;
+  $('#mExpo').textContent = stopsTxt(m.expo);
+  $('#mExpoS').textContent = m.expo < -0.35 ? '偏暗' : (m.expo > 0.35 ? '偏光' : '準');
+  if (m.key) {
+    $('#mRatio').textContent = m.ratio.toFixed(1) + ' 級';
+    $('#mRatioS').textContent = `${Math.pow(2, m.ratio).toFixed(1)} : 1` + (m.fillOn ? '' : '（冇補光，暗位靠場地反光）');
+    const l = m.key.l, nm = l.fix === 'p60c' ? 'P60c 面板' : (l.fix === 'tube' ? '光管' : MODNAME[l.mod]);
+    $('#mSoft').textContent = m.soft.toFixed(2) + (m.soft >= 0.5 ? ' 軟' : (m.soft <= 0.2 ? ' 硬' : ' 中'));
+    $('#mSoftS').textContent = `${nm} ${Math.round(m.key.bp.src * 100)} cm ÷ ${m.key.d.toFixed(2)} m · 鼻影邊約 ${m.pen.toFixed(1)} cm`;
+    $('#mWarm').textContent = m.colored ? hueName(l.hue) + '色' : `${m.warm > 0 ? '+' : ''}${Math.round(m.warm)} mired`;
+    $('#mWarmS').textContent = m.colored ? `飽和度 ${l.sat}%` : (m.warm > 25 ? '暖' : (m.warm < -25 ? '冷' : '中性')) + `（燈 ${l.cct}K，白平衡 ${S.cam.wb}K）`;
+  } else {
+    ['mRatio', 'mSoft', 'mWarm'].forEach(id => $('#' + id).textContent = '—'); ['mRatioS', 'mSoftS', 'mWarmS'].forEach(id => $('#' + id).textContent = '冇主光');
+  }
+  const cs = m.catchers || [];
+  $('#mCatch').textContent = m.catch ? '有' : '冇';
+  $('#mCatchS').textContent = m.catch ? cs.map(l => l.role + (l.fix === 'p60c' ? ' 長方' : l.fix === 'tube' ? ' 長條' : l.mod === 'dome' ? ' 大圓' : ' 細點')).join('、') : '對眼冇反光';
+}
+function tilesProbe(m) {
+  if (m.bg === undefined) { ['mBg', 'mEye'].forEach(id => $('#' + id).textContent = '—'); return; }
+  $('#mBg').textContent = stopsTxt(m.bg);
+  $('#mBgS').textContent = m.bg < -2.5 ? '背景好暗，人跳出嚟' : (m.bg > 0.5 ? '背景比臉仲光' : (m.bg > -1 ? '人同背景差唔多' : '背景暗過臉'));
+  $('#mEye').textContent = Math.max(0, m.eye).toFixed(1) + ' 級';
+  $('#mEyeS').textContent = m.eye >= 2 ? '對眼睇唔清' : (m.eye >= 1 ? '眼窩有陰影' : '眼睇得清');
+}
+function moodText(m) {
+  if (!m.key) return '全部燈都熄咗。冇光就冇畫面。';
+  const l = m.key.l, a = Math.abs(l.az);
+  let dn, feel;
+  if (l.el <= -15) { dn = '底光'; feel = '由下面照上去，唔自然，帶嚇人、不安。'; }
+  else if (l.el >= 58) { dn = '頂光'; feel = '眼窩落陰影，似審問、權威或者疲倦。'; }
+  else if (a >= 120) { dn = '逆光'; feel = '臉前面暗，邊位有光，神秘、似剪影。'; }
+  else if (a >= 70) { dn = '側光'; feel = '一半光、一半暗，似內心掙扎。'; }
+  else if (a >= 20) { dn = '斜側光'; feel = '有立體感，人像最常用。'; }
+  else { dn = '正面光'; feel = '平、乾淨，似證件相或者新聞訪問。'; }
+  const q = m.soft >= 0.5 ? '軟光' : (m.soft <= 0.2 ? '硬光' : '半軟硬');
+  const temp = m.colored ? hueName(l.hue) + '色光' : (m.warm > 25 ? '暖' : (m.warm < -25 ? '冷' : '中性'));
+  const rp = m.ratio < 1.1 ? '暗位好淺，感覺開朗。' : (m.ratio < 2.6 ? '明暗分明。' : '暗位好深，低調、戲劇化。');
+  let extra = '';
+  if ((dn === '斜側光' || dn === '側光') && Math.abs(S.subj.yaw) >= 10) extra += (Math.sign(l.az) === Math.sign(S.subj.yaw)) ? ' 呢個係窄面光：光照住離鏡頭遠嗰邊，臉顯瘦、較戲劇。' : ' 呢個係闊面光：光照住近鏡頭嗰邊，臉顯闊、較開朗。';
+  if (m.expo < -0.7) extra += ' 成個畫面刻意偏暗。'; else if (m.expo > 1) extra += ' 偏光，高光可能爆。';
+  if (m.bg !== undefined && m.bg < -2.5) extra += ' 背景沉落去，人好突出。';
+  return `<b>${dn} · ${q} · ${temp}</b><br>${feel} ${rp}${extra}`;
+}
+
+/* ================= falloff chart (inverse square) ================= */
+function drawFalloff() {
+  const box = $('#falloffBox'), note = $('#falloffNote');
+  if (!box || ui.tab !== 'attributes') return;
+  const m = M; if (!m || !m.key) { box.innerHTML = '<p class="hint">開咗主光先有圖。</p>'; note.textContent = ''; return; }
+  const kk = m.key, g = kk.g;
+  const dF = kk.d, wallP = [HEAD[0] - 0.30, -0.02, -S.subj.wall], vw = sub(wallP, g.P), dW = len(vw), bW = beamAt(kk.bp, g, norm(vw));
+  const yW = bW > 0.02 ? Math.log2((bW / Math.max(kk.b, 1e-3)) * (dF / dW) * (dF / dW)) : -6;
+  const Wd = 600, Hd = 240, ml = 46, mr = 16, mt = 14, mb = 38, x0 = 0.3, x1 = 5, y0 = -6, y1 = 3;
+  const X = d => ml + (d - x0) / (x1 - x0) * (Wd - ml - mr), Y = s => mt + (y1 - s) / (y1 - y0) * (Hd - mt - mb);
+  let path = ''; for (let i = 0; i <= 120; i++) { const d = x0 + (x1 - x0) * i / 120, s = clamp(Math.log2((dF / d) * (dF / d)), y0 - 1, y1 + 1); path += (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(clamp(s, y0, y1)).toFixed(1); }
+  let grid = '';
+  [3, 2, 0, -2, -4, -6].forEach(s => { grid += `<line x1="${ml}" x2="${Wd - mr}" y1="${Y(s)}" y2="${Y(s)}" stroke="var(--line)" stroke-width="1"/><text x="${ml - 8}" y="${Y(s) + 4}" text-anchor="end" font-size="11" fill="var(--mut)" font-family="var(--mono)">${s > 0 ? '+' + s : s}</text>`; });
+  [0.5, 1, 2, 3, 4, 5].forEach(d => { grid += `<line x1="${X(d)}" x2="${X(d)}" y1="${Hd - mb}" y2="${Hd - mb + 4}" stroke="var(--mut)"/><text x="${X(d)}" y="${Hd - mb + 17}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="var(--mono)">${d}</text>`; });
+  const fx = X(dF), fy = Y(0), wx = X(clamp(dW, x0, x1)), wy = Y(clamp(yW, y0, y1));
+  box.innerHTML = `<svg class="chart" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="主光光量隨距離下降">
+    ${grid}
+    <text x="${(ml + Wd - mr) / 2}" y="${Hd - 4}" text-anchor="middle" font-size="11.5" fill="var(--mut)">離主光距離（米）</text>
+    <text x="12" y="${(mt + Hd - mb) / 2}" text-anchor="middle" font-size="11.5" fill="var(--mut)" transform="rotate(-90 12 ${(mt + Hd - mb) / 2})">對臉（級）</text>
+    <path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>
+    <line id="fxh" x1="0" x2="0" y1="${mt}" y2="${Hd - mb}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle cx="${fx}" cy="${fy}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>
+    <text x="${fx + 9}" y="${fy - 8}" font-size="12" fill="var(--fg)" font-weight="600">臉 ${dF.toFixed(2)} m</text>
+    <circle cx="${wx}" cy="${wy}" r="5" fill="var(--fg)" stroke="var(--card)" stroke-width="2"/>
+    <text x="${Math.min(wx + 9, Wd - 150)}" y="${wy + (wy < Hd / 2 ? 18 : -10)}" font-size="12" fill="var(--fg)">背景牆 ${dW.toFixed(2)} m · ${bW > 0.02 ? stopsTxt(yW) : '光束外'}</text>
+    <rect id="fhit" x="${ml}" y="${mt}" width="${Wd - ml - mr}" height="${Hd - mt - mb}" fill="transparent"/>
+  </svg><div class="tip" id="ftip" hidden></div>`;
+  note.textContent = `主光（${FIX[kk.l.fix].short}${FIX[kk.l.fix].bowens ? '＋' + MODNAME[kk.l.mod] : ''}）離臉 ${dF.toFixed(2)} m，離背景牆 ${dW.toFixed(2)} m。` + (bW > 0.02 ? `背景收到嘅光比臉少 ${Math.abs(yW).toFixed(1)} 級。人離背景愈遠，背景愈暗。` : '背景喺光束以外，只靠場地反光。');
+  const svg = box.querySelector('svg'), hit = $('#fhit', svg), tip = $('#ftip'), xh = $('#fxh', svg);
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * Wd / r.width;
+    const d = clamp(x0 + (sx - ml) / (Wd - ml - mr) * (x1 - x0), x0, x1), s = Math.log2((dF / d) * (dF / d));
+    xh.setAttribute('x1', X(d)); xh.setAttribute('x2', X(d)); xh.setAttribute('visibility', 'visible');
+    tip.hidden = false; tip.textContent = `${d.toFixed(2)} m · ${stopsTxt(s)} · 約 ${fmtLux(kk.I / (d * d))} lux`;
+    const px = (X(d) / Wd) * r.width; tip.style.left = Math.min(px + 10, r.width - 190) + 'px'; tip.style.top = '6px';
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
+}
+
+/* ================= top & side views ================= */
+const TV = { sc: 52, cx: 220, cy: 200, w: 440, h: 380 };
+const w2t = (x, z) => [TV.cx + (x - HEAD[0]) * TV.sc, TV.cy + z * TV.sc];
+function rgba(css, a) { const m = css.match(/\d+/g); return `rgba(${m[0]},${m[1]},${m[2]},${a})`; }
+function drawTop() {
+  const c = $('#top'), x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
+  x.fillStyle = '#0f0f15'; x.fillRect(0, 0, TV.w, TV.h);
+  x.font = '10px "JetBrains Mono", monospace';
+  x.strokeStyle = '#25243300'; x.setLineDash([3, 4]); x.strokeStyle = '#262535'; x.lineWidth = 1;
+  [1, 2, 3].forEach(r => { x.beginPath(); x.arc(TV.cx, TV.cy, r * TV.sc, 0, Math.PI * 2); x.stroke(); });
+  x.setLineDash([]); x.fillStyle = '#5c5974'; [1, 2, 3].forEach(r => x.fillText(r + ' m', TV.cx + r * TV.sc * 0.72 + 3, TV.cy + r * TV.sc * 0.69 + 10));
+  const wy = TV.cy - S.subj.wall * TV.sc;
+  x.fillStyle = S.subj.tone === 'wood' ? '#4a2f1f' : S.subj.tone === 'white' ? '#8d8b95' : S.subj.tone === 'black' ? '#1d1c24' : '#3b3a4c';
+  x.fillRect(0, wy - 6, 440, 6); x.fillStyle = '#a9a6bd'; x.fillText(`背景牆 · 離人 ${S.subj.wall.toFixed(2)} m`, 8, wy - 10);
+  const cam = w2t(0, 1.8), hf = Math.atan(CAM.tanV * CAM.aspect);
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); const L = (cam[1] - wy);
+  x.moveTo(cam[0], cam[1]); x.lineTo(cam[0] - Math.tan(hf) * L, wy); x.moveTo(cam[0], cam[1]); x.lineTo(cam[0] + Math.tan(hf) * L, wy); x.stroke();
+  x.fillStyle = '#4b4964'; x.fillRect(cam[0] - 11, cam[1] - 5, 22, 13); x.fillRect(cam[0] - 4, cam[1] - 9, 8, 5);
+  x.fillStyle = '#a9a6bd'; x.fillText('800D', cam[0] + 14, cam[1] + 5);
+  S.lights.forEach((l, i) => {
+    const g = lgeo(l), bp = beamP(l), p = w2t(g.P[0], g.P[2]), tt = w2t(g.T[0], g.T[2]);
+    const th = Math.atan2(tt[1] - p[1], tt[0] - p[0]), col = cssColor(l), a = l.on ? 1 : 0.28;
+    if (l.on && l.fix !== 'tube') {
+      const half = bp.half * D2R, Lb = 700;
+      x.fillStyle = rgba(col, 0.05 + 0.13 * l.power / 100);
+      x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] + Math.cos(th - half) * Lb, p[1] + Math.sin(th - half) * Lb); x.lineTo(p[0] + Math.cos(th + half) * Lb, p[1] + Math.sin(th + half) * Lb); x.closePath(); x.fill();
+    }
+    x.save(); x.translate(p[0], p[1]); x.rotate(th); x.globalAlpha = a;
+    x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 2;
+    if (l.fix === 'tube') {
+      if (l.tubeV) { x.beginPath(); x.arc(0, 0, 5, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(0, 0, 9, 0, Math.PI * 2); x.stroke(); }
+      else { x.lineWidth = 5; x.beginPath(); x.moveTo(0, -FIX.tube.len / 2 * TV.sc); x.lineTo(0, FIX.tube.len / 2 * TV.sc); x.stroke(); }
+    } else if (l.fix === 'p60c') { x.fillRect(-3, -0.1345 * TV.sc, 6, 0.269 * TV.sc); }
+    else if (l.mod === 'dome') { const R = 0.4425 * TV.sc; x.fillStyle = '#2e2d3c'; x.beginPath(); x.arc(0, 0, R, Math.PI / 2, Math.PI * 1.5); x.closePath(); x.fill(); x.lineWidth = 4; x.strokeStyle = col; x.beginPath(); x.moveTo(0, -R); x.lineTo(0, R); x.stroke(); }
+    else if (l.mod === 'fresnel') { x.fillStyle = '#3a394b'; x.fillRect(-14, -8, 14, 16); x.fillStyle = col; x.fillRect(-1, -8, 4, 16); if (l.barn) { x.strokeStyle = '#8a879d'; x.beginPath(); x.moveTo(3, -8); x.lineTo(11, -13); x.moveTo(3, 8); x.lineTo(11, 13); x.stroke(); } }
+    else { x.beginPath(); x.arc(-3, 0, 6, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#6d6a82'; x.beginPath(); x.arc(-3, 0, 10, -1.1, 1.1); x.stroke(); if (l.barn) { x.strokeStyle = '#8a879d'; x.beginPath(); x.moveTo(6, -9); x.lineTo(13, -14); x.moveTo(6, 9); x.lineTo(13, 14); x.stroke(); } }
+    x.restore();
+    const lp = [p[0] - Math.cos(th) * 22, p[1] - Math.sin(th) * 22];
+    x.globalAlpha = a; x.fillStyle = ROLE[l.role].color; x.beginPath(); x.arc(lp[0], lp[1], 10, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#111'; x.font = 'bold 10px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.fillText(l.role, lp[0], lp[1] + 3.5); x.textAlign = 'left'; x.font = '10px "JetBrains Mono", monospace';
+    x.globalAlpha = 1;
+    if (i === ui.sel) { x.strokeStyle = '#fff'; x.setLineDash([3, 3]); x.lineWidth = 1.5; x.beginPath(); x.arc(p[0], p[1], 19, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); }
+  });
+  const yaw = S.subj.yaw * D2R, hc = w2t(HEAD[0], 0);
+  x.save(); x.translate(hc[0], hc[1]); x.rotate(-yaw);
+  x.fillStyle = '#4a4860'; x.beginPath(); x.ellipse(0, 3, 13, 6.5, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#d9b49a'; x.beginPath(); x.arc(0, 0, 7.5, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.moveTo(-3, 6.5); x.lineTo(3, 6.5); x.lineTo(0, 11.5); x.closePath(); x.fill();
+  x.restore();
+  $('#topNote').textContent = `${S.lights[ui.sel].role} ${ROLE[S.lights[ui.sel].role].name}：${S.lights[ui.sel].az}° · ${S.lights[ui.sel].dist.toFixed(2)} m`;
+}
+const SV = { ox: 70, oy: 86, sc: 44, w: 440, h: 160 };
+function drawSide() {
+  const c = $('#side'), x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
+  x.fillStyle = '#0f0f15'; x.fillRect(0, 0, SV.w, SV.h);
+  const fy = SV.oy + 1.2 * SV.sc; x.fillStyle = '#26253a'; x.fillRect(0, fy, SV.w, 3);
+  x.font = '10px "JetBrains Mono", monospace'; x.fillStyle = '#6a6782'; x.fillText('地面（模特坐低，頭離地 1.2 m）', 8, fy + 13);
+  x.strokeStyle = '#3d3b52'; x.lineWidth = 6; x.beginPath(); x.moveTo(SV.ox - 2, SV.oy + 12); x.lineTo(SV.ox - 6, fy); x.stroke();
+  x.fillStyle = '#d9b49a'; x.beginPath(); x.arc(SV.ox, SV.oy, 9, 0, Math.PI * 2); x.fill();
+  const l = S.lights[ui.sel], el = l.el * D2R, hd = l.dist * Math.cos(el), v = l.dist * Math.sin(el);
+  const px = SV.ox + hd * SV.sc, py = SV.oy - v * SV.sc, col = cssColor(l);
+  x.strokeStyle = '#55536a'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py + 6); x.lineTo(px, fy); x.stroke();
+  x.beginPath(); x.moveTo(px - 12, fy); x.lineTo(px, fy - 10); x.lineTo(px + 12, fy); x.stroke();
+  x.setLineDash([3, 3]); x.strokeStyle = rgba(col, 0.6); x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.lineTo(SV.ox, SV.oy); x.stroke();
+  x.strokeStyle = '#3c3a50'; x.beginPath(); x.moveTo(SV.ox, SV.oy); x.lineTo(SV.ox + 3.6 * SV.sc, SV.oy); x.stroke(); x.setLineDash([]);
+  x.fillStyle = l.on ? col : '#55536a'; x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill();
+  x.fillStyle = ROLE[l.role].color; x.font = 'bold 10px "JetBrains Mono", monospace'; x.fillText(l.role, px + 10, py - 6);
+  const hgt = 1.2 + v;
+  x.font = '10px "JetBrains Mono", monospace'; x.fillStyle = '#a9a6bd';
+  x.fillText(`高 ${l.el}° · 燈頭離地 ${hgt.toFixed(1)} m`, Math.min(px + 12, 290), clamp(py + 4, 12, fy - 6));
+  $('#sideNote').textContent = hgt > 2.1 ? '要用 C-stand' : (hgt < 0.4 ? '燈喺地下' : '');
+}
+function evPos(c, ev, w, h) { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * w / r.width, (ev.clientY - r.top) * h / r.height]; }
+let drag = null;
+$('#top').addEventListener('pointerdown', ev => {
+  const p = evPos($('#top'), ev, TV.w, TV.h);
+  let best = -1, bd = 24;
+  S.lights.forEach((l, i) => { const g = lgeo(l), t = w2t(g.P[0], g.P[2]); const d = Math.hypot(t[0] - p[0], t[1] - p[1]); if (d < bd) { bd = d; best = i; } });
+  const wy = TV.cy - S.subj.wall * TV.sc, hc = w2t(HEAD[0], 0);
+  if (best >= 0) { drag = { kind: 'light', i: best }; ui.sel = best; }
+  else if (Math.abs(p[1] - wy) < 10) drag = { kind: 'wall' };
+  else if (Math.hypot(p[0] - hc[0], p[1] - hc[1]) < 18) drag = { kind: 'yaw' };
+  else return;
+  $('#top').setPointerCapture(ev.pointerId); $('#top').style.cursor = 'grabbing'; topMove(p);
+});
+$('#top').addEventListener('pointermove', ev => { if (drag) topMove(evPos($('#top'), ev, TV.w, TV.h)); });
+const endDrag = () => { if (drag) { drag = null; $('#top').style.cursor = 'grab'; $('#side').style.cursor = 'grab'; invalidate(false); } };
+['pointerup', 'pointercancel'].forEach(t => { $('#top').addEventListener(t, endDrag); $('#side').addEventListener(t, endDrag); });
+function topMove(p) {
+  if (!drag) return;
+  if (drag.kind === 'light') {
+    const l = S.lights[drag.i], dx = (p[0] - TV.cx) / TV.sc, dz = (p[1] - TV.cy) / TV.sc, hd = Math.hypot(dx, dz);
+    l.az = Math.round(Math.atan2(dx, dz) / D2R);
+    l.dist = Math.round(clamp(hd / Math.max(0.2, Math.cos(l.el * D2R)), 0.4, 3.5) * 20) / 20;
+  } else if (drag.kind === 'wall') { S.subj.wall = Math.round(clamp((TV.cy - p[1]) / TV.sc, 0.4, 3) * 20) / 20; }
+  else { const dx = p[0] - TV.cx, dz = p[1] - TV.cy; S.subj.yaw = Math.round(clamp(Math.atan2(dx, dz) / D2R, -45, 45)); }
+  changed(true);
+}
+$('#side').addEventListener('pointerdown', ev => { drag = { kind: 'side' }; $('#side').setPointerCapture(ev.pointerId); $('#side').style.cursor = 'grabbing'; sideMove(evPos($('#side'), ev, SV.w, SV.h)); });
+$('#side').addEventListener('pointermove', ev => { if (drag && drag.kind === 'side') sideMove(evPos($('#side'), ev, SV.w, SV.h)); });
+function sideMove(p) {
+  const l = S.lights[ui.sel]; const hd = Math.max(0.05, (p[0] - SV.ox) / SV.sc); let v = (SV.oy - p[1]) / SV.sc; v = Math.max(v, -1.05);
+  l.el = Math.round(clamp(Math.atan2(v, hd) / D2R, -60, 85)); l.dist = Math.round(clamp(Math.hypot(hd, v), 0.4, 3.5) * 20) / 20; changed(true);
+}
+$('#top').addEventListener('keydown', ev => {
+  const l = S.lights[ui.sel]; let used = true;
+  if (ev.key === 'ArrowLeft') l.az = ((l.az - 5 + 540) % 360) - 180; else if (ev.key === 'ArrowRight') l.az = ((l.az + 5 + 540) % 360) - 180;
+  else if (ev.key === 'ArrowUp') l.dist = clamp(+(l.dist - 0.1).toFixed(2), 0.4, 3.5); else if (ev.key === 'ArrowDown') l.dist = clamp(+(l.dist + 0.1).toFixed(2), 0.4, 3.5);
+  else if (ev.key === 'PageUp') l.el = clamp(l.el + 5, -60, 85); else if (ev.key === 'PageDown') l.el = clamp(l.el - 5, -60, 85); else used = false;
+  if (used) { ev.preventDefault(); changed(true); }
+});
+
+/* ================= controls ================= */
+function fillSelect(id, arr, fmt) { $(id).innerHTML = arr.map(v => `<option value="${v}">${fmt(v)}</option>`).join(''); }
+fillSelect('#cIso', ISOS, v => v); fillSelect('#cF', CAM_FS, v => 'f/' + v); fillSelect('#cSh', SHUTS, v => '1/' + v);
+const SL = { lAz: ['az', v => v + '°'], lEl: ['el', v => v + '°'], lDist: ['dist', v => (+v).toFixed(2) + ' m'], lPow: ['power', v => v + '%'], lCct: ['cct', v => v + 'K'], lHue: ['hue', v => v + '°'], lSat: ['sat', v => v + '%'], lZoom: ['zoom', v => Math.round(12 + 28 * v) + '°'], lBarnA: ['barnA', v => v + '°'] };
+function fixLabel(l) { const f = FIX[l.fix]; let s = f.short; if (f.bowens) s += '＋' + MODNAME[l.mod]; if (f.bowens && l.mod === 'fresnel') s += `（${Math.round(12 + 28 * l.zoom)}°）`; if (l.barn && f.bowens && l.mod !== 'dome') s += '＋barn door'; if (l.fix === 'tube') s += l.tubeV ? '（直放）' : '（橫放）'; return s; }
+function colorLabel(l) { let s = (FIX[l.fix].rgb && l.sat >= 10) ? `${hueName(l.hue)}色 ${l.sat}%` : l.cct + 'K'; if (l.gel === 'choc') s += '＋暖啡色紙'; return s; }
+function syncControls() {
+  const l = S.lights[ui.sel], f = FIX[l.fix];
+  l.cct = clamp(l.cct, f.cct[0], f.cct[1]);
+  if (!f.bowens) l.mod = 'bare';
+  $('#lOn').checked = l.on; $('#lFix').value = l.fix;
+  $('#modRow').hidden = !f.bowens;
+  $$('#lMod button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mod === l.mod)));
+  $('#barnRow').hidden = !(f.bowens && l.mod !== 'dome');
+  $('#lBarn').checked = !!l.barn;
+  $('#zoomRow').hidden = !(f.bowens && l.mod === 'fresnel');
+  $('#barnARow').hidden = !(f.bowens && l.mod !== 'dome' && l.barn);
+  $('#tubeRow').hidden = l.fix !== 'tube';
+  $$('#lTube button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === !!l.tubeV)));
+  $('#hueRow').hidden = !f.rgb; $('#satRow').hidden = !f.rgb;
+  $('#lCct').min = f.cct[0]; $('#lCct').max = f.cct[1];
+  for (const id in SL) { const [k, fm] = SL[id]; $('#' + id).value = l[k]; $('#' + id + 'O').textContent = fm(l[k]); }
+  $('#lGel').value = l.gel;
+  const I = onAxis(l);
+  $('#lNote').textContent = `${fixLabel(l)}：1 米約 ${fmtLux(I)} lux${isEstimate(l) ? '（估算）' : ''}。而家 ${l.dist.toFixed(2)} 米，${l.power}% 亮度，臉上最多約 ${fmtLux(I0({ ...l, on: true }) / (l.dist * l.dist))} lux。`;
+  const issues = kitCheck();
+  const kn = $('#kitNote'); kn.className = 'note' + (issues.length ? ' warn' : ''); kn.textContent = issues.length ? '⚠ ' + issues.join('；') : `✓ ${KITS[stage].name} 器材夠用`;
+  const c = S.cam; $('#cIso').value = c.iso; $('#cF').value = c.f; $('#cSh').value = c.sh; $('#cWb').value = c.wb; $('#cWbO').textContent = c.wb + 'K'; $('#cAlert').checked = !!c.alert;
+  const s = S.subj; $('#sYaw').value = s.yaw; $('#sYawO').textContent = s.yaw + '°'; $('#sWall').value = s.wall; $('#sWallO').textContent = s.wall.toFixed(2) + ' m';
+  $('#sTone').value = s.tone; $('#sMat').value = s.mat; $('#sRoom').value = s.room; $('#sStage').value = stage;
+  const ch = $('#chips'); ch.innerHTML = '';
+  S.lights.forEach((x, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (x.on ? '' : ' off'); b.setAttribute('aria-pressed', String(i === ui.sel));
+    b.innerHTML = `<span class="dot" style="background:${x.on ? cssColor(x) : 'transparent'};border-color:${ROLE[x.role].color}"></span><b>${x.role}</b> ${ROLE[x.role].name} · ${FIX[x.fix].short}${x.on ? '' : '（熄）'}`;
+    b.onclick = () => { ui.sel = i; changed(false); }; ch.appendChild(b);
+  });
+}
+function kitCheck() {
+  const used = {}, mods = {}, k = KITS[stage], out = [];
+  S.lights.forEach(l => { if (!l.on) return; used[l.fix] = (used[l.fix] || 0) + 1; if (FIX[l.fix].bowens && l.mod !== 'bare') mods[l.mod] = (mods[l.mod] || 0) + 1; });
+  for (const f in used) if (used[f] > (k.f[f] || 0)) out.push(`${FIX[f].short} 用咗 ${used[f]} 支，${k.name}得 ${k.f[f] || 0} 支`);
+  for (const m in mods) if (mods[m] > (k.m[m] || 0)) out.push(`${MODNAME[m]} 用咗 ${mods[m]} 個，${k.name}得 ${k.m[m] || 0} 個`);
+  return out;
+}
+function changed(fast) { syncControls(); drawTop(); drawSide(); quick(); invalidate(fast); }
+Object.keys(SL).forEach(id => $('#' + id).addEventListener('input', e => { const l = S.lights[ui.sel]; l[SL[id][0]] = +e.target.value; changed(true); }));
+$('#lOn').addEventListener('change', e => { S.lights[ui.sel].on = e.target.checked; changed(false); });
+$('#lFix').addEventListener('change', e => { const l = S.lights[ui.sel]; l.fix = e.target.value; if (!FIX[l.fix].bowens) { l.mod = 'bare'; l.barn = false; } if (!FIX[l.fix].rgb) l.sat = 0; changed(false); });
+$('#lMod').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const l = S.lights[ui.sel]; l.mod = b.dataset.mod; if (l.mod === 'dome') l.barn = false; changed(false); });
+$('#lTube').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lights[ui.sel].tubeV = b.dataset.v === '1'; changed(false); });
+$('#lBarn').addEventListener('change', e => { S.lights[ui.sel].barn = e.target.checked; changed(false); });
+$('#lGel').addEventListener('change', e => { S.lights[ui.sel].gel = e.target.value; changed(false); });
+$('#cIso').addEventListener('change', e => { S.cam.iso = +e.target.value; changed(false); });
+$('#cF').addEventListener('change', e => { S.cam.f = +e.target.value; changed(false); });
+$('#cSh').addEventListener('change', e => { S.cam.sh = +e.target.value; changed(false); });
+$('#cWb').addEventListener('input', e => { S.cam.wb = +e.target.value; changed(true); });
+$('#cAlert').addEventListener('change', e => { S.cam.alert = e.target.checked; blink = false; changed(false); });
+$('#cMeter').addEventListener('click', () => { setExposure(0); changed(false); });
+$('#sYaw').addEventListener('input', e => { S.subj.yaw = +e.target.value; changed(true); });
+$('#sWall').addEventListener('input', e => { S.subj.wall = +e.target.value; changed(true); });
+$('#sTone').addEventListener('change', e => { S.subj.tone = e.target.value; changed(false); });
+$('#sMat').addEventListener('change', e => { S.subj.mat = e.target.value; changed(false); });
+$('#sRoom').addEventListener('change', e => { S.subj.room = e.target.value; changed(false); });
+$('#sStage').addEventListener('change', e => { stage = e.target.value; changed(false); });
+$('#fsBtn').addEventListener('click', () => { const m = $('#monitor'); if (document.fullscreenElement) document.exitFullscreen(); else if (m.requestFullscreen) m.requestFullscreen().catch(() => {}); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); });
+
+/* ================= setups ================= */
+function load(s, keepSel) { S = clone(s); if (!keepSel) ui.sel = 0; changed(false); }
+const single = () => mk(s => { s.lights[1].on = false; s.lights[2].on = false; s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); });
+function singleMetered(fn) { const s = single(); if (fn) fn(s); const keep = S; S = s; setExposure(0); const out = S; S = keep; return out; }
+function meteredFrom(base, after, stops) { const keep = S; S = clone(base); setExposure(stops || 0); if (after) after(S); const out = S; S = keep; return out; }
+
+/* ---- lesson 1: experiments ---- */
+const EXPS = [
+  { id: 'dir', t: '1 方向', p: '光由邊度嚟，決定陰影落喺邊。', q: '光由正上面照落嚟，邊度最暗？', o: ['額頭', '眼窩', '下巴'], a: 1,
+    why: '眼窩。眉骨擋住光，眼窩落晒陰影，眼神光都冇埋。第 2 堂《教父》會再見到。',
+    acts: [['正面', [0, 10]], ['45° 高位', [45, 40]], ['側光', [90, 10]], ['頂光', [0, 75]], ['底光', [0, -40]], ['逆光', [165, 25]]].map(([n, v]) => [n, () => dirSet(v[0], v[1])]).concat([['闊面光', () => broad(true)], ['窄面光', () => broad(false)]]), show: () => dirSet(0, 75) },
+  { id: 'soft', t: '2 軟硬', p: '光源睇落愈大（相對距離），影邊愈軟。', q: '同一個 Dome 由 1 m 拉遠到 3 m，影會？', o: ['變軟', '變硬', '唔變'], a: 1,
+    why: '變硬。Dome 冇變細，但喺 3 m 睇落細咗：89 cm ÷ 3 m ≈ 0.3，比 1 m 時嘅 0.9 細三倍。光量亦少咗大約 3 級，要重新測光。',
+    acts: [['裸燈 1.2 m', () => softSet('bare', 1.2)], ['Fresnel 1.2 m', () => softSet('fresnel', 1.2)], ['Dome 1.2 m', () => softSet('dome', 1.2)], ['Dome 0.7 m', () => softSet('dome', 0.7)], ['Dome 3 m', () => softSet('dome', 3)]], show: () => softSet('dome', 3) },
+  { id: 'col', t: '3 顏色', p: '冷定暖，睇燈嘅色溫同相機白平衡差幾多。', q: '燈 3200K、相機白平衡 5600K，畫面偏咩色？', o: ['偏橙', '偏藍', '冇變'], a: 0,
+    why: '偏橙。相機以為光係 5600K，3200K 嘅光就顯得橙。白平衡調返 3200K 就正常。所以「暖」唔係睇燈，係睇燈同白平衡嘅差。',
+    acts: [['燈 3200K · 白平衡 5600K', () => colSet('a')], ['燈 3200K · 白平衡 3200K', () => colSet('b')], ['暖主光＋冷輪廓', () => colSet('c')], ['藍主光＋橙輪廓（300c、P60c）', () => colSet('d')]], show: () => colSet('a') },
+  { id: 'int', t: '4 強度', p: '距離加倍，光量剩四分之一（少 2 級）。', q: '燈由 1 m 拉到 2 m（相機設定唔變），光量剩幾多？', o: ['一半', '四分之一', '三分之一'], a: 1,
+    why: '四分之一，即係少 2 級。所以移燈比轉亮度更快改變光暗；人離背景遠啲，背景就暗啲。',
+    acts: [['燈 1 m（測好光）', () => intSet('d1')], ['燈拉到 2 m', () => intSet('d2')], ['人貼背景 0.5 m', () => intSet('w05')], ['人離背景 2.5 m', () => intSet('w25')]], show: () => intSet('d2') }
+];
+function dirSet(az, el) { const s = singleMetered(); s.lights[0].az = az; s.lights[0].el = el; ui.ctx = '四屬性：方向'; load(s); }
+function broad(isBroad) { const s = singleMetered(x => { x.subj.yaw = -25; x.lights[0].az = isBroad ? 45 : -45; x.lights[0].el = 30; }); ui.ctx = isBroad ? '四屬性：闊面光' : '四屬性：窄面光'; load(s); }
+function softSet(mod, d) { const s = singleMetered(x => { x.lights[0].mod = mod; x.lights[0].dist = d; x.lights[0].zoom = 0.7; }); ui.ctx = `四屬性：軟硬（${MODNAME[mod]} ${d} m）`; load(s); }
+function colSet(k) {
+  const s = singleMetered(x => {
+    const K = x.lights[0];
+    if (k === 'a') { K.cct = 3200; x.cam.wb = 5600; }
+    if (k === 'b') { K.cct = 3200; x.cam.wb = 3200; }
+    if (k === 'c') { K.cct = 3200; x.cam.wb = 4300; x.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.3, 70, 6500); }
+    if (k === 'd') { K.hue = 215; K.sat = 80; K.power = 100; x.cam.wb = 5600; x.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.2, 90, 5600, { hue: 28, sat: 90 }); }
+  });
+  ui.ctx = '四屬性：顏色'; load(s);
+}
+function intSet(k) {
+  const base = single(); base.lights[0].dist = 1.0; base.subj.wall = 1.2;
+  const s = meteredFrom(base, x => { if (k === 'd2') x.lights[0].dist = 2.0; if (k === 'w05') x.subj.wall = 0.5; if (k === 'w25') x.subj.wall = 2.5; });
+  ui.ctx = '四屬性：強度'; load(s);
+}
+function buildExps() {
+  $('#exps').innerHTML = EXPS.map(e => `<div class="card exp" data-id="${e.id}"><h3>${e.t}</h3><p class="hint">${e.p}</p><p class="q">先估：${e.q}</p><div class="opts">${e.o.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div><p class="why" hidden></p><div class="btns">${e.acts.map((a, i) => `<button type="button" class="btn" data-a="${i}">${a[0]}</button>`).join('')}</div></div>`).join('');
+  $$('#exps .exp').forEach(card => {
+    const e = EXPS.find(x => x.id === card.dataset.id);
+    card.addEventListener('click', ev => {
+      const o = ev.target.closest('.opt'), a = ev.target.closest('[data-a]');
+      if (o) { const i = +o.dataset.i; $$('.opt', card).forEach(b => { b.classList.remove('right', 'wrong'); if (+b.dataset.i === e.a) b.classList.add('right'); }); if (i !== e.a) o.classList.add('wrong'); const w = $('.why', card); w.hidden = false; w.textContent = (i === e.a ? '啱！' : '再諗吓。') + e.why; e.show(); }
+      if (a) e.acts[+a.dataset.a][1]();
+    });
+  });
+}
+
+/* ---- lesson 1: five steps ---- */
+const between = (v, a, b) => v >= a && v <= b;
+const onCount = () => S.lights.filter(l => l.on && l.power > 0).length;
+const stepRef = [
+  () => mk(s => { s.lights[1].on = false; s.lights[2].on = false; s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); }),
+  () => mk(s => { s.lights[2].on = false; s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); s.lights[1] = mkL('F', '200x', 'dome', -45, 8, 1.6, 40, 5600); }),
+  () => mk(s => { s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); s.lights[1] = mkL('F', '200x', 'dome', -45, 8, 1.6, 40, 5600); s.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.4, 70, 5600); }),
+  hi => mk(s => { s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); s.lights[1] = mkL('F', '200x', 'dome', -45, 8, hi ? 1.1 : 1.6, hi ? 100 : 40, 5600, { on: !!hi }); s.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.4, 70, 5600); }),
+  () => mk(s => { s.lights[3].on = false; s.lights[0] = mkL('K', '300c', 'dome', 45, 35, 1.2, 70, 5600); s.lights[1] = mkL('F', '200x', 'dome', -45, 8, 1.6, 40, 5600); s.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.4, 80, 3200); s.cam.wb = 5600; })
+];
+const K_ = () => S.lights[0], F_ = () => S.lights[1], B_ = () => S.lights[2];
+const lit = l => l.on && l.power > 0;
+const STEPS = [
+  { n: '只開主光', d: 'K 用 Dome，喺斜側 45° 左右、高過眼。其他燈全部熄。拍一張。',
+    c: [['只有主光開', () => onCount() === 1 && lit(K_())], ['主光喺斜側（30°–60°）', () => between(Math.abs(K_().az), 30, 60)], ['主光高過眼（20°–50°）', () => between(K_().el, 20, 50)]] },
+  { n: '加補光', d: 'F 放喺主光對面、近相機，調到明暗比約 2 級（4:1）。',
+    c: [['補光開咗', () => lit(F_())], ['補光喺主光對面', () => lit(F_()) && Math.sign(F_().az) !== Math.sign(K_().az) && Math.abs(F_().az) <= 70], ['明暗比 1.6–2.4 級', m => between(m.ratio, 1.6, 2.4)]] },
+  { n: '加輪廓光', d: 'B 放喺人後面、高過個頭，照住頭髮同膊頭，令人同背景分開。',
+    c: [['輪廓光開咗', () => lit(B_())], ['喺人後面（120° 以上）', () => Math.abs(B_().az) >= 120], ['高過個頭（20° 以上）', () => B_().el >= 20]] },
+  { n: '高調同低調', d: '補光加強到明暗比 1.2 級或以下，拍一張（高調）；再熄補光，明暗比 3 級或以上，拍一張（低調）。',
+    c: [['高調：明暗比 ≤ 1.2 級（已拍）', () => ui.did.high], ['低調：明暗比 ≥ 3 級（已拍）', () => ui.did.low]] },
+  { n: '改色溫', d: '主光 5600K，輪廓光轉做 3200K，相機白平衡 5600K。頭髮邊會變暖。',
+    c: [['主光 5000–6000K', () => between(K_().cct, 5000, 6000)], ['輪廓光 3600K 或以下', () => lit(B_()) && B_().cct <= 3600], ['白平衡 5600K', () => S.cam.wb === 5600]] }
+];
+function buildSteps() {
+  $('#steps').innerHTML = STEPS.map((s, i) => `<li><button type="button" class="step${ui.steps[i] ? ' done' : ''}" aria-pressed="${i === ui.step}" data-i="${i}"><span class="num">${ui.steps[i] ? '✓' : i + 1}</span><span><b>${s.n}</b><br><span class="hint">${s.d}</span></span></button></li>`).join('');
+  $$('#steps .step').forEach(b => b.onclick = () => { ui.step = +b.dataset.i; buildSteps(); updatePanels(); });
+}
+function renderChecks(list, m) {
+  let all = true;
+  const html = list.map(([t, f]) => { let ok = false; try { ok = !!f(m); } catch (e) { ok = false; } if (!ok) all = false; return `<li><span class="${ok ? 'y' : 'n'}">${ok ? '✓' : '✗'}</span><span>${t}</span></li>`; }).join('');
+  return { html: `<ul class="checks">${html}</ul>`, all };
+}
+function updateSteps() {
+  const i = ui.step, s = STEPS[i], r = renderChecks(s.c, M || measure(null));
+  const extra = i === 3 ? `<p class="hint">而家明暗比：${M ? M.ratio.toFixed(1) : '—'} 級</p>` : '';
+  const demo = i === 3 ? `<button type="button" class="btn" id="stDemoHi">示範：高調</button><button type="button" class="btn" id="stDemoLo">示範：低調</button>` : `<button type="button" class="btn" id="stDemo">示範燈位</button>`;
+  $('#stepBox').innerHTML = `<h3>第 ${i + 1} 步：${s.n}</h3><p class="hint" style="margin:2px 0 8px">${s.d}</p>${r.html}${extra}${r.all && i !== 3 ? '<p class="pass" style="margin-top:6px">條件全部夾到。</p>' : ''}<div class="btns" style="margin-top:10px">${demo}<button type="button" class="btn pri" id="stSnap">完成，拍低</button></div>`;
+  const ld = s2 => { ui.ctx = `三點布光 第 ${i + 1} 步`; load(meteredFrom(s2, null, 0)); };
+  if ($('#stDemo')) $('#stDemo').onclick = () => ld(stepRef[i]());
+  if ($('#stDemoHi')) $('#stDemoHi').onclick = () => ld(stepRef[3](true));
+  if ($('#stDemoLo')) $('#stDemoLo').onclick = () => ld(stepRef[3](false));
+  $('#stSnap').onclick = () => {
+    const m = M || measure(null);
+    if (i === 3) { if (m.ratio <= 1.2) ui.did.high = true; if (m.ratio >= 3) ui.did.low = true; }
+    snap(`第 ${i + 1} 步 · ${s.n}`);
+    const ok = renderChecks(s.c, m).all; if (ok) ui.steps[i] = true;
+    buildSteps(); updatePanels();
+  };
+}
+
+/* ---- lesson 2: emotion cards ---- */
+const keyL = m => m.key ? m.key.l : null;
+const hard = m => m.key && m.soft <= 0.2;
+const CARDS = [
+  { n: '親切介紹', d: '人物訪問開場：開朗、似朋友。', hint: '用 Dome 做主光，補光開強啲；色溫比白平衡低少少。',
+    c: [['明暗比 ≤ 1.3 級', m => m.ratio <= 1.3], ['主光柔（軟硬指數 ≥ 0.5）', m => m.key && m.soft >= 0.5], ['對眼有眼神光', m => m.catch], ['略暖（主光比白平衡暖 10–90 mired）', m => between(m.warm, 10, 90)], ['曝光準（−0.5 至 +0.7 級）', m => between(m.expo, -0.5, 0.7)]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'dome', 30, 25, 1.0, 60, 4800); s.lights[1] = mkL('F', '200x', 'dome', -40, 5, 1.2, 70, 4800); s.lights[2] = mkL('B', 'p60c', 'bare', 150, 40, 1.4, 50, 4800); s.subj.tone = 'white'; }), null, 0) },
+  { n: '審問室', d: '一個人坐喺度，頭頂一盞硬光，四周好黑。', hint: 'Fresnel＋barn door 由頭頂照落；唔開補光；白平衡調高少少令畫面偏冷。',
+    c: [['主光喺頭頂（高度 ≥ 55°）', m => keyL(m) && keyL(m).el >= 55], ['主光硬（裸燈或 Fresnel）', hard], ['冇補光（明暗比 ≥ 3 級）', m => m.ratio >= 3], ['偏冷（≤ −10 mired）', m => m.warm <= -10], ['背景好暗（比臉暗 2.5 級以上）', m => m.bg !== undefined && m.bg <= -2.5]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'fresnel', 5, 65, 1.0, 30, 6000, { zoom: 0.3, barn: true, barnA: 20 }); s.lights[1].on = false; s.lights[2].on = false; s.cam.wb = 5200; s.subj.room = 'black'; }), null, 0) },
+  { n: '孤獨', d: '半邊臉埋喺黑暗，背景冇嘢。', hint: '主光放 90° 側面；熄補光；人離背景遠啲；色溫高過白平衡。',
+    c: [['側光（主光 70°–110°）', m => keyL(m) && between(Math.abs(keyL(m).az), 70, 110)], ['明暗比 ≥ 3 級', m => m.ratio >= 3], ['背景比臉暗 2 級以上', m => m.bg !== undefined && m.bg <= -2], ['偏冷（≤ −15 mired）', m => m.warm <= -15]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'dome', 95, 15, 1.0, 60, 6500); s.lights[1].on = false; s.lights[2].on = false; s.subj.wall = 2.6; s.subj.room = 'black'; }), null, 0) },
+  { n: '浪漫', d: '暖、柔，頭髮邊有一圈光。', hint: '主光同補光都用 3200K，白平衡 4800K；輪廓光再暖啲。',
+    c: [['主光暖（≥ +60 mired）', m => m.warm >= 60], ['主光柔（≥ 0.5）', m => m.key && m.soft >= 0.5], ['有輪廓光（後面 120° 以上）', () => S.lights.some(l => lit(l) && Math.abs(l.az) >= 120 && l.role !== 'BG')], ['明暗比 1–2.2 級', m => between(m.ratio, 1, 2.2)]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'dome', 35, 25, 1.1, 55, 3200); s.lights[1] = mkL('F', '200x', 'dome', -45, 5, 1.6, 35, 3200); s.lights[2] = mkL('B', 'p60c', 'bare', 155, 45, 1.3, 70, 2700); s.cam.wb = 4800; }), null, 0) },
+  { n: '霓虹夜', d: '香港夜景：兩種顏色夾住張臉。', hint: '兩支 300c 一邊一色（例如洋紅同青）；冇白光補光；曝光暗少少。',
+    c: [['兩盞或以上有色光（飽和度 ≥ 50%）', m => m.coloredLights.length >= 2], ['兩色色相相差 100° 以上', m => { const c = m.coloredLights; if (c.length < 2) return false; let d = Math.abs(c[0].hue - c[1].hue); d = Math.min(d, 360 - d); return d >= 100; }], ['一邊一色（方位相反）', m => { const c = m.coloredLights; return c.length >= 2 && Math.sign(c[0].az) !== Math.sign(c[1].az); }], ['整體偏暗（曝光 ≤ 0 級）', m => m.expo <= 0.05]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'bare', 70, 10, 1.1, 80, 5600, { hue: 320, sat: 90 }); s.lights[1] = mkL('F', '300c', 'bare', -75, 10, 1.3, 70, 5600, { hue: 190, sat: 90 }); s.lights[2].on = false; s.subj.tone = 'black'; s.subj.room = 'black'; }), null, -0.7) },
+  { n: '恐怖屋', d: '手電筒由下面照上嚟。', hint: '裸燈放低，由下面向上照；熄晒其他燈。',
+    c: [['主光由下面（高度 ≤ −15°）', m => keyL(m) && keyL(m).el <= -15], ['主光硬', hard], ['明暗比 ≥ 2.5 級', m => m.ratio >= 2.5], ['背景暗（比臉暗 2 級以上）', m => m.bg !== undefined && m.bg <= -2]],
+    ref: () => meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'bare', 0, -45, 0.8, 30, 5600); s.lights[1].on = false; s.lights[2].on = false; s.subj.room = 'black'; }), null, 0) },
+  { n: '教父書房', d: '致敬《教父》：頂光、冇補光、對眼睇唔到。', hint: 'Fresnel＋barn door 由頭頂；熄補光；故意欠曝 1 級；白平衡高過燈。',
+    c: [['頂光（主光高度 ≥ 60°）', m => keyL(m) && keyL(m).el >= 60], ['冇補光（F 熄咗）', () => !lit(F_())], ['眼窩比眉骨暗 2 級以上', m => m.eye !== undefined && m.eye >= 2], ['刻意欠曝（≤ −0.7 級）', m => m.expo <= -0.7], ['偏暖（≥ +20 mired）', m => m.warm >= 20]],
+    ref: () => office() }
+];
+function office() { return meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'fresnel', 0, 70, 1.1, 25, 3200, { zoom: 0.5, barn: true, barnA: 24 }); s.lights[1].on = false; s.lights[2].on = false; s.cam.wb = 4300; s.subj.tone = 'wood'; s.subj.room = 'black'; s.subj.yaw = -15; }), null, -1); }
+function buildCards() {
+  $('#cards').innerHTML = CARDS.map((c, i) => `<button type="button" class="ecard" data-i="${i}" aria-pressed="${i === ui.card}"><b>${c.n}</b><small>${c.d}</small></button>`).join('');
+  $$('#cards .ecard').forEach(b => b.onclick = () => { ui.card = +b.dataset.i; buildCards(); updatePanels(); });
+}
+$('#drawCard').addEventListener('click', () => {
+  let i = ui.card; while (CARDS.length > 1 && i === ui.card) i = Math.floor(Math.random() * CARDS.length);
+  ui.card = i; buildCards(); const el = $(`#cards .ecard[data-i="${i}"]`); if (el) { el.classList.add('flip'); el.focus(); }
+  ui.ctx = '情緒卡「' + CARDS[i].n + '」'; load(meteredFrom(baseSetup(), null, 0)); updatePanels();
+});
+function updateCards() {
+  const c = CARDS[ui.card], r = renderChecks(c.c, M || measure(null));
+  $('#cardBox').innerHTML = `<div class="eyebrow">情緒卡</div><h3 style="font-size:18px">${c.n}</h3><p class="hint" style="margin:2px 0 8px">${c.d}</p>${r.html}${r.all ? '<p class="pass" style="margin-top:6px">全部打 ✓，可以落場拍 10 秒。</p>' : ''}<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">提示</summary><p class="mini" style="margin-top:4px">${c.hint}</p></details><div class="btns" style="margin-top:10px"><button type="button" class="btn" id="cdRef">參考燈位（老師用）</button><button type="button" class="btn" id="cdReset">由基本三點開始</button><button type="button" class="btn pri" id="cdSnap">拍低</button></div>`;
+  $('#cdRef').onclick = () => { ui.ctx = '情緒卡「' + c.n + '」參考'; load(c.ref()); };
+  $('#cdReset').onclick = () => { ui.ctx = '情緒卡「' + c.n + '」'; load(meteredFrom(baseSetup(), null, 0)); };
+  $('#cdSnap').onclick = () => snap('情緒卡 · ' + c.n);
+}
+
+/* ---- lesson 2: The Godfather ---- */
+function wedding() { return meteredFrom(mk(s => { s.lights[0] = mkL('K', '300c', 'dome', 35, 40, 1.4, 100, 4300, { gel: 'choc' }); s.lights[1] = mkL('F', '200x', 'dome', -45, 10, 2.0, 60, 4300); s.lights[2] = mkL('B', 'p60c', 'bare', 150, 45, 1.5, 70, 3200); s.subj.tone = 'white'; s.subj.room = 'class'; s.subj.yaw = -15; }), null, 0.3); }
+function michael(t) {
+  const fres = t >= 0.5;
+  return meteredFrom(mk(s => {
+    s.lights[0] = mkL('K', '300c', fres ? 'fresnel' : 'dome', Math.round(lerp(30, 75, t)), Math.round(lerp(25, 55, t)), 1.2, fres ? 30 : 70, Math.round(lerp(4300, 3600, t) / 100) * 100, { zoom: 0.6, barn: fres, barnA: 25 });
+    s.lights[1] = mkL('F', '200x', 'dome', -40, 8, 1.5, Math.round(lerp(55, 0, t)), 4300, { on: t < 0.95 });
+    s.lights[2].on = false; s.cam.wb = 4300; s.subj.room = t >= 0.66 ? 'black' : 'class'; s.subj.yaw = -15;
+  }), null, lerp(0, -1, t));
+}
+const GF = {
+  office: { n: '書房（開場）', q: '估吓：書房場面嘅主光喺邊？', o: ['正面', '頭頂', '側面'], a: 1,
+    facts: [['Willis 用頂光，Brando 對眼幾乎睇唔到。', 'NYFA、Gurney Journey'], ['Willis 話頂光係為咗襯 Brando 嘅化妝；觀眾見到一個神秘、意圖唔明嘅人。', 'Gurney Journey'], ['Willis 通常用上面或者側面嘅硬光，另一邊唔補光。', 'No Film School'], ['全片刻意欠曝，做出偏黃嘅色調。', 'Wikipedia']],
+    rig: '舞台 B：300c＋Fresnel＋barn door 由頭頂照落，補光熄，用黑布或黑旗擋走反光，相機欠曝 1 級。', ask: '睇唔到佢對眼，你覺得佢諗緊咩？試吓開補光，邊樣會變？', set: office,
+    c: CARDS[6].c },
+  wedding: { n: '婚禮（戶外日景）', q: '估吓：同書房比，婚禮場面會？', o: ['一樣咁暗', '光猛好多', '偏藍'], a: 1,
+    facts: [['開場將光猛嘅婚禮同昏暗嘅書房對照。', 'NYFA'], ['Willis 想婚禮有 sepia（啡黃）色調，搵唔到合用嘅鏡頭濾鏡，於是用有色膠片打光；剩低嘅色紙後來成為 Rosco Chocolate 色紙嘅基礎。', 'Rosco'], ['Willis 刻意安排光同暗嘅場面交替出現。', 'Wikipedia']],
+    rig: '舞台 A：300c＋Dome 加暖啡色紙做主光，200x S 補光，P60c 輪廓光；白色背景，人唔好離背景太遠。', ask: '同書房擺埋一齊睇，邊個空間令你覺得安全？點解？', set: wedding,
+    c: [['主光柔（≥ 0.5）', m => m.key && m.soft >= 0.5], ['偏暖（≥ +40 mired）', m => m.warm >= 40], ['夠光（曝光 ≥ −0.3 級）', m => m.expo >= -0.3], ['有補光（明暗比 ≤ 1.5 級）', m => m.ratio <= 1.5], ['背景光猛（比臉暗唔夠 1 級）', m => m.bg !== undefined && m.bg >= -1], ['對眼有眼神光', m => m.catch]] },
+  michael: { n: 'Michael 慢慢入暗', q: '估吓：Michael 愈行愈深，佢塊臉嘅光會點變？', o: ['愈來愈光', '愈來愈少', '唔變'], a: 1,
+    facts: [['Michael 一步步做選擇、行入黑社會，Willis 就將佢面上嘅光逐步拎走。', 'No Film School'], ['Willis 用陰影同低光表達人物心理變化。', 'Wikipedia'], ['片廠高層曾經擔心套戲太暗。', 'No Film School']],
+    rig: '兩個舞台輪流做三格：未入行（柔、有補光）→ 掙扎 → 入咗（硬、冇補光、欠曝）。', ask: '拖動滑桿，去到邊個位你開始唔信佢？', set: () => michael(ui.mt), c: null }
+};
+function buildGF() {
+  $('#gfScenes').innerHTML = Object.keys(GF).map(k => `<button type="button" class="ecard" style="min-width:150px" data-k="${k}" aria-pressed="${k === ui.scene}"><b>${GF[k].n}</b></button>`).join('');
+  $$('#gfScenes .ecard').forEach(b => b.onclick = () => { ui.scene = b.dataset.k; if (ui.scene === 'michael') ui.mt = 0; buildGF(); gfLoad(); });
+  const g = GF[ui.scene], ans = ui.gfAns[ui.scene];
+  $('#gfInfo').innerHTML = `<div class="exp"><p class="q">${g.q}</p><div class="opts">${g.o.map((o, i) => `<button type="button" class="opt${ans !== undefined && i === g.a ? ' right' : ''}${ans === i && i !== g.a ? ' wrong' : ''}" data-i="${i}">${o}</button>`).join('')}</div></div>
+    <ul class="facts">${g.facts.map(f => `<li>${f[0]} <span class="src">${f[1]}</span></li>`).join('')}</ul>
+    <p class="mini"><b>上堂用：</b>${g.rig}</p><p class="mini"><b>問學生：</b>${g.ask}</p>`;
+  $$('#gfInfo .opt').forEach(b => b.onclick = () => { ui.gfAns[ui.scene] = +b.dataset.i; buildGF(); });
+  const mbox = ui.scene === 'michael' ? `<label class="s" style="grid-template-columns:96px minmax(0,1fr) 64px">Michael 嘅選擇<input type="range" id="gfMt" min="0" max="100" step="1" value="${Math.round(ui.mt * 100)}"><output id="gfMtO">${ui.mt < 0.2 ? '未入行' : ui.mt < 0.7 ? '掙扎' : '入咗'}</output></label><div class="btns"><button type="button" class="btn pri" id="gfThree">拍三格（未入行／掙扎／入咗）</button></div>` : '';
+  $('#gfTry').innerHTML = `${mbox}<div id="gfChecks"></div><div class="btns"><button type="button" class="btn" id="gfLoad">載入示意燈位</button><button type="button" class="btn" id="gfPair">並排：婚禮 vs 書房</button><button type="button" class="btn pri" id="gfSnap">拍低</button></div>`;
+  $('#gfLoad').onclick = gfLoad;
+  $('#gfSnap').onclick = () => snap('教父 · ' + g.n);
+  $('#gfPair').onclick = () => { ['wedding', 'office'].forEach(k => { S = GF[k].set(); changed(false); renderNowFull(); snap('教父 · ' + GF[k].n, true); }); ui.scene = 'office'; buildGF(); invalidate(false); };
+  if ($('#gfMt')) {
+    $('#gfMt').addEventListener('input', e => { ui.mt = +e.target.value / 100; $('#gfMtO').textContent = ui.mt < 0.2 ? '未入行' : ui.mt < 0.7 ? '掙扎' : '入咗'; S = michael(ui.mt); ui.ctx = '教父：Michael'; changed(true); });
+    $('#gfThree').onclick = () => { [0, 0.5, 1].forEach((t, i) => { S = michael(t); changed(false); renderNowFull(); snap('Michael · ' + ['未入行', '掙扎', '入咗'][i], true); }); ui.mt = 1; buildGF(); invalidate(false); };
+  }
+  updateGF();
+}
+function gfLoad() { ui.ctx = '教父：' + GF[ui.scene].n; load(GF[ui.scene].set()); }
+function updateGF() {
+  const box = $('#gfChecks'); if (!box) return; const g = GF[ui.scene], m = M || measure(null);
+  if (!g.c) { box.innerHTML = `<ul class="checks"><li><span class="y">●</span><span>明暗比 ${m.ratio.toFixed(1)} 級 · 眼窩比眉骨暗 ${m.eye !== undefined ? Math.max(0, m.eye).toFixed(1) : '—'} 級 · 眼神光${m.catch ? '有' : '冇'} · 曝光 ${stopsTxt(m.expo)}</span></li></ul>`; return; }
+  const r = renderChecks(g.c, m); box.innerHTML = r.html + (r.all ? '<p class="pass" style="margin-top:6px">條件全部夾到，同導演想要嘅感覺好接近。</p>' : '');
+}
+
+/* ================= panels / tabs ================= */
+function updatePanels() {
+  if (ui.tab === 'three-point') updateSteps();
+  if (ui.tab === 'emotion-cards') updateCards();
+  if (ui.tab === 'godfather') updateGF();
+}
+const TABS = ['attributes', 'three-point', 'emotion-cards', 'godfather', 'kit'];
+function setTab(id, noLoad) {
+  if (!TABS.includes(id)) id = 'attributes';
+  ui.tab = id;
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+  TABS.forEach(t => { $('#p-' + t).hidden = t !== id; });
+  $('#studio').hidden = id === 'kit'; $('#sheet').hidden = id === 'kit';
+  if (!noLoad) {
+    if (id === 'attributes') { ui.ctx = '四屬性'; load(singleMetered()); }
+    if (id === 'three-point') { buildSteps(); ui.ctx = '三點布光 第 ' + (ui.step + 1) + ' 步'; load(meteredFrom(stepRef[Math.min(ui.step, 2)](), null, 0)); }
+    if (id === 'emotion-cards') { buildCards(); ui.ctx = '情緒卡「' + CARDS[ui.card].n + '」'; load(meteredFrom(baseSetup(), null, 0)); }
+    if (id === 'godfather') { buildGF(); gfLoad(); }
+  }
+  try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+$$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== ui.tab) setTab(h); });
+
+/* ================= contact sheet & plot ================= */
+function snap(label, quiet) {
+  if (glOK && !quiet) renderNowFull();
+  const t = document.createElement('canvas'); t.width = 320; t.height = 180;
+  let src = '';
+  if (glOK) { t.getContext('2d').drawImage(cv, 0, 0, 320, 180); src = t.toDataURL('image/jpeg', 0.85); }
+  const m = measure(glOK ? probes : null);
+  shots.unshift({ src, label: `${label || ui.ctx || '設定'}\n${m.key ? fixLabel(m.key.l) : '冇燈'} · 明暗比 ${m.ratio.toFixed(1)} 級`, state: clone({ S, stage }) });
+  shots = shots.slice(0, 16); drawStrip();
+}
+function drawStrip() {
+  const s = $('#strip'); s.innerHTML = '';
+  if (!shots.length) { s.innerHTML = '<p class="hint">未有相。調好燈之後撳「拍低」。</p>'; return; }
+  shots.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'shot'; b.innerHTML = (c.src ? `<img alt="" src="${c.src}">` : '') + `<span>${esc(c.label).replace('\n', '<br>')}</span>`; b.onclick = () => { S = clone(c.state.S); stage = c.state.stage; changed(false); }; s.appendChild(b); });
+}
+$('#snapBtn').addEventListener('click', () => snap());
+$('#clearSnap').addEventListener('click', () => { shots = []; drawStrip(); });
+function buildPlot() {
+  const m = M || measure(null), L = [];
+  L.push(`燈位表｜${ui.ctx || '自由試'}｜器材：${KITS[stage].name}`);
+  L.push(`相機：Canon 800D · 50mm · ISO ${S.cam.iso} · f/${S.cam.f} · 1/${S.cam.sh} · 白平衡 ${S.cam.wb}K`);
+  L.push(`人：轉頭 ${S.subj.yaw}° · 離背景 ${S.subj.wall.toFixed(2)} m · ${TONES[S.subj.tone].name} · ${ROOMS[S.subj.room].name}`);
+  S.lights.forEach(l => {
+    if (!lit(l)) { L.push(`${l.role} ${ROLE[l.role].name}：熄`); return; }
+    const h = 1.2 + l.dist * Math.sin(l.el * D2R);
+    L.push(`${l.role} ${ROLE[l.role].name}：${fixLabel(l)} · 方位 ${l.az}° · 高 ${l.el}°（燈頭離地約 ${h.toFixed(1)} m）· 距離 ${l.dist.toFixed(2)} m · ${l.power}% · ${colorLabel(l)}`);
+  });
+  L.push(`測光：臉約 ${fmtLux(m.Ecam)} lux（建議 f/${snapF(meterN(m.Ecam))}）· 相機 ${stopsTxt(m.expo)} · 明暗比 ${m.ratio.toFixed(1)} 級${m.bg !== undefined ? ' · 背景比臉 ' + stopsTxt(m.bg) : ''}`);
+  const issues = kitCheck(); if (issues.length) L.push('⚠ ' + issues.join('；'));
+  return L.join('\n');
+}
+$('#copyPlot').addEventListener('click', () => {
+  const txt = $('#plot').textContent, btn = $('#copyPlot');
+  const done = t => { btn.textContent = t; setTimeout(() => { btn.textContent = '複製燈位表'; }, 1600); };
+  const sel = () => { const r = document.createRange(); r.selectNodeContents($('#plot')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('已選取，按 Ctrl/⌘＋C'); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done('已複製'), sel); else sel(); } catch (e) { sel(); }
+});
+
+/* ================= init ================= */
+buildExps(); buildSteps(); buildCards(); drawStrip();
+initGL();
+setTab((location.hash || '#attributes').slice(1));
+})();
+</script>
+
+</body></html>
