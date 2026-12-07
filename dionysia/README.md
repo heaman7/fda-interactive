@@ -7,7 +7,7 @@
 ## 點睇
 
 - 網上：https://heaman7.github.io/fda-interactive/dionysia/
-- 離線：用瀏覽器開 `index.html`。要上網先載到 React（cdnjs 18.3.1）同 Google Fonts。
+- 離線：成個 `dionysia/` 資料夾（連 `assets/`）一齊抄，用瀏覽器開 `index.html`。要上網先載到 React（cdnjs 18.3.1）同 Google Fonts。直接開檔案（file://）有啲瀏覽器會播唔到聲，用網上版最穩陣。
 
 ## 內容
 
@@ -19,14 +19,18 @@
 
 ## 大小
 
-`index.html` 約 6.1 MB（gzip 後約 4.3 MB）：入面 base64 咗動畫聲軌（約 3.6 MB AAC）、畫面 PNG（約 1.4 MB）同字型（約 0.3 MB）。
+`index.html` 約 0.9 MB，入面只 base64 咗字型（約 0.3 MB）。動畫聲軌同畫面紋理放喺 `assets/`：
+
+- `assets/score.m4a`：聲軌（AAC，約 2.8 MB）
+- `assets/paper.png`：紙紋背景
+- `assets/grain0.png`–`grain3.png`：菲林顆粒
 
 ## 點改
 
-單一檔案，冇原始碼分拆。動畫嘅 Remotion 原始碼唔喺 repo。
+`index.html` 加 `assets/`，冇原始碼分拆。動畫嘅 Remotion 原始碼唔喺 repo。
 
 ## 出處
 
-由 Claude artifact「去酒神節睇戲」搬過嚟：https://claude.ai/artifact/6JxWNTTMkSfCAeNvuWdjmZ ，version `1791865703-c6fa`，內容冇改。搬入 repo 之後以呢度為準。
+由 Claude artifact「去酒神節睇戲」搬過嚟：https://claude.ai/artifact/6JxWNTTMkSfCAeNvuWdjmZ ，version `1791865703-c6fa`，內容冇改；後來將聲軌同圖片由 `index.html` 拆出去 `assets/`。搬入 repo 之後以呢度為準。
 
 資料出處見頁底。動畫用 Remotion 製作，角色同畫面原創。
