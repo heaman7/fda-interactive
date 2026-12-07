@@ -1,0 +1,308 @@
+<header class="top">
+  <a class="brand" href="#mtg">第 1 堂<span>・連戲剪接</span></a>
+  <nav class="nav" aria-label="段落">
+    <a href="#mtg">Montage</a><a href="#s1">1 數 cut</a><a href="#bg">背景</a><a href="#s2">2 拆戲</a><a href="#s3">3 接動作</a><a href="#s4">4 180°</a><a href="#s5">5 30°</a><a href="#s6">6 搵錯</a><a href="#lab">是日堂課</a>
+  </nav>
+  <div class="tg"><button id="t-sound" aria-pressed="false">聲音</button><button id="t-anim" aria-pressed="true">動畫</button><button id="t-notes" aria-pressed="false">老師筆記</button></div>
+</header>
+
+<main>
+<section id="mtg" class="band first">
+  <div class="head"><span class="num w">字源</span><h2>法文 monter＝組合</h2><p class="key">所以 montage 本身就係砌、裝嵌，「剪接」。</p></div>
+  <div class="mtg">
+    <figure class="splice">
+      <svg viewBox="0 0 520 300" role="img" aria-labelledby="spt"><title id="spt">兩段菲林用膠紙砌埋一齊</title>
+        <defs><pattern id="sph" width="22" height="12" patternUnits="userSpaceOnUse"><rect x="6" y="3" width="10" height="6" rx="1.5" fill="#F6F3EC"/></pattern></defs>
+        <g transform="rotate(-7 140 150)">
+          <rect x="-20" y="92" width="290" height="116" rx="4" fill="#1D1B19"/>
+          <rect x="-20" y="94" width="290" height="12" fill="url(#sph)"/><rect x="-20" y="194" width="290" height="12" fill="url(#sph)"/>
+          <rect x="0" y="110" width="74" height="80" rx="2" fill="#3A1D5C"/><rect x="84" y="110" width="74" height="80" rx="2" fill="#3A1D5C"/><rect x="168" y="110" width="74" height="80" rx="2" fill="#3A1D5C"/>
+          <circle cx="37" cy="150" r="16" fill="#FF3E8A"/><circle cx="121" cy="150" r="16" fill="#FF3E8A"/><circle cx="205" cy="150" r="16" fill="#FF3E8A"/>
+        </g>
+        <g transform="rotate(6 390 150)">
+          <rect x="250" y="92" width="290" height="116" rx="4" fill="#1D1B19"/>
+          <rect x="250" y="94" width="290" height="12" fill="url(#sph)"/><rect x="250" y="194" width="290" height="12" fill="url(#sph)"/>
+          <rect x="278" y="110" width="74" height="80" rx="2" fill="#12343B"/><rect x="362" y="110" width="74" height="80" rx="2" fill="#12343B"/><rect x="446" y="110" width="74" height="80" rx="2" fill="#12343B"/>
+          <rect x="300" y="132" width="30" height="36" fill="#3FF2E8"/><rect x="384" y="132" width="30" height="36" fill="#3FF2E8"/><rect x="468" y="132" width="30" height="36" fill="#3FF2E8"/>
+        </g>
+        <rect x="222" y="74" width="78" height="152" rx="3" fill="#F4CB4E" opacity=".94" transform="rotate(-3 261 150)"/>
+        <text x="261" y="168" text-anchor="middle" font-size="56" font-weight="700" fill="#1C1915" font-family="LXGW WenKai TC, Noto Sans HK, sans-serif">砌</text>
+        <path d="M232 40 l58 30 M290 40 l-58 30" stroke="#D0362A" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <div class="cards">
+      <div class="card"><b>荷里活嘅 montage sequence</b><p>一串短鏡頭快快過，壓縮時間，例如《洛奇》練拳。</p></div>
+      <div class="card"><b>「蒙太奇運動」係另一件事</b><p>1920 年代蘇聯一班導演搞嘅電影運動。</p></div>
+    </div>
+  </div>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>法國人叫剪接師做 monteur。英文多數講 editing 或者 cutting。</li>
+    <li>montage sequence 片例：《洛奇》（1976）練拳；《沖天救兵》（2009）開場夫婦一生，幾分鐘講完幾十年。</li>
+    <li>第 2 堂嘅蘇聯蒙太奇運動唔係講壓縮時間，而係講意思由鏡頭之間撞出嚟。今堂先打好「連戲」嘅底。</li>
+  </ul></aside>
+</section>
+
+<section id="s1" class="band hero">
+  <div class="hero-top"><h1>好嘅剪接，你係睇唔到嘅。</h1>
+  <p class="lead">第 1 堂：連戲剪接（continuity editing）。荷里活將一場戲拆成好多個鏡頭，再駁到你完全唔覺。</p></div>
+  <div class="grid2">
+    <div>
+      <div class="strip"><div class="mon" id="s1-mon" aria-label="20 秒短片：落雨夜，B 揸跑車到餐廳，A 推一條車匙俾佢"></div></div>
+      <div class="tl" id="s1-tl"><div class="bar" id="s1-bar"></div><div class="marks" id="s1-marks"></div><p class="cap">紅線＝真嘅 cut　黃點＝你撳嘅位</p></div>
+    </div>
+    <div class="side" id="s1-side">
+      <div class="sidehead"><span class="num sm">1</span><div><h2>你數到幾多個 cut？</h2><p class="key">先跟故事，唔好諗剪接。</p></div></div>
+      <div data-step="0"><button class="big" id="s1-go">▶ 睇片（20 秒）</button><p class="hint">睇完答一條問題。</p></div>
+      <div data-step="1" hidden><p class="q">佢推咗乜嘢俾佢？</p><div class="opts" id="s1-q"><button data-v="0">一封信</button><button data-v="1">一條車匙</button><button data-v="2">一杯咖啡</button></div><p class="fb" id="s1-qfb"></p></div>
+      <div data-step="2" hidden><p class="q">估吓：頭先有幾多個 cut？</p><div class="guess"><input type="range" id="s1-g" min="0" max="15" value="4" step="1" aria-label="估幾多個 cut"><output id="s1-gv" for="s1-g">4</output></div><button id="s1-gok">揭曉</button></div>
+      <div data-step="3" hidden><p class="bignum">9<small>個 cut</small></p><p>你估 <b id="s1-yours">4</b> 個。</p><button class="big" id="s1-go2">▶ 再睇：見到 cut 就撳</button></div>
+      <div data-step="4" hidden><button class="cutbtn" id="s1-cut">CUT！</button><p class="hint">或者撳空白鍵</p></div>
+      <div data-step="5" hidden><p class="bignum"><span id="s1-hit">0</span><small>／9 撳中</small></p><p>睇下面條時間線：邊幾個最難發現？</p><button id="s1-again">由頭再嚟</button></div>
+    </div>
+  </div>
+  <p class="fact">研究：就算叫人專登搵 cut，「動作中間」嘅 cut 都有大約三分一冇人發現；轉場景嘅 cut 只係漏一成。<small>Smith &amp; Henderson（2008）</small></p>
+  <p class="think">邊個 cut 你最難發現？佢係咪剛好喺有嘢郁、或者有人望過去嗰陣？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>9 個 cut：外景 → 推門（接動作）→ A 望過去（視線）→ B 行埋嚟（A 望住嘅嘢）→ 坐低（接動作）→ 過肩 → 插入車匙 → 對望 B → 對望 A → 全景。</li>
+    <li>Smith &amp; Henderson（2008）做 cut 偵測實驗：動作剪接漏咗 32.4%，轉場景嘅 cut 只漏 9.4%。佢哋叫呢個現象做 edit blindness。</li>
+    <li>2017 年嘅後續研究發現，拎走原聲之後好多「睇唔到」嘅 cut 又變返睇到。開「聲音」再玩一次：雨聲一路連住，cut 會更隱形。</li>
+    <li>建議玩法：第一次唔好講係關於剪接，淨係叫學生「留意故事」。</li>
+  </ul></aside>
+</section>
+
+<section id="bg" class="band">
+  <div class="head"><span class="num w">背景</span><h2>規則唔係發明，係試出嚟</h2><p class="key">冇人坐低定規則。係一批批片試錯，覺得順嘅就留低。</p></div>
+  <ol class="timeline">
+    <li><span class="yr">1895</span><b>一個鏡頭＝一套片</b><span>部機唔郁，好似坐喺劇院睇。</span></li>
+    <li class="hot"><span class="yr">1905</span><b>追逐片</b><span>人「右邊出、左邊入」，觀眾先覺得佢一路向前跑。</span></li>
+    <li><span class="yr">1908–13</span><b>Griffith</b><span>拍咗幾百套短片，特寫、交叉剪接用到純熟。佢係整理者，唔係發明者。</span></li>
+    <li><span class="yr">1910s</span><b>連戲劇本</b><span>片廠分工，逐個鏡頭寫好先拍。規矩開始要守。</span></li>
+    <li class="hot"><span class="yr">1917</span><b>荷里活標準</b><span>對望剪接、視線匹配、180 度，差唔多每部美國片都用。</span></li>
+  </ol>
+  <div class="grid2">
+    <div>
+      <div class="strip"><div class="mon" id="chase-mon" aria-label="1905 年追逐片示意：一隻狗跑過三個鏡頭"></div>
+        <div class="ctl seg" id="chase-mode"><button data-v="ok" aria-pressed="true">方向一致</button><button data-v="bad" aria-pressed="false">方向亂咗</button></div></div>
+    </div>
+    <div class="why"><h3>點解剪咗都覺得順？</h3><ul>
+      <li><b>你本身就係咁睇嘢</b><span>眼球每秒大約跳 3 次，中間嗰下你唔會覺。</span></li>
+      <li><b>每個 cut 答你一個問題</b><span>「佢望緊乜？」下一個鏡頭就話你知。</span></li>
+      <li><b>專心跟故事，就睇唔到 cut</b><span>啱啱第 1 段已經試過。</span></li>
+    </ul></div>
+  </div>
+  <p class="think">撳「方向亂咗」。隻狗係咪好似跑返轉頭？呢個就係 180 度法則嘅前身。</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>左邊係示意重繪，參考 Hepworth 嘅《Rescued by Rover》（1905）：一隻狗帶主人去搵被拐嘅 BB。Britannica 話好多史家認為佢係 Griffith 之前剪得最好嘅敘事片；當年賣咗大約 400 個拷貝，底片印到爛，要重拍兩次。</li>
+    <li>Griffith 唔係發明拆鏡頭。佢喺 Biograph（1908–1913）大量用特寫、交叉剪接、最後一分鐘營救，將做法變成習慣。</li>
+    <li>1910s 片廠（例如 Thomas Ince）用「continuity script」：逐個鏡頭寫好先拍，即係成套片嘅藍圖。continuity 本來就係呢份劇本嘅名。</li>
+    <li>Bordwell、Thompson、Salt 用 1917 年做連戲系統成形嘅參考點：嗰年差唔多每部美國片都至少用一種連戲技巧。</li>
+    <li>「對望剪接」即係教科書講嘅正反打（shot／reverse shot）。30 度係經驗法則，後來教科書先總結成一個數字。</li>
+    <li>剪接師 Walter Murch 喺《In the Blink of an Eye》將 cut 比作眨眼：諗法一轉，人就眨眼；好嘅 cut 就落喺嗰一下。</li>
+  </ul></aside>
+</section>
+
+<section id="s2" class="band">
+  <div class="head"><span class="num">2</span><h2>拆一場戲</h2><p class="key">全景行先。之後每個 cut 都要接到：接動作，或者接動機。</p></div>
+  <div class="grid2">
+    <div><div class="strip"><div class="mon" id="s2-mon" aria-label="按你排嘅次序播放"></div></div></div>
+    <div class="side">
+      <p class="lab">撳鏡頭卡，放落時間線</p>
+      <div class="tray" id="s2-tray"></div>
+      <p class="lab">時間線（撳一下可以拎返出嚟）</p>
+      <div class="slots" id="s2-slots"></div>
+      <div class="row"><button class="big" id="s2-play">▶ 播放</button><button id="s2-reset">重設</button></div>
+      <ul class="checks" id="s2-checks" aria-live="polite"></ul>
+    </div>
+  </div>
+  <p class="think">將「B 望落車匙」放喺「車匙滑過去」前面，觀眾仲知唔知佢望緊乜？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>接動作（match on action）：A 伸手推，下一格車匙滑過去，同一個動作跨過個 cut。</li>
+    <li>接動機（motivated cut）：先見到原因（車匙到咗），再見反應（B 望落去）。視線匹配都係一種接動機：佢望，我哋就想睇佢望乜。</li>
+    <li>次序一錯，時間會倒轉（車匙滑完先推），或者反應出得太早（觀眾未知佢望乜）。</li>
+    <li>片例：希治閣《後窗》（1954）：主角望出窗 → 對面單位 → 主角反應，成套片都係咁砌。</li>
+  </ul></aside>
+</section>
+
+<section id="s3" class="band">
+  <div class="head"><span class="num">3</span><h2>接動作</h2><p class="key">上一個鏡頭做到邊，下一個鏡頭就由嗰度接落去。</p></div>
+  <div class="grid2">
+    <div>
+      <div class="strip"><div class="mon" id="s3-mon" aria-label="鏡頭 1 街外，鏡頭 2 舖入面，B 推門"></div></div>
+      <div class="tlbar" id="s3-bar"></div>
+    </div>
+    <div class="side">
+      <p class="q">第二個鏡頭由邊度開始？</p>
+      <input type="range" id="s3-off" min="-80" max="80" value="-50" step="1" aria-label="第二個鏡頭提早或者延遲幾多">
+      <div class="seg" id="s3-pre"><button data-v="-50">太早：double action</button><button data-v="0">啱啱好</button><button data-v="50">太遲：跳咗</button></div>
+      <p class="verdict" id="s3-v" aria-live="polite"></p>
+      <div class="cmp" id="s3-cmp">
+        <figure><div class="mon" id="s3-c1"></div><figcaption>鏡頭 1 最後一格</figcaption></figure>
+        <figure><div class="mon" id="s3-c2"></div><figcaption>鏡頭 2 第一格</figcaption></figure>
+      </div>
+      <p class="hint">兩格嘅門要開到差唔多，先叫接得上。</p>
+    </div>
+  </div>
+  <p class="think">點解喺「推門推到一半」剪，會好過等佢推完先剪？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>接動作（match on action）：喺動作開始之後剪，觀眾隻眼跟住個動作，就唔會留意畫面換咗。研究亦發現呢類 cut 最多人睇唔到（見第 1 段）。</li>
+    <li>Double action：同一個動作喺兩個鏡頭都出現咗一次。做錯就似「食螺絲」；專登做就係強調，例如成龍打戲將同一下重擊由幾個角度播多幾次。</li>
+    <li>太遲＝動作唔見咗一截，門好似自己彈開。</li>
+    <li>延伸：《阿拉伯的勞倫斯》（1962）吹熄火柴 → 沙漠日出，係另一種「配對剪接」（match cut），靠形狀而唔係動作。</li>
+  </ul></aside>
+</section>
+
+<section id="s4" class="band">
+  <div class="head"><span class="num">4</span><h2>180 度法則</h2><p class="key">兩個人之間有條線，部機要留喺同一邊。</p></div>
+  <div class="grid4">
+    <div class="side">
+      <div class="plan" id="s4-plan" aria-label="平面圖：拖動 2 號機"></div>
+      <label class="lab" for="s4-f">2 號機焦距 <b id="s4-fv">50mm</b>（數字愈大，鏡頭愈近）</label>
+      <input type="range" id="s4-f" min="24" max="100" value="50" step="1">
+      <div class="row"><button class="btn" id="s4-safe">放返同一邊</button><button class="btn" id="s4-cross">試吓過線</button></div>
+    </div>
+    <div>
+      <figure><div class="strip"><div class="mon" id="s4-cut"></div></div><figcaption>剪埋一齊：鏡頭 1 → 鏡頭 2 → 鏡頭 1……白箭咀＝佢望緊邊</figcaption></figure>
+      <div class="mons" style="margin-top:12px">
+        <figure><div class="strip"><div class="mon" id="s4-m1"></div></div><figcaption>鏡頭 1：A（固定）</figcaption></figure>
+        <figure><div class="strip"><div class="mon" id="s4-m2"></div></div><figcaption>鏡頭 2：你部機，對住 B</figcaption></figure>
+      </div>
+      <p class="verdict" id="s4-v" style="margin-top:14px" aria-live="polite"></p>
+      <a class="ext" href="https://heaman7.github.io/fda-interactive/180-rule-v2/">詳細版：180 度互動課 ↗</a>
+    </div>
+  </div>
+  <p class="think">越咗線，觀眾第一個感覺係乜？係「佢哋調轉咗位」，定係「佢哋唔係對住講嘢」？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>180 度法則令視線匹配成立：A 永遠望右、B 永遠望左，觀眾先覺得兩個人對望。</li>
+    <li>焦距：同一個位，焦距長（例如 85mm）就影得近、背景少；焦距短（24mm）就闊。對望剪接用特寫對特寫最順，景別差太遠就似兩場戲。</li>
+    <li>合法過線：鏡頭邊郁邊過線、先切一個正對條線嘅中性鏡頭、角色自己走位、插入一個鏡頭再過。</li>
+    <li>專登越線：《閃靈》（1980）廁所場、小津安二郎。詳細練習見 180 度互動課。</li>
+  </ul></aside>
+</section>
+
+<section id="s5" class="band">
+  <div class="head"><span class="num">5</span><h2>30 度法則</h2><p class="key">同一個人連續兩個鏡頭，角度要轉夠，或者景別要變夠。</p></div>
+  <p class="banner">cut 一定要帶嚟新嘢。</p>
+  <div class="grid2">
+    <div>
+      <div class="strip"><div class="mon" id="s5-mon" aria-label="鏡頭 1 同鏡頭 2 不停互剪"></div>
+        <div class="thumbs"><figure><div class="mon" id="s5-t1"></div><figcaption>鏡頭 1（固定）</figcaption></figure><figure><div class="mon" id="s5-t2"></div><figcaption>鏡頭 2（你調）</figcaption></figure></div>
+        <div class="ctl"><button id="s5-play" aria-pressed="true">暫停</button></div></div>
+    </div>
+    <div class="side">
+      <div class="plan" id="s5-plan" aria-label="平面圖：拖 2 號機沿弧線轉"></div>
+      <label class="lab" for="s5-ang">鏡頭 2 轉幾多度</label>
+      <input type="range" id="s5-ang" min="0" max="90" value="10" step="1">
+      <div class="seg" id="s5-size"><button data-v="wide">全景</button><button data-v="mid">中景</button><button data-v="close">特寫</button></div>
+      <div class="meter"><span>角度差<b id="s5-deg">10°</b></span><span>景別<b id="s5-sz">一樣</b></span></div>
+      <p class="verdict" id="s5-v" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="vlog">
+    <div class="phone"><div class="mon" id="s5-vlog" aria-label="vlog 示範：剪走停頓會跳"></div></div>
+    <div>
+      <h3>咁點解 vlog 成日跳？</h3>
+      <div class="seg" id="s5-vmode" style="margin-top:12px"><button data-v="raw" aria-pressed="false">原片</button><button data-v="cut" aria-pressed="true">剪走停頓</button></div>
+      <p class="dur"><span id="s5-dur-raw">原片 12 秒</span> → <b id="s5-dur-cut">剪完 7.4 秒</b></p>
+      <p>跳接即係未夠 30 度。不過觀眾知道你係專登剪走廢話，佢就變咗一種風格，唔再係錯。</p>
+    </div>
+  </div>
+  <p class="think">你見過邊啲片係專登跳接？佢想你感覺到乜？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>30 度係經驗法則：角度差唔夠、景別又一樣，兩格太似，觀眾會以為菲林斷咗（跳接 jump cut）。</li>
+    <li>唔轉角度都得：直接推近（例如全景 → 特寫，叫 axial cut），景別差夠遠，觀眾都會當有新嘢。</li>
+    <li>專登跳接：高達《斷了氣》（1960）車廂場；YouTuber 剪走停頓；音樂 MV。</li>
+  </ul></aside>
+</section>
+
+<section id="s6" class="band">
+  <div class="head"><span class="num">6</span><h2>搵錯遊戲</h2><p class="key">5 個剪接點，邊個冇問題？錯嘅犯咗邊條規則？</p></div>
+  <div class="grid2">
+    <div><div class="strip"><div class="mon" id="s6-mon" aria-label="播緊呢題嘅剪接點"></div></div></div>
+    <div class="side">
+      <div class="qnav" id="s6-nav"></div>
+      <p class="q" id="s6-q">第 1 題：呢個 cut 有冇問題？</p>
+      <div class="opts col" id="s6-opts"><button data-v="ok">冇問題</button><button data-v="180">越咗 180 度線</button><button data-v="30">未夠 30 度（跳）</button><button data-v="act">動作接錯</button></div>
+      <p class="fb" id="s6-fb" aria-live="polite"></p>
+      <div class="row"><button id="s6-next">下一題 →</button></div>
+      <p class="score" id="s6-score"></p>
+    </div>
+  </div>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>答案：1 冇問題（對望剪接）；2 越線；3 未夠 30 度；4 動作接錯（坐低做咗兩次，double action）；5 冇問題（同一角度推近，但景別差好遠）。</li>
+    <li>第 5 題最多人錯：30 度唔係死數，重點係「有冇新嘢」。</li>
+  </ul></aside>
+</section>
+
+<section id="lab" class="band">
+  <div class="head"><span class="num w">堂課</span><h2>是日堂課</h2><p class="key">分組拍兩條短片，跟住剪。下面係示範。</p></div>
+
+  <div class="task" id="la">
+    <div class="taskhead"><span class="tk">A</span><div><h3>接動作：一拳打埋去，用 3 個鏡頭</h3><p class="key">每個鏡頭都由頭做到尾，剪嘅時候喺動作中間接。</p></div></div>
+    <div class="grid2">
+      <div>
+        <div class="strip"><div class="mon" id="la-mon" aria-label="示範：B 一拳打向 A，3 個鏡頭接動作"></div>
+          <div class="ctl"><button id="la-play" aria-pressed="true">暫停</button><button id="la-slow" aria-pressed="false">慢鏡</button></div></div>
+        <div class="tlbar" id="la-tl"></div>
+      </div>
+      <div class="side">
+        <div class="seg" id="la-mode"><button data-v="ok">示範剪法</button><button data-v="one">一鏡到底</button><button data-v="jc">專登重複</button></div>
+        <p class="verdict" id="la-v" aria-live="polite"></p>
+        <div class="plan" id="la-plan" aria-label="平面圖：兩個人同 3 部機"></div>
+      </div>
+    </div>
+    <ol class="steps cols">
+      <li><b>每個鏡頭拍成個動作</b>由企定拍到反應，同一下拍 3 次。</li>
+      <li><b>3 部機企同一邊</b>唔好過 180 度線。</li>
+      <li><b>唔好真打</b>機企喺出拳嗰個後面，睇唔到拳頭差幾遠。</li>
+      <li><b>出拳一半就剪</b>第 1 刀喺出拳中間，第 2 刀喺中拳嗰下。</li>
+      <li><b>加聲效</b>「啪」一聲，先似真係打中。</li>
+    </ol>
+  </div>
+
+  <div class="task" id="lb">
+    <div class="taskhead"><span class="tk">B</span><div><h3>180 度：3 部機一齊拍，sync 完點剪都得</h3><p class="key">3 部機企同一邊、一齊錄。拍手「啪」一聲，就係對齊嘅記號。</p></div></div>
+    <div class="mc">
+      <div class="strip"><div class="mon" id="lb-prog" aria-label="剪接畫面：播緊揀咗嗰部機"></div></div>
+      <div class="angs" role="group" aria-label="揀機：撳畫面或者鍵盤 1、2、3">
+        <button class="ang" data-c="0" aria-pressed="true"><div class="mon" id="lb-a0"></div><span><i class="k">1</i>全景</span></button>
+        <button class="ang" data-c="1" aria-pressed="false"><div class="mon" id="lb-a1"></div><span><i class="k">2</i>A 特寫</span></button>
+        <button class="ang" data-c="2" aria-pressed="false"><div class="mon" id="lb-a2"></div><span><i class="k">3</i>B 特寫</span></button>
+      </div>
+    </div>
+    <div class="tlwrap"><div id="lb-tl"></div></div>
+    <div class="row ctl2">
+      <button class="btn big" id="lb-sync">① Sync：對齊「啪」</button>
+      <button class="btn big" id="lb-rec">② ▶ 播放＋剪</button>
+      <button class="btn" id="lb-replay">▶ 睇返你剪嘅</button>
+      <button class="btn" id="lb-cross" aria-pressed="false">3 號機企錯邊</button>
+      <button class="btn" id="lb-reset">重設</button>
+    </div>
+    <p class="hint">播緊嘅時候撳 1、2、3（或者撳右邊個畫面）就轉機。時間線上啲片可以拖。</p>
+    <p class="verdict" id="lb-v" aria-live="polite"></p>
+    <div class="grid2 lbfoot">
+      <ol class="steps">
+        <li><b>3 部機企同一邊</b>全景、A、B 各一部，唔好過線。</li>
+        <li><b>一齊開機，拍手「啪」</b>等最後一部都開咗機先拍。</li>
+        <li><b>放晒落時間線</b>對齊「啪」嗰一下（sync）。</li>
+        <li><b>開多機剪接（multicam）</b>邊播邊揀機：1、2、3。</li>
+        <li><b>sync 咗、冇過線</b>點剪都接得。</li>
+      </ol>
+      <div class="plan" id="lb-plan" aria-label="平面圖：3 部機位置"></div>
+    </div>
+  </div>
+  <p class="think">A 同 B 都係「拍多啲、剪嘅時候先揀」。點解咁樣會令剪接師更自由？</p>
+  <aside class="note"><h4>老師筆記</h4><ul>
+    <li>A：得一部機都做到：同一下打 3 次，每次都由企定拍到反應（overlap），剪嘅時候先揀接位。</li>
+    <li>A 安全：拳頭唔好掂到人；機位遮住距離，反應由被打嗰個自己做（甩頭、退後）。「啪」聲後期加。</li>
+    <li>A「專登重複」：同一下重擊由幾個角度播多幾次，係成龍打戲常用嘅強調方法；做錯就係 double action。</li>
+    <li>B：Premiere（Create Multi-Camera Source Sequence，揀 Audio）、DaVinci Resolve（Multicam Clip，Angle Sync 揀 Sound）、Final Cut Pro（Multicam Clip）都可以按聲音自動 sync。</li>
+    <li>B：冇多機功能嘅軟件：3 條片疊 3 層 track，對齊「啪」，再喺上面嗰層剪走唔要嘅部分。</li>
+    <li>B：「3 號機企錯邊」示範：sync 咗都唔夠，機位過咗線一樣接唔到。</li>
+  </ul></aside>
+</section>
+</main>
+<footer>
+  <p>資料：Smith &amp; Henderson（2008）Edit Blindness，Journal of Eye Movement Research；Smith &amp; Martin-Portugues Santacreu（2017）Match-Action，Media Psychology；Bordwell 部落格〈Happy birthday, classical cinema!〉；University of Wisconsin WCFTR〈The Continuity Script and the Rationalization of Film Production〉；Britannica〈Rescued by Rover〉；Walter Murch《In the Blink of an Eye》。</p>
+  <p>片中餐廳、角色、跑車同 1905 追逐片均為原創示意重繪。</p>
+</footer>
+

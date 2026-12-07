@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>180度法則 Podcast 圖像包</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Noto+Sans+HK:wght@500;700;900&display=swap">
+<style>
+/* Layout: one show monitor (16:9 canvas, PiP + lockup baked in) with cue rail and live transcript; style bible and component kit below. One paper-and-ink look on purpose: charcoal, white, black only. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #000000;
+  --char: #2b2b2b;
+  --char-60: rgba(43, 43, 43, .62);
+  --char-15: rgba(43, 43, 43, .15);
+  --sans: Arial, "Helvetica Neue", "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --tape: "Courier Prime", "Courier New", "Noto Sans HK", monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+.page { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.15; }
+p { margin: 0; }
+.tape { display: inline-block; background: var(--ink); color: var(--paper); font-family: var(--tape); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px 3px; transform: rotate(-1.2deg); clip-path: polygon(0 8%, 3% 0, 97% 0, 100% 10%, 98% 50%, 100% 90%, 97% 100%, 3% 100%, 0 92%, 2% 50%); }
+
+.head { display: flex; flex-direction: column; gap: 12px; }
+.head h1 { font-size: clamp(2rem, 5.4vw, 3.6rem); font-weight: 900; letter-spacing: -.01em; }
+.head .lead { color: var(--char); max-width: 62ch; font-size: 1.05rem; }
+.head .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.monitor { display: flex; flex-direction: column; gap: 12px; }
+.screen { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--ink); background: var(--paper); position: relative; }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { appearance: none; font: inherit; font-weight: 700; font-size: 14px; min-height: 44px; padding: 10px 18px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:focus-visible, .cue:focus-visible, .scrub:focus-visible { outline: 3px solid var(--char); outline-offset: 3px; }
+.scrub { flex: 1 1 200px; min-width: 0; accent-color: var(--ink); height: 44px; }
+.tc { font-family: var(--tape); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; min-width: 120px; text-align: right; }
+
+.cues { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.cue { appearance: none; font: inherit; text-align: left; cursor: pointer; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cue .ep { font-family: var(--tape); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--char); font-variant-numeric: tabular-nums; }
+.cue .nm { font-weight: 700; font-size: 15px; }
+.cue[aria-current="true"] { background: var(--ink); color: var(--paper); }
+.cue[aria-current="true"] .ep { color: var(--paper); }
+
+.say { border-left: 6px solid var(--ink); padding: 6px 0 6px 16px; display: flex; flex-direction: column; gap: 6px; }
+.say .who { font-family: var(--tape); font-weight: 700; font-size: 12px; letter-spacing: .08em; color: var(--char); }
+.say .line { font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-weight: 700; line-height: 1.55; }
+.say .line span { color: var(--char-60); transition: color .12s; }
+.say .line span.on { color: var(--ink); background: linear-gradient(transparent 62%, var(--char-15) 62%); }
+.say .line span.done { color: var(--ink); }
+
+.sec { display: flex; flex-direction: column; gap: 18px; border-top: 2px solid var(--ink); padding-top: 20px; }
+.sec h2 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); font-weight: 900; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.box { border: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.box h3 { font-size: 1.05rem; font-weight: 900; }
+.box p, .box li { color: var(--char); font-size: .95rem; }
+.box ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.sw { display: flex; gap: 10px; align-items: center; font-family: var(--tape); font-weight: 700; font-size: 13px; }
+.sw i { width: 44px; height: 44px; border: 2px solid var(--ink); display: block; flex: none; }
+.kit { width: 100%; max-width: 100%; aspect-ratio: 1920 / 620; border: 2px solid var(--ink); display: block; }
+.note { color: var(--char); font-size: .95rem; max-width: 70ch; }
+</style>
+
+<main class="page">
+  <header class="head">
+    <div class="row"><span class="tape">Demo episode</span><span class="tape">6 / 6 cues</span><span class="tape">PiP + lockup baked</span></div>
+    <h1>180° 法則 · Podcast 圖像包</h1>
+    <p class="lead">將你嘅《180度法則互動課》當成一集 podcast 講稿，跟原 post 嘅流程做：先定 style bible 同元件庫，再逐個 cue 做全屏圖像，對準講嘢嘅字出拍子。全部用 JavaScript 即場畫，冇圖檔。</p>
+  </header>
+
+  <section class="monitor" aria-label="Show monitor">
+    <div class="screen"><canvas id="cv" width="1920" height="1080" role="img" aria-label="全屏圖像播放中，右下角係講者小畫面"></canvas></div>
+    <div class="transport">
+      <button class="btn primary" id="play" type="button">Pause</button>
+      <button class="btn" id="again" type="button">Replay cue</button>
+      <input class="scrub" id="scrub" type="range" min="0" max="53000" step="10" value="0" aria-label="時間軸">
+      <span class="tc" id="tc">00:00.0</span>
+    </div>
+    <div class="cues" id="cues"></div>
+    <div class="say" aria-live="off">
+      <span class="who" id="who"></span>
+      <p class="line" id="line"></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Style bible <span class="tape">same show, every cue</span></h2>
+    <div class="grid">
+      <div class="box">
+        <h3>色</h3>
+        <div class="sw"><i style="background:#ffffff"></i>PAPER #FFFFFF</div>
+        <div class="sw"><i style="background:#2b2b2b"></i>CHARCOAL #2B2B2B</div>
+        <div class="sw"><i style="background:#000000"></i>INK #000000</div>
+        <p>淨係三隻色。深淺靠網點密度，唔靠第四隻色。</p>
+      </div>
+      <div class="box">
+        <h3>字</h3>
+        <ul>
+          <li><b>Arial Black / Noto Sans HK 900</b>：蓋印式大字，一拍一隻。</li>
+          <li><b>Courier Prime 700</b>：打字機膠紙標籤，逐隻字打出嚟。</li>
+          <li>中文字一律 Noto Sans HK，粗細跟英文。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>畫面規矩</h3>
+        <ul>
+          <li>講者小畫面固定右下角，跟住講緊嘢嗰個人。</li>
+          <li>節目標誌固定右上角，唔郁。</li>
+          <li>字幕同標籤照講稿寫，唔加數字、唔作引述。</li>
+          <li>每個圖像拍子對準講稿嘅字。</li>
+          <li>一個圖像只喺一段冇剪過嘅聲入面，前後留幾秒講者畫面。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Component kit <span class="tape">8 parts</span></h2>
+    <canvas class="kit" id="kit" width="1920" height="620" role="img" aria-label="元件庫：膠紙標籤、蓋印大字、手繪圈、網點、像素剔交叉、角色、攝影機、講者小畫面"></canvas>
+    <p class="note">每個 cue 都只係由呢八件嘢砌出嚟：膠紙標籤、蓋印大字、手繪線同圈、網點面、像素 ✓ ✗、平面圖角色、攝影機、講者小畫面。新加 cue 都只准用呢套。</p>
+  </section>
+
+  <section class="sec">
+    <h2>同原 post 流程嘅分別</h2>
+    <p class="note">原 post 係對住一集真片：先搵 35–50 個位，再逐個做，最後由評審揀出差嘅返工，砌埋講者小畫面出成條片。呢度冇真片，所以講稿係由你個互動課嘅文字砌出嚟，時間碼係假設，每章做一個樣本 cue。有咗真片同逐字稿，同一套 style bible 同元件就可以照樣擴展到幾十個 cue。</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var W = 1920, H = 1080;
+  var INK = '#000000', CHAR = '#2b2b2b', PAPER = '#ffffff';
+  var SANS_BLACK = '"Arial Black", "Noto Sans HK", Arial, sans-serif';
+  var TAPE = '"Courier Prime", "Courier New", "Noto Sans HK", monospace';
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+  // ---------- utils ----------
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function P(t, t0, d) { return clamp((t - t0) / d); }
+  function oCub(x) { return 1 - Math.pow(1 - x, 3); }
+  function oBack(x) { var c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // grain
+  var grain = document.createElement('canvas'); grain.width = W; grain.height = H;
+  (function () { var g = grain.getContext('2d'), r = rng(7); g.fillStyle = CHAR; for (var i = 0; i < 26000; i++) { g.globalAlpha = 0.03 + r() * 0.06; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 1.5); } g.globalAlpha = 0.05; g.strokeStyle = CHAR; g.lineWidth = 1; for (var j = 0; j < 140; j++) { var x = r() * W, y = r() * H; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r() * 40 - 20, y + r() * 40 - 20, x + r() * 80 - 40, y + r() * 30 - 15); g.stroke(); } })();
+  function paper(c) { c.fillStyle = PAPER; c.fillRect(0, 0, W, H); c.drawImage(grain, 0, 0); }
+
+  // hand-drawn polyline
+  function wob(pts, seed, amp, step) {
+    var r = rng(seed), out = [], prev = 0; amp = amp == null ? 3 : amp; step = step || 22;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), n = Math.max(1, Math.round(L / step)), nx = -dy / (L || 1), ny = dx / (L || 1);
+      for (var k = 0; k < n; k++) { var f = k / n; prev = prev * 0.6 + (r() * 2 - 1) * 0.4; out.push([a[0] + dx * f + nx * prev * amp, a[1] + dy * f + ny * prev * amp]); }
+    }
+    out.push(pts[pts.length - 1]); return out;
+  }
+  function partial(c, pts, p) {
+    if (p <= 0) return null; var tot = 0, i, segs = [];
+    for (i = 0; i < pts.length - 1; i++) { var l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); segs.push(l); tot += l; }
+    var target = tot * p, acc = 0, last = pts[0], ang = 0;
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (i = 0; i < segs.length; i++) {
+      var a = pts[i], b = pts[i + 1];
+      ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (acc + segs[i] >= target) { var f = (target - acc) / (segs[i] || 1); last = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; c.lineTo(last[0], last[1]); break; }
+      acc += segs[i]; c.lineTo(b[0], b[1]); last = b;
+    }
+    c.stroke(); return { x: last[0], y: last[1], a: ang };
+  }
+  function hand(c, pts, p, o) {
+    o = o || {}; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = o.color || INK;
+    if (o.dash) c.setLineDash(o.dash);
+    c.lineWidth = o.w || 6; var end = partial(c, wob(pts, o.seed || 1, o.amp, o.step), p);
+    c.globalAlpha = 0.45; c.lineWidth = (o.w || 6) * 0.45; partial(c, wob(pts, (o.seed || 1) + 99, (o.amp == null ? 3 : o.amp) * 1.4, o.step), p);
+    c.restore();
+    if (o.arrow && end && p >= 0.98) { c.save(); c.strokeStyle = o.color || INK; c.lineWidth = o.w || 6; c.lineCap = 'round'; var s = o.head || 34; c.beginPath(); c.moveTo(end.x - Math.cos(end.a - 0.5) * s, end.y - Math.sin(end.a - 0.5) * s); c.lineTo(end.x, end.y); c.lineTo(end.x - Math.cos(end.a + 0.5) * s, end.y - Math.sin(end.a + 0.5) * s); c.stroke(); c.restore(); }
+  }
+  function ellPts(cx, cy, rx, ry, seed) { var r = rng(seed), pts = [], n = 60; for (var i = 0; i <= n * 1.12; i++) { var a = -2.2 + (i / n) * Math.PI * 2, k = 1 + (r() - 0.5) * 0.05 + i / n * 0.05; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return pts; }
+
+  // halftone inside current clip
+  function halftone(c, x0, y0, x1, y1, cell, f, color) {
+    c.fillStyle = color || INK;
+    for (var y = y0; y < y1; y += cell) { var off = ((Math.round((y - y0) / cell)) % 2) * cell / 2; for (var x = x0 + off; x < x1; x += cell) { var r = f(x, y) * cell * 0.56; if (r > 0.7) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); } } }
+  }
+
+  // typewriter tape label
+  function tape(c, text, x, y, p, o) {
+    if (p <= 0) return; o = o || {}; var size = o.size || 40, rot = o.rot == null ? -0.025 : o.rot;
+    c.save(); c.font = '700 ' + size + 'px ' + TAPE; try { c.letterSpacing = (size * 0.08) + 'px'; } catch (e) {}
+    var w = c.measureText(text).width, pad = size * 0.55, h = size * 1.45, pw = w + pad * 2;
+    var s = oBack(clamp(p * 4)); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(pw, 0);
+    var z = 6, n = 6; for (var i = 1; i <= n; i++) c.lineTo(pw + (i % 2 ? z : 0), h * i / n);
+    c.lineTo(0, h); for (var j = n - 1; j >= 0; j--) c.lineTo((j % 2 ? -z : 0), h * j / n);
+    c.closePath(); c.fillStyle = o.invert ? PAPER : INK; c.fill(); if (o.invert) { c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+    var tp = clamp((p - 0.12) / 0.88), chars = Array.from(text), shown = chars.slice(0, Math.ceil(chars.length * tp)).join('');
+    c.fillStyle = o.invert ? INK : PAPER; c.textBaseline = 'middle'; c.fillText(shown, pad, h / 2 + 2);
+    if (tp < 1 && tp > 0) { var cw = c.measureText(shown).width; c.fillRect(pad + cw + 4, h * 0.25, size * 0.5, h * 0.5); }
+    c.restore();
+  }
+
+  // stamped display word
+  function stamp(c, text, x, y, size, p, o) {
+    if (p <= 0) return; o = o || {}; c.save();
+    var k = oCub(p), s = 1 + (1 - k) * 0.9; c.globalAlpha = clamp(p * 3);
+    c.translate(x, y); c.rotate(o.rot || 0); c.scale(s, s);
+    c.font = '900 ' + size + 'px ' + SANS_BLACK; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+    if (o.stroke) { c.lineJoin = 'round'; c.lineWidth = o.stroke; c.strokeStyle = o.strokeColor || PAPER; c.strokeText(text, 0, 0); }
+    c.fillStyle = o.color || INK; c.fillText(text, 0, 0); c.restore();
+  }
+
+  // pixel marks
+  var PX = { x: ['1000001', '0100010', '0010100', '0001000', '0010100', '0100010', '1000001'], ok: ['0000000', '0000001', '0000010', '1000100', '0101000', '0010000', '0000000'] };
+  function pixel(c, kind, x, y, cell, p, color) {
+    if (p <= 0) return; var g = PX[kind], cells = [];
+    for (var r = 0; r < 7; r++) for (var q = 0; q < 7; q++) if (g[r][q] === '1') cells.push([q, r]);
+    var n = Math.ceil(cells.length * p); c.fillStyle = color || INK;
+    for (var i = 0; i < n; i++) c.fillRect(x + cells[i][0] * cell - 3.5 * cell, y + cells[i][1] * cell - 3.5 * cell, cell - 2, cell - 2);
+  }
+
+  // plan-view person
+  function person(c, x, y, label, p, seed) {
+    if (p <= 0) return; var s = oBack(p), R = 74; c.save(); c.translate(x, y); c.scale(s, s);
+    c.save(); c.beginPath(); c.arc(0, 0, R, 0, 6.2832); c.clip(); c.fillStyle = PAPER; c.fillRect(-R, -R, 2 * R, 2 * R);
+    halftone(c, -R, -R, R, R, 11, function (px, py) { return clamp(0.35 + (px + py) / (4 * R)); }, CHAR); c.restore();
+    hand(c, ellPts(0, 0, R, R, seed || 3), 1, { w: 6, amp: 2 });
+    c.beginPath(); c.arc(0, 0, 34, 0, 6.2832); c.fillStyle = PAPER; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+    c.font = '900 44px ' + SANS_BLACK; c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, 0, 3); c.restore();
+  }
+
+  // camera
+  function cam(c, x, y, ang, p) {
+    if (p <= 0) return; var s = oBack(p); c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, s);
+    c.save(); c.globalAlpha = 0.4; c.setLineDash([10, 10]); c.lineWidth = 3; c.strokeStyle = CHAR; c.beginPath(); c.moveTo(76, -18); c.lineTo(250, -70); c.moveTo(76, 18); c.lineTo(250, 70); c.stroke(); c.restore();
+    c.lineWidth = 5; c.strokeStyle = INK; c.fillStyle = PAPER; c.lineJoin = 'round';
+    c.beginPath(); c.rect(-52, -34, 86, 68); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(34, -14); c.lineTo(76, -26); c.lineTo(76, 26); c.lineTo(34, 14); c.closePath(); c.fillStyle = INK; c.fill();
+    c.beginPath(); c.arc(-30, -48, 16, 0, 6.2832); c.arc(4, -48, 16, 0, 6.2832); c.fillStyle = PAPER; c.fill(); c.stroke();
+    c.restore();
+  }
+
+  // profile head (manga panel)
+  function head(c, x, y, dir, sc) {
+    c.save(); c.translate(x, y); c.scale(sc || 1, sc || 1);
+    c.fillStyle = INK;
+    c.beginPath(); c.moveTo(-260, 420); c.quadraticCurveTo(-240, 210, -40, 200); c.lineTo(40, 200); c.quadraticCurveTo(240, 210, 260, 420); c.closePath(); c.fill();
+    if (dir === 0) {
+      c.beginPath(); c.ellipse(0, 0, 150, 185, 0, 0, 6.2832); c.fill();
+      c.fillStyle = PAPER; c.beginPath(); c.arc(-55, -10, 16, 0, 6.2832); c.arc(55, -10, 16, 0, 6.2832); c.fill();
+    } else {
+      c.scale(dir, 1);
+      c.beginPath(); c.ellipse(-10, 0, 150, 185, 0, 0, 6.2832); c.fill();
+      c.beginPath(); c.moveTo(120, -40); c.lineTo(178, 30); c.lineTo(126, 44); c.closePath(); c.fill();
+      c.fillStyle = PAPER; c.beginPath(); c.ellipse(78, -18, 18, 11, 0, 0, 6.2832); c.fill();
+    }
+    c.restore();
+  }
+  function speed(c, cx, cy, seed, n, rIn, rOut) { var r = rng(seed); c.save(); c.strokeStyle = INK; for (var i = 0; i < n; i++) { var a = r() * 6.2832, w = 1 + r() * 4; c.lineWidth = w; c.beginPath(); c.moveTo(cx + Math.cos(a) * (rIn + r() * 80), cy + Math.sin(a) * (rIn + r() * 80)); c.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut); c.stroke(); } c.restore(); }
+
+  // PiP + lockup (baked into every cue)
+  function pip(c, who) {
+    var x = W - 470, y = H - 290, w = 430, h = 242;
+    c.save(); c.fillStyle = CHAR; c.fillRect(x, y, w, h);
+    c.beginPath(); c.rect(x, y, w, h); c.clip();
+    halftone(c, x, y, x + w, y + h, 12, function (px, py) { return clamp(0.75 - ((px - x) / w) * 0.9); }, 'rgba(255,255,255,.55)');
+    c.fillStyle = INK; c.beginPath(); c.arc(x + w * 0.5, y + 108, 54, 0, 6.2832); c.fill();
+    c.beginPath(); c.moveTo(x + w * 0.5 - 130, y + h); c.quadraticCurveTo(x + w * 0.5 - 120, y + 170, x + w * 0.5, y + 166); c.quadraticCurveTo(x + w * 0.5 + 120, y + 170, x + w * 0.5 + 130, y + h); c.closePath(); c.fill();
+    c.restore();
+    c.save(); c.lineWidth = 6; c.strokeStyle = PAPER; c.strokeRect(x, y, w, h); c.lineWidth = 3; c.strokeStyle = INK; c.strokeRect(x - 4, y - 4, w + 8, h + 8); c.restore();
+    tape(c, who, x + 16, y + h - 62, 1, { size: 26, rot: -0.02, invert: true });
+  }
+  function lockup(c) {
+    c.save(); c.fillStyle = INK; c.fillRect(W - 300, 40, 150, 70);
+    c.font = '900 48px ' + SANS_BLACK; c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('180°', W - 225, 78);
+    c.fillStyle = INK; c.textAlign = 'left'; c.font = '900 40px ' + SANS_BLACK; c.fillText('法則', W - 140, 78); c.restore();
+  }
+  function chapter(c, text, t) { tape(c, text, 60, 52, P(t, 0, 0.6), { size: 30, rot: -0.03 }); }
+
+  // ---------- cues ----------
+  var CUES = [
+    { ch: 'CH.1 條線', name: '軸線同 180°', ep: '00:42', who: '主持 HOST', d: 10, lines: [['兩個人對話，', 0.3], ['中間有條', 1.8], ['睇唔見嘅線。', 2.8], ['呢條就係軸線。', 3.8], ['攝影機揀咗一邊，', 5.2], ['就可以喺嗰邊嘅半圓入面任擺；', 6.6], ['另一邊就係越軸區。', 8.0]],
+      draw: function (c, t) {
+        var Y = 470;
+        var hp = P(t, 5.2, 0.9);
+        if (hp > 0) { c.save(); c.beginPath(); c.arc(960, Y, 520 * oCub(hp), 0, Math.PI); c.closePath(); c.clip(); halftone(c, 420, Y, 1500, Y + 540, 16, function (x, y) { return clamp(0.85 - Math.hypot(x - 960, y - Y) / 700); }, CHAR); c.restore(); hand(c, [[440, Y + 4], [500, Y + 200], [700, Y + 430], [960, Y + 518], [1220, Y + 430], [1420, Y + 200], [1480, Y + 4]], hp, { w: 5, seed: 11, amp: 3 }); }
+        var hz = P(t, 8.0, 0.7);
+        if (hz > 0) { for (var i = 0; i < 16; i++) { var x0 = 200 + i * 100; hand(c, [[x0, Y - 30], [x0 + 150, 150]], clamp(hz * 1.6 - i * 0.04), { w: 3, seed: 30 + i, amp: 2, color: CHAR }); } }
+        hand(c, [[110, Y], [1810, Y]], P(t, 2.8, 0.9), { w: 7, seed: 2, dash: [34, 20], amp: 2 });
+        hand(c, [[700, Y - 20], [880, Y - 20]], P(t, 1.8, 0.5), { w: 6, seed: 4, arrow: true, head: 26 });
+        hand(c, [[1220, Y + 20], [1040, Y + 20]], P(t, 2.0, 0.5), { w: 6, seed: 5, arrow: true, head: 26 });
+        person(c, 620, Y, 'A', P(t, 0.3, 0.4), 3); person(c, 1300, Y, 'B', P(t, 1.0, 0.4), 8);
+        stamp(c, '180°', 960, Y + 170, 150, P(t, 6.0, 0.35), { color: PAPER, stroke: 14, strokeColor: INK, rot: -0.04 });
+        cam(c, 700, 860, -Math.PI / 2 + 0.3, P(t, 6.6, 0.35)); cam(c, 960, 930, -Math.PI / 2, P(t, 6.8, 0.35)); cam(c, 1220, 860, -Math.PI / 2 - 0.3, P(t, 7.0, 0.35));
+        tape(c, 'THE LINE · 軸線', 130, Y - 110, P(t, 3.8, 0.9), { size: 38 });
+        pixel(c, 'x', 960, 270, 20, P(t, 8.2, 0.4)); tape(c, '越軸區 NO-GO', 1240, 220, P(t, 8.4, 0.8), { size: 36, rot: 0.03 });
+      } },
+    { ch: 'CH.2 三機位', name: '三角形機位', ep: '03:10', who: '嘉賓 GUEST', d: 9, lines: [['Cam 1 影全景，', 0.8], ['Cam 2 影 A 近鏡，', 2.2], ['Cam 3 影 B 近鏡。', 3.4], ['三部機成三角形，', 5.0], ['全部企喺軸線同一邊。', 6.5]],
+      draw: function (c, t) {
+        var Y = 380, A = [700, Y], B = [1220, Y], c1 = [960, 860], c2 = [1390, 650], c3 = [530, 650];
+        var sp = P(t, 6.5, 0.8); if (sp > 0) { c.save(); c.beginPath(); c.rect(110, Y + 10, 1700, 640 * oCub(sp)); c.clip(); halftone(c, 110, Y + 10, 1810, H, 18, function (x, y) { return 0.32; }, CHAR); c.restore(); }
+        hand(c, [[110, Y], [1810, Y]], 1, { w: 7, seed: 2, dash: [34, 20], amp: 2 });
+        person(c, A[0], A[1], 'A', P(t, 0, 0.3), 3); person(c, B[0], B[1], 'B', P(t, 0.1, 0.3), 8);
+        hand(c, [c1, c2, c3, c1], P(t, 5.0, 1.0), { w: 5, seed: 21, amp: 4, color: CHAR });
+        cam(c, c1[0], c1[1], -Math.PI / 2, P(t, 0.8, 0.35));
+        cam(c, c2[0], c2[1], Math.atan2(A[1] - c2[1], A[0] - c2[0]), P(t, 2.2, 0.35));
+        cam(c, c3[0], c3[1], Math.atan2(B[1] - c3[1], B[0] - c3[0]), P(t, 3.4, 0.35));
+        tape(c, 'CAM 1 · MASTER 全景', 1030, 930, P(t, 1.0, 0.8), { size: 30, rot: 0.02 });
+        tape(c, 'CAM 2 · CU A', 1300, 730, P(t, 2.4, 0.7), { size: 30, rot: -0.02 });
+        tape(c, 'CAM 3 · CU B', 300, 730, P(t, 3.6, 0.7), { size: 30, rot: 0.025 });
+        tape(c, '同一邊 · SAME SIDE', 130, 170, P(t, 6.6, 0.9), { size: 54, rot: -0.03 });
+        pixel(c, 'ok', 1640, 250, 18, P(t, 7.2, 0.4));
+      } },
+    { ch: 'CH.3 視線', name: '視線匹配', ep: '05:55', who: '主持 HOST', d: 8, lines: [['A 望右，', 1.0], ['下一格', 2.5], ['B 望左：', 3.0], ['兩條視線對上，', 4.2], ['觀眾就覺得佢哋對住講嘢。', 5.0], ['呢個就係視線匹配。', 6.0]],
+      draw: function (c, t) {
+        var L = [[60, 120], [1010, 120], [900, 1030], [60, 1030]], R = [[1050, 120], [1860, 120], [1860, 1030], [940, 1030]];
+        function panel(poly, p, from, seed, dir, hx) {
+          if (p <= 0) return; c.save(); c.beginPath(); poly.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); c.clip();
+          var e = oCub(p), x0 = from < 0 ? 0 : W * (1 - e), x1 = from < 0 ? W * e : W; c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip();
+          c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+          halftone(c, 0, 100, W, H, 15, function (x, y) { return clamp(0.12 + Math.abs(x - hx) / 1400); }, CHAR);
+          speed(c, hx, 600, seed, 70, 330, 900); head(c, hx, 560, dir, 1); c.restore();
+          c.save(); c.lineWidth = 8; c.strokeStyle = INK; c.lineJoin = 'round'; c.beginPath(); poly.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); c.globalAlpha = clamp(p * 2); c.stroke(); c.restore();
+        }
+        panel(L, P(t, 0.2, 0.45), -1, 41, 1, 470);
+        panel(R, P(t, 2.5, 0.45), 1, 42, -1, 1450);
+        stamp(c, 'A 望右 →', 470, 230, 96, P(t, 1.0, 0.3), { stroke: 16, rot: -0.03 });
+        stamp(c, '← B 望左', 1450, 230, 96, P(t, 3.0, 0.3), { stroke: 16, rot: 0.03 });
+        hand(c, [[720, 520], [930, 540]], P(t, 4.2, 0.45), { w: 12, seed: 51, arrow: true, head: 40, color: PAPER });
+        hand(c, [[1200, 520], [1000, 540]], P(t, 4.3, 0.45), { w: 12, seed: 52, arrow: true, head: 40, color: PAPER });
+        stamp(c, '對望 ✓', 960, 830, 170, P(t, 5.0, 0.3), { stroke: 22, rot: -0.06 });
+        tape(c, 'EYELINE MATCH · 視線匹配', 100, 950, P(t, 6.0, 0.9), { size: 40 });
+        tape(c, 'CAM 2 · CU A', 100, 150, P(t, 0.5, 0.6), { size: 28 });
+        tape(c, 'CAM 3 · CU B', 1460, 150, P(t, 2.8, 0.6), { size: 28, rot: 0.02 });
+      } },
+    { ch: 'CH.4 越軸', name: '四種錯誤', ep: '08:20', who: '嘉賓 GUEST', d: 9, lines: [['越軸會點錯？', 0.3], ['視線唔接、', 2.0], ['位置跳轉、', 3.2], ['動作方向反轉、', 4.4], ['背景穿崩。', 5.6], ['淨係一部機擺錯邊，觀眾就唔知邊個喺邊。', 7.0]],
+      draw: function (c, t) {
+        var bp = P(t, 0.1, 0.4); if (bp > 0) { c.save(); c.beginPath(); c.rect(60, 170, 760 * oCub(bp), 740); c.clip(); halftone(c, 60, 170, 820, 910, 13, function (x, y) { return clamp(0.55 + (y - 170) / 1100); }, INK); c.restore(); c.save(); c.lineWidth = 6; c.strokeStyle = INK; c.globalAlpha = bp; c.strokeRect(60, 170, 760, 740); c.restore(); }
+        stamp(c, '越軸', 440, 540, 300, P(t, 0.3, 0.35), { color: PAPER, stroke: 18, strokeColor: INK });
+        hand(c, [[110, 640], [300, 470], [470, 610], [640, 450], [790, 560]], P(t, 1.0, 0.5), { w: 22, seed: 61, amp: 6 });
+        var rows = [['1', '視線唔接', '唔似對望', 2.0], ['2', '位置跳轉', '人突然換邊', 3.2], ['3', '動作方向反轉', '好似推返轉頭', 4.4], ['4', '背景穿崩', '好似換咗地方', 5.6]];
+        rows.forEach(function (r, i) {
+          var y = 230 + i * 150, p = P(t, r[3], 0.3); if (p <= 0) return;
+          c.save(); c.globalAlpha = clamp(p * 3); var dx = (1 - oCub(p)) * 120; c.translate(dx, 0);
+          c.fillStyle = INK; c.fillRect(900, y - 46, 92, 92); c.font = '900 64px ' + SANS_BLACK; c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r[0], 946, y + 2);
+          c.textAlign = 'left'; c.fillStyle = INK; c.font = '900 70px ' + SANS_BLACK; c.fillText(r[1], 1020, y - 8);
+          c.font = '700 28px ' + TAPE; c.fillStyle = CHAR; c.fillText(r[2], 1024, y + 48); c.restore();
+          pixel(c, 'x', 1720, y, 12, P(t, r[3] + 0.25, 0.3));
+        });
+        tape(c, 'CROSSING THE LINE · 四種錯誤', 70, 955, P(t, 7.0, 0.9), { size: 36 });
+      } },
+    { ch: 'CH.6 點樣過線', name: '鏡頭移過去', ep: '12:05', who: '主持 HOST', d: 9, lines: [['真係要過線，點算？', 0.5], ['用軌道或者 Steadicam，', 2.0], ['由一邊行去另一邊。', 3.0], ['觀眾見到空間轉動就唔會亂；', 4.3], ['之後跟新嗰邊。', 6.5]],
+      draw: function (c, t) {
+        var Y = 470, CX = 960, R = 340, mv = (function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; })(P(t, 2.0, 4.0));
+        var oldA = 1 - 0.65 * P(t, 6.5, 0.6);
+        c.save(); c.globalAlpha = oldA; c.beginPath(); c.arc(CX, Y, 470, 0, Math.PI); c.closePath(); c.clip(); halftone(c, 480, Y, 1440, Y + 480, 16, function (x, y) { return clamp(0.7 - Math.hypot(x - CX, y - Y) / 800); }, CHAR); c.restore();
+        var np = P(t, 6.5, 0.8); if (np > 0) { c.save(); c.beginPath(); c.arc(CX, Y, 400 * oCub(np), Math.PI, 2 * Math.PI); c.closePath(); c.clip(); halftone(c, 560, 60, 1360, Y, 16, function (x, y) { return clamp(0.8 - Math.hypot(x - CX, y - Y) / 600); }, CHAR); c.restore(); }
+        hand(c, [[110, Y], [1810, Y]], 1, { w: 7, seed: 2, dash: [34, 20], amp: 2 });
+        var th0 = Math.PI / 2, th = th0 - Math.PI * mv, arc = [];
+        for (var a = th0; a >= th - 0.001; a -= 0.05) arc.push([CX + R * Math.cos(a), Y + R * Math.sin(a)]);
+        if (arc.length > 1) hand(c, arc, 1, { w: 4, seed: 71, amp: 1, dash: [6, 16], color: CHAR });
+        person(c, 760, Y, 'A', P(t, 0, 0.35), 3); person(c, 1160, Y, 'B', P(t, 0.1, 0.35), 8);
+        var cx = CX + R * Math.cos(th), cy = Y + R * Math.sin(th);
+        cam(c, cx, cy, Math.atan2(Y - cy, CX - cx), P(t, 0.4, 0.35));
+        hand(c, ellPts(CX + R, Y, 95, 95, 77), P(t, 4.3, 0.5), { w: 6, amp: 2 });
+        tape(c, '觀眾親眼睇到', 1340, 300, P(t, 4.5, 0.7), { size: 34, rot: 0.03 });
+        tape(c, 'STEADICAM · 鏡頭一路移過去', 120, 150, P(t, 0.5, 0.9), { size: 40 });
+        stamp(c, '之後跟新嗰邊', 760, 940, 92, P(t, 6.5, 0.3), { stroke: 14, rot: -0.03 });
+      } },
+    { ch: 'CH.6 點樣過線', name: '中性鏡頭', ep: '13:40', who: '嘉賓 GUEST', d: 8, lines: [['中間插一個喺軸線上拍嘅鏡頭：', 0.3], ['南邊，B 望左；', 0.9], ['軸線上，B 望鏡頭；', 2.5], ['北邊，B 望右。', 4.5], ['冇左右方向，等於重設。', 6.0]],
+      draw: function (c, t) {
+        var xs = [120, 700, 1280], dirs = [-1, 0, 1], times = [0.9, 2.5, 4.5], caps = ['① 南邊 · B 望 ←', '② 軸線上 · B 望鏡頭', '③ 北邊 · B 望 →'];
+        xs.forEach(function (x, i) {
+          var p = P(t, times[i], 0.35); if (p <= 0) return; var y = 190, w = 520, h = 470;
+          c.save(); c.globalAlpha = clamp(p * 3); c.translate(0, (1 - oCub(p)) * 60);
+          c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = PAPER; c.fillRect(x, y, w, h);
+          halftone(c, x, y, x + w, y + h, 13, function (px, py) { return clamp(0.15 + Math.abs(px - (x + w / 2)) / 520); }, CHAR);
+          if (i === 1) speed(c, x + w / 2, y + 220, 90 + i, 40, 170, 420);
+          head(c, x + w / 2, y + 230, dirs[i], 0.62); c.restore();
+          c.lineWidth = 7; c.strokeStyle = INK; c.strokeRect(x, y, w, h);
+          c.font = '700 32px ' + TAPE; c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(caps[i], x, y + h + 56);
+          c.restore();
+          if (i > 0) { c.save(); c.globalAlpha = clamp(p * 3); c.font = '700 26px ' + TAPE; c.fillStyle = CHAR; c.textAlign = 'center'; c.fillText('CUT', x - 30, y + h / 2); c.restore(); }
+        });
+        hand(c, ellPts(960, 425, 330, 300, 99), P(t, 6.0, 0.6), { w: 8, amp: 3 });
+        tape(c, '中性鏡頭 = 重設 RESET', 640, 860, P(t, 6.3, 0.9), { size: 42 });
+      } }
+  ];
+  var starts = [], total = 0; CUES.forEach(function (q) { starts.push(total); total += q.d * 1000; });
+
+  function frame(c, ms) {
+    var i = 0; while (i < CUES.length - 1 && ms >= starts[i + 1]) i++;
+    var q = CUES[i], t = (ms - starts[i]) / 1000;
+    paper(c); q.draw(c, t); chapter(c, q.ch, t); lockup(c); pip(c, q.who);
+    return { i: i, t: t };
+  }
+
+  // ---------- UI ----------
+  var cuesEl = document.getElementById('cues'), lineEl = document.getElementById('line'), whoEl = document.getElementById('who');
+  var playBtn = document.getElementById('play'), scrub = document.getElementById('scrub'), tcEl = document.getElementById('tc');
+  scrub.max = total;
+  var btns = CUES.map(function (q, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cue';
+    b.innerHTML = '<span class="ep">EP ' + q.ep + ' · ' + q.d + 's</span><span class="nm"></span>';
+    b.querySelector('.nm').textContent = q.ch.replace(/^CH\.\d\s/, '') + '：' + q.name;
+    b.addEventListener('click', function () { ms = starts[i]; setPlaying(true); });
+    cuesEl.appendChild(b); return b;
+  });
+  var shownCue = -1, spans = [];
+  function ui(st) {
+    if (st.i !== shownCue) {
+      shownCue = st.i; var q = CUES[st.i]; whoEl.textContent = q.who + ' · 講稿（示範）'; lineEl.textContent = '';
+      spans = q.lines.map(function (l) { var s = document.createElement('span'); s.textContent = l[0]; lineEl.appendChild(s); return s; });
+      btns.forEach(function (b, k) { b.setAttribute('aria-current', k === st.i ? 'true' : 'false'); });
+    }
+    var L = CUES[st.i].lines;
+    spans.forEach(function (s, k) { var on = st.t >= L[k][1] && (k === L.length - 1 || st.t < L[k + 1][1]); s.className = on ? 'on' : (st.t >= L[k][1] ? 'done' : ''); });
+    scrub.value = Math.round(ms);
+    var s = ms / 1000; tcEl.textContent = (s < 10 ? '00:0' : '00:') + s.toFixed(1) + ' / 00:' + Math.round(total / 1000);
+  }
+
+  var ms = 0, playing = true, last = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setPlaying(p) { playing = p; last = null; playBtn.textContent = p ? 'Pause' : 'Play'; }
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
+  document.getElementById('again').addEventListener('click', function () { var i = 0; while (i < CUES.length - 1 && ms >= starts[i + 1]) i++; ms = starts[i]; setPlaying(true); });
+  scrub.addEventListener('input', function () { setPlaying(false); ms = +scrub.value; });
+  if (reduce) { ms = starts[0] + 9500; setPlaying(false); }
+
+  function loop(now) {
+    if (playing) { if (last != null) { ms += now - last; if (ms >= total) ms = 0; } last = now; }
+    ui(frame(ctx, ms));
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- kit sheet ----------
+  function kit() {
+    var k = document.getElementById('kit'), c = k.getContext('2d');
+    c.fillStyle = PAPER; c.fillRect(0, 0, 1920, 620); c.drawImage(grain, 0, 0);
+    function lab(text, x) { c.font = '700 26px ' + TAPE; c.fillStyle = CHAR; c.textAlign = 'center'; c.fillText(text, x, 585); }
+    tape(c, 'TAPE · 標籤', 40, 230, 1, { size: 34 }); lab('tape()', 170);
+    stamp(c, '對望', 470, 280, 120, 1, { stroke: 14, rot: -0.05 }); lab('stamp()', 470);
+    hand(c, ellPts(720, 280, 100, 80, 9), 1, { w: 7, amp: 2 }); hand(c, [[650, 420], [800, 400]], 1, { w: 6, seed: 3, arrow: true, head: 24 }); lab('hand()', 720);
+    c.save(); c.beginPath(); c.rect(870, 170, 220, 260); c.clip(); halftone(c, 870, 170, 1090, 430, 14, function (x, y) { return clamp((y - 170) / 260); }, INK); c.restore(); lab('halftone()', 980);
+    pixel(c, 'ok', 1180, 240, 16, 1); pixel(c, 'x', 1180, 380, 16, 1); lab('pixel()', 1180);
+    person(c, 1370, 290, 'A', 1, 3); lab('person()', 1370);
+    cam(c, 1560, 300, -Math.PI / 2, 1); lab('cam()', 1560);
+    c.save(); c.translate(1700, 190); c.scale(0.46, 0.46); c.translate(-(W - 470), -(H - 290)); pip(c, 'HOST'); c.restore(); lab('pip()', 1800);
+  }
+  var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 40px "Noto Sans HK"', '越軸法則'), document.fonts.load('700 40px "Courier Prime"', 'TAPE')]) : Promise.resolve();
+  kit(); fontsReady.then(kit, kit);
+})();
+</script>
+
+</body></html>
