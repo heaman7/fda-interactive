@@ -25,10 +25,10 @@
 
 單一檔案，冇原始碼分拆，直接改 `index.html`。幅畫係程式重繪嘅示意版（頁面有註明「示意重繪，原作藏阿姆斯特丹梵高博物館」），冇嵌入相片或者其他圖檔。
 
-頁內「延伸」有兩條 claude.ai artifact 連結，未登入嘅人開唔到。
+頁內「延伸」兩條連結指去 repo 入面嘅 `animation-principles/` 同 `camera-movement-west/#sc-history`。
 
 ## 出處
 
-由 Claude artifact「睇，係一個選擇」搬過嚟：https://claude.ai/artifact/5qNgmHu4C7q4QSPhQXA4LJ ，version `1793833732-3f05`，內容冇改。搬入 repo 之後以呢度為準。
+由 Claude artifact「睇，係一個選擇」搬過嚟：https://claude.ai/artifact/5qNgmHu4C7q4QSPhQXA4LJ ，version `1793833732-3f05`，後來將「延伸」連結改指 repo 內嘅頁。搬入 repo 之後以呢度為準。
 
 插畫人物、場景原創。
